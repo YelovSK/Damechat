@@ -1,15 +1,4 @@
 @if (session.chat(); as chat) {
-  <span class="flex min-w-0 gap-3 overflow-hidden">
-    @for (profile of models.active(); track profile.id) {
-      <span class="flex items-center gap-1.5">
-        <span class="size-2 shrink-0" [style.background]="models.colorOf(profile.model)"></span>
-        {{ profile.name }}
-      </span>
-    } @empty {
-      <span class="text-error">no model</span>
-    }
-  </span>
-
   @if (context(); as context) {
     <span class="flex items-center gap-2" title="How much of the model's context the latest reply took up">
       <span class="h-1.5 w-16 bg-raised max-sm:hidden"><span class="block h-full bg-dim" [style.width.%]="context.percent"></span></span>

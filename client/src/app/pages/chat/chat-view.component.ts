@@ -15,7 +15,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
   templateUrl: './chat-view.component.html',
 })
 export class ChatViewComponent {
-  private readonly models = inject(ModelSelection);
+  protected readonly models = inject(ModelSelection);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly messageComponents = viewChildren(MessageComponent);

@@ -22,27 +22,39 @@
 </div>
 
 <!-- Reserves the same gutter as the messages so that both columns line up. -->
-<form class="shrink-0 overflow-hidden border-t border-line bg-surface px-4 py-2 scrollbar-gutter-stable" (ngSubmit)="submit()">
+<form class="shrink-0 overflow-hidden px-4 pt-2 pb-4 scrollbar-gutter-stable" (ngSubmit)="submit()">
   <!-- Indented by what a message has to the left of its text. -->
-  <div class="mx-auto grid max-w-chat gap-2 px-3.5 @2xl:pl-18.5">
-    <textarea
-      #draftBox
-      class="input field-sizing-content max-h-[40dvh] min-h-16 resize-none font-prose text-prose"
-      name="draft"
-      aria-label="Your message"
-      placeholder="Enter to send, Shift+Enter for a new line"
-      [(ngModel)]="draft"
-      (keydown.enter)="onEnter($event)"
-    ></textarea>
-    <div class="flex items-center gap-3">
-      @if (isGenerating()) {
-        <button type="button" class="button" title="Esc" (click)="stop.emit()">Stop</button>
-      } @else {
-        <button type="submit" class="button-primary" [disabled]="!draft().trim()">Send</button>
-      }
-      @if (isSaved()) {
-        <button type="button" class="button" (click)="reroll.emit()">Reroll</button>
-      }
+  <div class="mx-auto max-w-chat px-3.5 @2xl:pl-18.5">
+    <div class="border border-line-strong bg-surface has-[textarea:focus]:border-accent">
+      <textarea
+        #draftBox
+        class="block field-sizing-content max-h-[40dvh] min-h-16 w-full resize-none px-3 py-2 font-prose text-prose outline-none placeholder:text-dim"
+        name="draft"
+        aria-label="Your message"
+        placeholder="Enter to send, Shift+Enter for a new line"
+        [(ngModel)]="draft"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <div class="flex items-center gap-2 px-3 pb-2 text-xs">
+        <p class="mr-auto flex min-w-0 flex-wrap gap-x-3 text-dim">
+          @for (profile of models.active(); track profile.id) {
+            <span class="max-w-full truncate">
+              <span class="mr-1.5 inline-block size-2" [style.background]="models.colorOf(profile.model)"></span>{{ profile.name }}
+            </span>
+          } @empty {
+            <span class="text-error">no model</span>
+          }
+          <span class="max-w-full truncate">as {{ persona()?.name ?? 'nobody in particular' }}</span>
+        </p>
+        @if (isSaved()) {
+          <button type="button" class="button" (click)="reroll.emit()">Reroll</button>
+        }
+        @if (isGenerating()) {
+          <button type="button" class="button" title="Esc" (click)="stop.emit()">Stop</button>
+        } @else {
+          <button type="submit" class="button-primary" [disabled]="!draft().trim()">Send</button>
+        }
+      </div>
     </div>
   </div>
 </form>
