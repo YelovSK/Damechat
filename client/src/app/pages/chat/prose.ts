@@ -13,12 +13,19 @@ const MARKUP =
   /\*\*(?<bold>\S(?:.*?\S)?)\*\*|\*(?<italic>[^\s*](?:[^*\n]*[^\s*])?)(?:\*|(?=\s*$))|(?<open>["“])(?<quote>[^"”\n]*)(?<close>["”]?)/g;
 
 /**
+ * Splits a text into paragraphs, and those into spans of one style.
+ *
  * Tells dialogue from narration in the two styles role play is written in: "Hi," she said, or *She waves.* Hi!
  * Text in asterisks is narration in both. The rest is narration only if there are quotes to tell it apart from.
  */
-export function parseProse(text: string): ProseSpan[] {
+export function parseProse(text: string): ProseSpan[][] {
+  const plain: Style = { isDialogue: !/["“]/.test(text), isItalic: false, isBold: false };
+  return text.split(/\n\s*\n/).map((paragraph) => parseParagraph(paragraph, plain));
+}
+
+function parseParagraph(paragraph: string, plain: Style): ProseSpan[] {
   const spans: ProseSpan[] = [];
-  parse(text, { isDialogue: !/["“]/.test(text), isItalic: false, isBold: false }, false);
+  parse(paragraph, plain, false);
   return spans;
 
   function parse(part: string, style: Style, isInQuote: boolean): void {

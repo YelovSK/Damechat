@@ -36,9 +36,9 @@
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.55;
   --text-prose: 1.0625rem;
-  --text-prose--line-height: 1.7;
+  --text-prose--line-height: 1.55;
 
-  --container-reading: 44rem;
+  --container-reading: 60rem;
 }
 
 /* Handed out to models in this order. Static because they are only used from code. */
@@ -83,6 +83,10 @@
   ::selection {
     @apply bg-accent-muted text-bright;
   }
+}
+
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
 }
 
 @utility page {

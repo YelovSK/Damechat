@@ -1,5 +1,5 @@
-<article class="group border-b border-line py-4">
-  <header class="mb-2 flex flex-wrap items-baseline gap-x-3 text-xs text-dim">
+<article class="group border-b border-line py-2.5">
+  <header class="mb-1 flex flex-wrap items-baseline gap-x-3 text-xs text-dim">
     <strong class="text-sm text-bright">{{ name() }}</strong>
     <span>#{{ position() }}</span>
     @if (message().generation; as generation) {
@@ -38,7 +38,7 @@
   </header>
 
   @if (message().generation?.reasoning; as reasoning) {
-    <details class="mb-2 text-xs text-dim">
+    <details class="mb-1 text-xs text-dim">
       <summary class="hover:text-bright">reasoning</summary>
       <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">{{ reasoning }}</div>
     </details>
