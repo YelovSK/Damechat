@@ -16,7 +16,13 @@ import { ModelSelection } from '@app/state/model-selection';
       <p class="text-dim">Add a model in the <a class="link" routerLink="/settings">settings</a> first.</p>
     }
     @if (models.profiles().length > 0 && models.pickedIds().length === 0) {
-      <p class="mt-2 text-xs text-dim">None picked, so the default replies.</p>
+      <p class="mt-2 text-xs text-dim">
+        @if (models.active()[0]; as byDefault) {
+          None picked, so {{ byDefault.name }} replies.
+        } @else {
+          Pick one, or set a default model in the <a class="link" routerLink="/settings">settings</a>.
+        }
+      </p>
     }
   `,
 })
