@@ -1,4 +1,3 @@
-using Damechat.Core.Avatars;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +24,9 @@ public static class CharacterEndpoints
             (await service.SetAvatarAsync(id, await body.ReadFileAsync(ct))).ToHttp());
 
         characters.MapGet("/{id:int}/avatar", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
-            context.SendAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).SingleOrDefaultAsync<Avatar>(ct)));
+            context.SendAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).SingleOrDefaultAsync(ct)));
+
+        characters.MapGet("/{id:int}/thumbnail", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendThumbnailAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
     }
 }

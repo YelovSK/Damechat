@@ -35,8 +35,10 @@ public static class CharacterCard
 
         if (isImage)
         {
-            character.Avatar = new CharacterAvatar();
-            character.Avatar.Replace(file.ToArray());
+            // The character is worth having even if its image is damaged.
+            var avatar = new CharacterAvatar();
+            if (avatar.Replace(file.ToArray()) is Ok)
+                character.Avatar = avatar;
         }
 
         return character;

@@ -19,7 +19,7 @@ public sealed class CharacterService(DamechatDbContext db)
                 c.Id,
                 c.Name,
                 new Macros(c.Name, null).Expand(c.Description.Substring(0, ListedDescriptionLength)),
-                AvatarHttp.CharacterUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
+                AvatarHttp.CharacterThumbnailUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
             .ToListAsync(ct);
 
     public async Task<Result<CharacterDto>> GetAsync(int id)

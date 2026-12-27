@@ -10,7 +10,7 @@
     @for (character of found(); track character.id) {
       <li class="flex border border-line bg-surface hover:border-line-strong">
         <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
-          <app-avatar class="h-28 w-20 text-3xl" [name]="character.name" [url]="character.avatarUrl" />
+          <app-avatar class="h-28 w-20 text-3xl" [name]="character.name" [url]="character.thumbnailUrl" />
         </a>
         <div class="flex min-w-0 flex-1 flex-col px-3 py-2">
           <a class="link truncate font-bold" [routerLink]="['/characters', character.id]">{{ character.name }}</a>

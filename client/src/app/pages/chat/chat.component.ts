@@ -25,7 +25,7 @@ export class ChatComponent {
   readonly branchId = input<string>();
 
   /** Stands in for the user in chats without a persona. */
-  protected readonly nobody = { name: 'You', avatarUrl: null };
+  protected readonly nobody = { name: 'You', thumbnailUrl: null };
 
   protected readonly draft = signal('');
   protected readonly summarizedIds = computed(() => new Set(this.session.history().summaries.map((summary) => summary.messageId)));

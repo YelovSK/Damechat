@@ -42,7 +42,7 @@ dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
 
 ## Architecture
 
-- `server/Damechat.Core`: entities and all logic that needs no database or network: the message tree, prompt building, lore matching, summary planning, card reading. References nothing.
+- `server/Damechat.Core`: entities and all logic that needs no database or network: the message tree, prompt building, lore matching, summary planning, card reading, thumbnails. Its only dependency is PhotoSauce, for the images.
 - `server/Damechat.Server`: everything that touches the outside.
   - `Features/`: one folder per feature, with its endpoints, DTOs and services. Plain create/read/update/delete talks to the database right in the endpoints; anything with rules has a service.
   - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`.

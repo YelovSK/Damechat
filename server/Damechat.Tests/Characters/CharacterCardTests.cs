@@ -41,7 +41,9 @@ public class CharacterCardTests
     [Fact]
     public void ReadsPngAndKeepsItAsTheAvatar()
     {
-        var png = Png(Chunk("IHDR", new byte[13]), Chunk("tEXt", Encoding.ASCII.GetBytes("chara\0" + Convert.ToBase64String(Encoding.UTF8.GetBytes(V2)))));
+        const int headerEnd = 33;
+        var text = Chunk("tEXt", Encoding.ASCII.GetBytes("chara\0" + Convert.ToBase64String(Encoding.UTF8.GetBytes(V2))));
+        byte[] png = [.. TestImages.Png[..headerEnd], .. text, .. TestImages.Png[headerEnd..]];
 
         var character = Read(png);
 

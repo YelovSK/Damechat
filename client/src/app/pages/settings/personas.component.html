@@ -1,6 +1,6 @@
 @for (persona of store.personas(); track persona.id) {
   <div class="flex items-center gap-3 border-b border-line py-1">
-    <app-avatar class="size-8" [name]="persona.name" [url]="persona.avatarUrl" />
+    <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
     <span class="min-w-0 flex-1 truncate text-bright">{{ persona.name }}</span>
     <button type="button" class="action" (click)="edit(persona)">edit</button>
     <button type="button" class="action" (click)="delete(persona)">delete</button>

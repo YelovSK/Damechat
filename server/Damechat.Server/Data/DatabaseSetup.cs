@@ -1,3 +1,4 @@
+using Damechat.Core.Avatars;
 using Damechat.Core.Chats;
 using Damechat.Core.Settings;
 using Microsoft.Data.Sqlite;
@@ -39,10 +40,25 @@ public static class DatabaseSetup
         var backupPath = $"{path}.{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
         await db.Database.ExecuteSqlAsync($"VACUUM INTO {backupPath}");
         await db.Database.MigrateAsync();
+        await RecreateThumbnailsAsync(db, db.CharacterAvatars);
+        await RecreateThumbnailsAsync(db, db.PersonaAvatars);
 
         // Migrations that move data leave its old place in the file empty.
         await db.Database.ExecuteSqlAsync($"VACUUM");
         await db.Database.ExecuteSqlAsync($"PRAGMA wal_checkpoint(TRUNCATE)");
+    }
+
+    /// <summary>Migrations can't make images. They clear the thumbnails that have to be made again.</summary>
+    private static async Task RecreateThumbnailsAsync<T>(DamechatDbContext db, IQueryable<T> avatars) where T : Avatar
+    {
+        await foreach (var avatar in avatars.Where(a => a.Thumbnail == null).AsAsyncEnumerable())
+        {
+            avatar.RecreateThumbnail();
+            await db.SaveChangesAsync();
+
+            // Lets go of the original, which can be large.
+            db.ChangeTracker.Clear();
+        }
     }
 
     private static async Task FailInterruptedRepliesAsync(DamechatDbContext db)

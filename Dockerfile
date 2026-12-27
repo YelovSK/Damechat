@@ -7,15 +7,19 @@ COPY client/ ./
 RUN pnpm run build
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS server
+ARG TARGETARCH
 WORKDIR /src
 COPY server/Directory.Build.props ./
 COPY server/Damechat.Core/Damechat.Core.csproj Damechat.Core/
 COPY server/Damechat.Server/Damechat.Server.csproj Damechat.Server/
-RUN dotnet restore Damechat.Server
+RUN dotnet restore Damechat.Server -a $TARGETARCH
 COPY server/ ./
-RUN dotnet publish Damechat.Server -c Release -o /app --no-restore -p:UseAppHost=false
+RUN dotnet publish Damechat.Server -c Release -a $TARGETARCH -o /app --no-restore -p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine
+# Not Alpine: the image codecs need glibc.
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled
+# Mounted data folders usually belong to root.
+USER root
 WORKDIR /app
 COPY --from=server /app ./
 COPY --from=client /src/dist/damechat/browser ./wwwroot

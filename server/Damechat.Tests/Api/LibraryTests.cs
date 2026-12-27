@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Damechat.Core.Avatars;
 using Damechat.Server.Features.Characters;
 using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Lorebooks;
@@ -27,34 +28,35 @@ public class LibraryTests : ApiTest
     public async Task AvatarIsServedWithItsRealType()
     {
         var chat = await CreateChatAsync();
-        byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0];
 
         using var rejected = await Http.PutAsync($"/api/characters/{chat.Character.Id}/avatar", new StringContent("<svg/>"));
-        using var accepted = await Http.PutAsync($"/api/characters/{chat.Character.Id}/avatar", new ByteArrayContent(jpeg));
+        using var damaged = await Http.PutAsync($"/api/characters/{chat.Character.Id}/avatar", new ByteArrayContent(TestImages.Png[..20]));
+        using var accepted = await Http.PutAsync($"/api/characters/{chat.Character.Id}/avatar", new ByteArrayContent(TestImages.Png));
         using var avatar = await Http.GetAsync($"/api/characters/{chat.Character.Id}/avatar");
 
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, damaged.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
-        Assert.Equal("image/jpeg", avatar.Content.Headers.ContentType!.MediaType);
-        Assert.Equal(jpeg, await avatar.Content.ReadAsByteArrayAsync());
+        Assert.Equal("image/png", avatar.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(TestImages.Png, await avatar.Content.ReadAsByteArrayAsync());
     }
 
     [Fact]
     public async Task ChatsShowWhoIsTalking()
     {
         var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
-        Assert.Null(persona.AvatarUrl);
-        using var upload = await Http.PutAsync($"/api/personas/{persona.Id}/avatar", new ByteArrayContent([0xFF, 0xD8, 0xFF]));
+        Assert.Null(persona.ThumbnailUrl);
+        using var upload = await Http.PutAsync($"/api/personas/{persona.Id}/avatar", new ByteArrayContent(TestImages.Png));
         Assert.Equal(HttpStatusCode.NoContent, upload.StatusCode);
         var chat = await CreateChatAsync();
 
         await SendAsync(HttpMethod.Put, $"/chats/{chat.Id}/persona", new { personaId = persona.Id });
 
         chat = await GetChatAsync(chat.Id);
-        Assert.Equal(("Mira", null), (chat.Character.Name, chat.Character.AvatarUrl));
+        Assert.Equal(("Mira", null), (chat.Character.Name, chat.Character.ThumbnailUrl));
         Assert.Equal("Tom", chat.Persona!.Name);
-        using var avatar = await Http.GetAsync(chat.Persona.AvatarUrl);
-        Assert.Equal("image/jpeg", avatar.Content.Headers.ContentType!.MediaType);
+        using var thumbnail = await Http.GetAsync(chat.Persona.ThumbnailUrl);
+        Assert.Equal("image/webp", ImageFormat.Detect(await thumbnail.Content.ReadAsByteArrayAsync()));
     }
 
     [Fact]

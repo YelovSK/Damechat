@@ -12,7 +12,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
 })
 export class MessageComponent {
   readonly message = input.required<Message>();
-  readonly author = input.required<Pick<Participant, 'name' | 'avatarUrl'>>();
+  readonly author = input.required<Pick<Participant, 'name' | 'thumbnailUrl'>>();
   readonly position = input.required<number>();
   readonly canSwipe = input.required<boolean>();
   /** The color of the model that wrote it. */

@@ -3,7 +3,7 @@ export interface CharacterListItem {
   name: string;
   /** Only the beginning. */
   description: string;
-  avatarUrl: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface CharacterInput {
@@ -31,7 +31,7 @@ export interface PersonaInput {
 
 export interface Persona extends PersonaInput {
   id: number;
-  avatarUrl: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface LorebookListItem {
@@ -141,7 +141,7 @@ export interface ImportSummary {
 export interface Participant {
   id: number;
   name: string;
-  avatarUrl: string | null;
+  thumbnailUrl: string | null;
 }
 
 export interface Branch {

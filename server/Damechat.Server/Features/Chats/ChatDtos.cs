@@ -19,7 +19,7 @@ public sealed record ChatDto(
     DateTime UpdatedAt,
     List<BranchDto> Branches);
 
-public sealed record ParticipantDto(int Id, string Name, string? AvatarUrl);
+public sealed record ParticipantDto(int Id, string Name, string? ThumbnailUrl);
 
 /// <param name="ForkMessageId">The last message shared with the parent branch. Null if they differ from the start.</param>
 /// <param name="ForkPosition">How many messages are shared with the parent branch.</param>

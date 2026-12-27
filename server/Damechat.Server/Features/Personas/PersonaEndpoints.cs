@@ -10,7 +10,7 @@ namespace Damechat.Server.Features.Personas;
 
 public sealed record PersonaInput([Required] string Name, string Description = "");
 
-public sealed record PersonaDto(int Id, string Name, string Description, string? AvatarUrl);
+public sealed record PersonaDto(int Id, string Name, string Description, string? ThumbnailUrl);
 
 public static class PersonaEndpoints
 {
@@ -49,8 +49,8 @@ public static class PersonaEndpoints
             return result.ToHttp();
         });
 
-        personas.MapGet("/{id:int}/avatar", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
-            context.SendAsync(db.PersonaAvatars.Where(a => a.PersonaId == id).SingleOrDefaultAsync<Avatar>(ct)));
+        personas.MapGet("/{id:int}/thumbnail", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendThumbnailAsync(db.PersonaAvatars.Where(a => a.PersonaId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
     }
 
     private static Result NotFound => Error.NotFound("Persona");
@@ -68,5 +68,5 @@ public static class PersonaEndpoints
             p.Id,
             p.Name,
             p.Description,
-            AvatarHttp.PersonaUrl(p.Id, p.Avatar == null ? null : p.Avatar.UpdatedAt)));
+            AvatarHttp.PersonaThumbnailUrl(p.Id, p.Avatar == null ? null : p.Avatar.UpdatedAt)));
 }
