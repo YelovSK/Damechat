@@ -11,7 +11,7 @@ namespace Damechat.Server.Features.Replies;
 public sealed class ReplyWriter(
     DamechatDbContext db,
     ConversationReader conversations,
-    ICompletionClient client,
+    MeteredCompletions completions,
     SummaryQueue summaries,
     ILogger<ReplyWriter> logger)
 {
@@ -60,7 +60,7 @@ public sealed class ReplyWriter(
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            await foreach (var chunk in client.StreamAsync(profile, prompt.Messages, reply.Stopping))
+            await foreach (var chunk in completions.StreamAsync(profile, prompt.Messages, reply.Stopping))
             {
                 if (chunk.Content.Length > 0 || chunk.Reasoning.Length > 0)
                 {

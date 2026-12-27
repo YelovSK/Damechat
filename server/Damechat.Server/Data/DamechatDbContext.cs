@@ -6,6 +6,7 @@ using Damechat.Core.Lore;
 using Damechat.Core.Personas;
 using Damechat.Core.Presets;
 using Damechat.Core.Settings;
+using Damechat.Core.Usage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -26,6 +27,7 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<Summary> Summaries => Set<Summary>();
+    public DbSet<UsageRecord> UsageRecords => Set<UsageRecord>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {

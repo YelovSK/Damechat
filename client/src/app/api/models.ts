@@ -214,6 +214,19 @@ export interface Summary {
   content: string;
 }
 
+/** Everything one model was used for on one day. */
+export interface DailyUsage {
+  /** In the user's time zone, like 2026-12-27. */
+  date: string;
+  model: string;
+  requests: number;
+  promptTokens: number;
+  cachedTokens: number;
+  completionTokens: number;
+  reasoningTokens: number;
+  cost: number;
+}
+
 export interface StartedReplies {
   messageIds: number[];
 }

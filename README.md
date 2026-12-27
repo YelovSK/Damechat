@@ -7,6 +7,7 @@ A small self-hosted chat app for role play with language models. One user, any O
 - The server writes the replies, so closing the browser doesn't interrupt them.
 - Old messages are summarized automatically. Summaries can be edited, and only apply to branches that contain what they cover.
 - The exact prompt can be inspected at any time.
+- Shows what every model costs over time. Deleting a chat doesn't change that.
 - Reads SillyTavern character cards (PNG or JSON), including their lorebooks.
 - Imports whole SillyTavern folders: characters with their chats and swipes. Branches are merged back into one chat.
 
@@ -45,7 +46,7 @@ dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
 - `server/Damechat.Core`: entities and all logic that needs no database or network: the message tree, prompt building, lore matching, summary planning, card reading, thumbnails. Its only dependency is PhotoSauce, for the images.
 - `server/Damechat.Server`: everything that touches the outside.
   - `Features/`: one folder per feature, with its endpoints, DTOs and services. Plain create/read/update/delete talks to the database right in the endpoints; anything with rules has a service.
-  - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`.
+  - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`. Prompts go through `MeteredCompletions`, which logs what they cost.
   - `Data/`: EF Core context and migrations.
 - `server/Damechat.Tests`: unit tests for Core, and API tests that run the real server with only the model faked.
 - `client/src/app`:

@@ -12,6 +12,7 @@ using Damechat.Server.Features.Replies;
 using Damechat.Server.Features.Settings;
 using Damechat.Server.Features.SillyTavern;
 using Damechat.Server.Features.Summaries;
+using Damechat.Server.Features.Usage;
 using Damechat.Server.Http;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,8 @@ services.ConfigureHttpJsonOptions(options =>
 
 // The timeout covers the wait for the first byte, which slow local models can take minutes for. Streams may run longer.
 services.AddHttpClient<ICompletionClient, OpenAiClient>(client => client.Timeout = TimeSpan.FromMinutes(5));
+
+services.AddScoped<MeteredCompletions>();
 
 services.AddScoped<CharacterService>();
 services.AddScoped<ChatService>();
@@ -67,6 +70,7 @@ api.MapSettings();
 api.MapChats();
 api.MapReplies();
 api.MapSillyTavern();
+api.MapUsage();
 api.MapFallback(() => Results.Problem("No such endpoint.", statusCode: StatusCodes.Status404NotFound));
 
 app.MapFallbackToFile("index.html");

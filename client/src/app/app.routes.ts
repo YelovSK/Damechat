@@ -9,5 +9,6 @@ export const routes: Routes = [
   { path: 'characters/:id', loadComponent: () => import('./pages/characters/character-editor.component').then((m) => m.CharacterEditorComponent) },
   { path: 'lorebooks', loadComponent: () => import('./pages/lorebooks/lorebooks.component').then((m) => m.LorebooksComponent) },
   { path: 'lorebooks/:id', loadComponent: () => import('./pages/lorebooks/lorebook-editor.component').then((m) => m.LorebookEditorComponent) },
+  { path: 'stats', loadComponent: () => import('./pages/stats/stats.component').then((m) => m.StatsComponent) },
   { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then((m) => m.SettingsComponent) },
 ];

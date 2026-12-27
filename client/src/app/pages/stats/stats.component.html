@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="flex gap-2">
+    <select class="input" aria-label="Period" [(ngModel)]="range">
+      @for (option of ranges; track option.label) {
+        <option [ngValue]="option">{{ option.label }}</option>
+      }
+    </select>
+    <select class="input" aria-label="Show in the chart" [(ngModel)]="metric">
+      @for (option of metrics; track option.label) {
+        <option [ngValue]="option">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  @if (usage()?.length === 0) {
+    <p class="text-dim">Nothing used in this time. Every request to a model is counted from now on, even if its chat gets deleted.</p>
+  } @else if (usage()) {
+    <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div class="border border-line bg-surface px-3 py-2">
+        <dt class="text-xs text-dim">Cost</dt>
+        <dd class="text-lg text-bright">{{ totals().cost | cost }}</dd>
+      </div>
+      <div class="border border-line bg-surface px-3 py-2">
+        <dt class="text-xs text-dim">Requests</dt>
+        <dd class="text-lg text-bright">{{ totals().requests | compactNumber }}</dd>
+      </div>
+      <div class="border border-line bg-surface px-3 py-2">
+        <dt class="text-xs text-dim">Tokens read</dt>
+        <dd class="text-lg text-bright">{{ totals().promptTokens | compactNumber }}</dd>
+        <dd class="text-xs text-dim">{{ totals().cachedTokens / (totals().promptTokens || 1) | percent }} cached</dd>
+      </div>
+      <div class="border border-line bg-surface px-3 py-2">
+        <dt class="text-xs text-dim">Tokens written</dt>
+        <dd class="text-lg text-bright">{{ totals().completionTokens | compactNumber }}</dd>
+        <dd class="text-xs text-dim">{{ totals().reasoningTokens / (totals().completionTokens || 1) | percent }} reasoning</dd>
+      </div>
+    </dl>
+
+    <section class="border border-line bg-surface p-3" (mouseleave)="activePeriod.set(null)">
+      <div class="mb-3 flex min-h-10 flex-wrap content-start items-baseline gap-x-4 text-xs">
+        @if (activeBar(); as bar) {
+          <span class="text-bright">{{ bar.period }}: {{ bar.text }}</span>
+          @for (model of bar.models; track model.name) {
+            <span>
+              <span class="mr-1.5 inline-block size-2" [style.background]="modelSelection.colorOf(model.name)"></span>{{ model.name }}
+              {{ model.text }}
+            </span>
+          }
+        } @else {
+          <span class="text-dim">{{ metric().label }} per {{ range().unit }}. Point at a bar for its models.</span>
+        }
+      </div>
+
+      <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-xs text-dim">
+        <div class="relative h-40 min-w-10 text-right" aria-hidden="true">
+          <span class="invisible">{{ chart().top }}</span>
+          <span class="absolute top-0 right-0 -translate-y-1/2">{{ chart().top }}</span>
+          <span class="absolute right-0 bottom-0 translate-y-1/2">0</span>
+        </div>
+        <div class="flex h-40 gap-0.5 border-y border-t-line border-b-line-strong">
+          @for (bar of chart().bars; track bar.period) {
+            <div
+              class="group flex h-full min-w-0 flex-1 items-end justify-center hover:bg-raised"
+              role="img"
+              tabindex="0"
+              [attr.aria-label]="bar.period + ': ' + bar.text"
+              (mouseenter)="activePeriod.set(bar.period)"
+              (focus)="activePeriod.set(bar.period)"
+            >
+              <div class="w-full max-w-8 bg-dim group-hover:bg-bright" [class.min-h-px]="bar.value > 0" [style.height.%]="bar.percent"></div>
+            </div>
+          }
+        </div>
+        <div class="col-start-2 mt-1 flex gap-0.5" aria-hidden="true">
+          @for (bar of chart().bars; track bar.period) {
+            <span class="flex min-w-0 flex-1 justify-center whitespace-nowrap">{{ bar.label }}</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="overflow-x-auto border border-line bg-surface">
+      <table class="w-full text-right whitespace-nowrap">
+        <thead class="bg-raised text-xs text-dim">
+          <tr>
+            <th class="px-3 py-1 text-left font-normal">Model</th>
+            <th class="px-3 py-1 font-normal">Requests</th>
+            <th class="px-3 py-1 font-normal">Read</th>
+            <th class="px-3 py-1 font-normal">Cached</th>
+            <th class="px-3 py-1 font-normal">Written</th>
+            <th class="px-3 py-1 font-normal">Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (model of models(); track model.model) {
+            <tr class="border-t border-line">
+              <td class="px-3 py-1 text-left">
+                <span class="mr-1.5 inline-block size-2" [style.background]="modelSelection.colorOf(model.model)"></span>{{ model.model }}
+              </td>
+              <td class="px-3 py-1">{{ model.requests | compactNumber }}</td>
+              <td class="px-3 py-1">{{ model.promptTokens | compactNumber }}</td>
+              <td class="px-3 py-1">{{ model.cachedTokens / (model.promptTokens || 1) | percent }}</td>
+              <td class="px-3 py-1">{{ model.completionTokens | compactNumber }}</td>
+              <td class="px-3 py-1 text-bright">{{ model.cost | cost }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

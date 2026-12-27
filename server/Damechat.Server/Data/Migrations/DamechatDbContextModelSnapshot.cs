@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227194850_StandardPreset";
+    public override string LastMigrationId => "20261227200415_UsageLog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -500,6 +500,39 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SummaryModelProfileId");
 
                 b.ToTable("Settings");
+            });
+
+        modelBuilder.Entity("Damechat.Core.Usage.UsageRecord", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("CachedTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("CompletionTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<double?>("Cost")
+                    .HasColumnType("REAL");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PromptTokens")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("ReasoningTokens")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("UsageRecords");
             });
 
         modelBuilder.Entity("CharacterLorebook", b =>

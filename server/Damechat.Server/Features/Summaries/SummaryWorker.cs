@@ -57,7 +57,7 @@ public sealed class SummaryWorker(SummaryQueue queue, IServiceScopeFactory scope
         var profile = await db.ModelProfiles.AsNoTracking().Include(p => p.Connection).SingleAsync(p => p.Id == profileId, ct);
 
         var text = new StringBuilder();
-        await foreach (var chunk in services.GetRequiredService<ICompletionClient>().StreamAsync(profile, prompt, ct))
+        await foreach (var chunk in services.GetRequiredService<MeteredCompletions>().StreamAsync(profile, prompt, ct))
             text.Append(chunk.Content);
 
         var content = text.ToString().Trim();
