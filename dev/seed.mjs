@@ -35,7 +35,8 @@ const CHARACTERS = [
       return [
         [main, first, second, third],
         [talk(greet('2026-12-01T20:00:00Z', 4, 2), 220, 'long')],
-        [talk(greet('2026-12-20T18:00:00Z', 4, 0), 2, 'short')],
+        // Its reply comes after far more reasoning than fits on the screen.
+        [talk(greet('2026-12-20T18:00:00Z', 4, 0), 2, 'short', 60)],
       ];
     },
   },
@@ -105,6 +106,14 @@ const QUESTIONS = [
   'I say nothing and wait.',
   '"All right, I\'ll help. But I have questions."',
 ];
+const THOUGHTS = [
+  'They want an answer, but not the obvious one.',
+  'Keep it short. The last reply was already long, and nothing in it needs repeating.',
+  'What is known so far:\n- it is late\n- someone is lying\n- the goat has not been explained',
+  'Wait, that contradicts what was said earlier. Unless it was meant as a joke, in which case it still contradicts it, but on purpose.',
+  'Maybe start with an action and let the line of dialogue come second. No, the other way round.',
+  'That could work.',
+];
 const MODELS = ['example/fast-model', 'example/slow-thinker'];
 
 /** The same number for the same text, so that every run makes the same chats. */
@@ -115,8 +124,11 @@ function greet(date, count, picked) {
   return [{ isUser: false, at: Date.parse(date), greetings: count, picked }];
 }
 
-/** The messages with `count` more, by turns from the user and the character. Different keys give different texts. */
-function talk(messages, count, key) {
+/**
+ * The messages with `count` more, by turns from the user and the character. Different keys give different texts.
+ * Models that think do so for `thoughts` paragraphs.
+ */
+function talk(messages, count, key, thoughts = 2) {
   const result = [...messages];
   for (let i = 0; i < count; i++) {
     const position = result.length;
@@ -125,7 +137,9 @@ function talk(messages, count, key) {
       result.push({ isUser: true, at, texts: [pick(QUESTIONS, key, position) + (position % 7 === 1 ? `\n\n*${pick(NARRATION, key, position)}*` : '')] });
     } else {
       const versions = position % 6 === 2 ? 3 : 1;
-      result.push({ isUser: false, at, picked: versions - 1, texts: Array.from({ length: versions }, (_, version) => reply(key, position, version)) });
+      const texts = Array.from({ length: versions }, (_, version) => reply(key, position, version));
+      const generations = texts.map((_, version) => generated(at, MODELS[(position / 2 + version) % MODELS.length], thoughts));
+      result.push({ isUser: false, at, picked: versions - 1, texts, generations });
     }
   }
   return result;
@@ -148,20 +162,20 @@ function toChatFile(character, messages, isBranch) {
     }
 
     const swipes = message.texts ?? character.greetings;
-    const swipe_info = swipes.map((_, i) => (message.texts ? generated(message.at, i) : { send_date }));
+    const swipe_info = message.generations ?? swipes.map(() => ({ send_date }));
     return { name: character.name, is_user: false, mes: swipes[message.picked], ...swipe_info[message.picked], swipes, swipe_id: message.picked, swipe_info };
   });
   return [{ chat_metadata: isBranch ? { main_chat: 'main' } : {} }, ...lines].map((line) => JSON.stringify(line)).join('\n');
 }
 
-function generated(at, version) {
-  const model = MODELS[version % MODELS.length];
+function generated(at, model, thoughts) {
   const isThinking = model === MODELS[1];
+  const reasoning = Array.from({ length: isThinking ? thoughts : 0 }, (_, i) => pick(THOUGHTS, at, i)).join('\n\n');
   return {
     send_date: new Date(at).toISOString(),
     gen_started: new Date(at - (isThinking ? 24_000 : 6_000)).toISOString(),
     gen_finished: new Date(at).toISOString(),
-    extra: { model, time_to_first_token: isThinking ? 15_200 : 640, reasoning: isThinking ? 'They want an answer, but not the obvious one.\n\nKeep it short.' : '' },
+    extra: { model, time_to_first_token: isThinking ? 15_200 : 640, reasoning },
   };
 }
 
