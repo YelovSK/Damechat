@@ -22,8 +22,8 @@
             "tsConfig": "tsconfig.app.json",
             "styles": [
               "node_modules/@fontsource-variable/jetbrains-mono/wght.css",
-              "node_modules/@fontsource-variable/literata/wght.css",
-              "node_modules/@fontsource-variable/literata/wght-italic.css",
+              "node_modules/@fontsource-variable/noto-sans/wght.css",
+              "node_modules/@fontsource-variable/noto-sans/wght-italic.css",
               "src/styles.css"
             ]
           },

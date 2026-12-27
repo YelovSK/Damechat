@@ -31,14 +31,14 @@
   --color-narration: #a6a6a6;
 
   --font-ui: 'JetBrains Mono Variable', ui-monospace, monospace;
-  --font-prose: 'Literata Variable', Georgia, serif;
+  --font-prose: 'Noto Sans Variable', system-ui, sans-serif;
   --default-font-family: var(--font-ui);
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.55;
-  --text-prose: 1.0625rem;
+  --text-prose: 1rem;
   --text-prose--line-height: 1.55;
 
   /* The chat column: 60rem of text, plus the avatar next to it. */

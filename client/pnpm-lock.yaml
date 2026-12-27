@@ -32,7 +32,7 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource-variable/literata':
+      '@fontsource-variable/noto-sans':
         specifier: ^6.0.0
         version: 6.0.0
       rxjs:
@@ -459,8 +459,8 @@ packages:
   '@fontsource-variable/jetbrains-mono@6.0.0':
     resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
 
-  '@fontsource-variable/literata@6.0.0':
-    resolution: {integrity: sha512-GZLyM7sfIe+nwH+hKUim6o6TrlaDVdOoXqdJLbMOYLi6aLzV6SvFVOkQMytdIui5lWvKa4OLf80+NEwdkGkdZw==}
+  '@fontsource-variable/noto-sans@6.0.0':
+    resolution: {integrity: sha512-fww9BuRXNVZvC0clVIkEo4wNAAuE0evMGOzm8/ZgETjBh0a1GUHLfImlFGvUlopL+6Fu6hGCr2i4dctNTB68DA==}
 
   '@harperfast/extended-iterable@1.0.7':
     resolution: {integrity: sha512-e2q9txmNwrRWx1Ftatl5HJrayT/EmMISTHVN2kYnNjvc3Yg8ckl+bW5Y5gKTUGTmL6lzVQ2z/jKwXB0E2ZYNnw==}
@@ -2665,7 +2665,7 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@6.0.0': {}
 
-  '@fontsource-variable/literata@6.0.0': {}
+  '@fontsource-variable/noto-sans@6.0.0': {}
 
   '@harperfast/extended-iterable@1.0.7':
     optional: true
