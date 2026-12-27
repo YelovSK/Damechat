@@ -1,0 +1,55 @@
+using Damechat.Core.Chats;
+using Damechat.Core.Settings;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace Damechat.Server.Data;
+
+public static class DatabaseSetup
+{
+    public static IServiceCollection AddDatabase(this IServiceCollection services, string path)
+    {
+        var connectionString = new SqliteConnectionStringBuilder { DataSource = path }.ToString();
+        return services.AddDbContext<DamechatDbContext>(options => options.UseSqlite(connectionString));
+    }
+
+    public static async Task InitializeDatabaseAsync(this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
+
+        var path = Path.GetFullPath(new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await BackUpBeforeMigrationAsync(db, path);
+        await db.Database.MigrateAsync();
+
+        if (!await db.Settings.AnyAsync())
+        {
+            db.Settings.Add(new AppSettings());
+            await db.SaveChangesAsync();
+        }
+
+        await FailInterruptedRepliesAsync(db);
+    }
+
+    private static async Task BackUpBeforeMigrationAsync(DamechatDbContext db, string path)
+    {
+        if (!File.Exists(path) || !(await db.Database.GetPendingMigrationsAsync()).Any())
+            return;
+
+        var backupPath = $"{path}.{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
+        await db.Database.ExecuteSqlAsync($"VACUUM INTO {backupPath}");
+    }
+
+    private static async Task FailInterruptedRepliesAsync(DamechatDbContext db)
+    {
+        var interrupted = await db.Messages.Where(m => m.Status == MessageStatus.Generating).ToListAsync();
+        foreach (var message in interrupted)
+        {
+            message.Status = MessageStatus.Failed;
+            message.Generation?.Error = "The server went down while this reply was being written.";
+        }
+
+        await db.SaveChangesAsync();
+    }
+}

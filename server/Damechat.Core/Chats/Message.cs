@@ -1,0 +1,33 @@
+namespace Damechat.Core.Chats;
+
+public enum MessageRole
+{
+    User,
+    Assistant,
+}
+
+public enum MessageStatus
+{
+    Complete,
+    Generating,
+    Stopped,
+    Failed,
+}
+
+/// <summary>A node of the chat's message tree. Assistant messages with the same parent are alternates.</summary>
+public sealed class Message
+{
+    public int Id { get; init; }
+    public int ChatId { get; init; }
+    public Chat? Chat { get; init; }
+    public int? ParentId { get; init; }
+    public Message? Parent { get; init; }
+    public required MessageRole Role { get; init; }
+    public string Content { get; set; } = "";
+    public MessageStatus Status { get; set; }
+
+    /// <summary>Null for user messages and greetings.</summary>
+    public GenerationInfo? Generation { get; set; }
+
+    public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
+}
