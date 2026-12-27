@@ -46,5 +46,5 @@ public static class AvatarHttp
         => context.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
 
     private static string? Url(string path, string? fileName)
-        => fileName is null ? null : $"/api/{path}?v={fileName}";
+        => fileName is null ? null : $"/api/{path}?v={Path.GetFileNameWithoutExtension(fileName)}";
 }
