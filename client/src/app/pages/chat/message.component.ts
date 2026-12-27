@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, effect, type ElementRef, input, output, signal, viewChild } from '@angular/core';
 import type { Message, Participant } from '@app/api/models';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
@@ -26,11 +26,20 @@ export class MessageComponent {
   readonly branch = output<void>();
   readonly delete = output<void>();
 
-  protected readonly isEditing = signal(false);
+  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
+  readonly isEditing = signal(false);
   protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.message().id));
 
-  protected swipeBy(step: number): void {
-    this.swipe.emit(this.message().alternates[this.alternateIndex() + step]);
+  constructor() {
+    // Without scrolling, which would jump to the end of a long message.
+    effect(() => this.editor()?.nativeElement.focus({ preventScroll: true }));
+  }
+
+  swipeBy(step: number): void {
+    const id = this.message().alternates[this.alternateIndex() + step];
+    if (id !== undefined) {
+      this.swipe.emit(id);
+    }
   }
 
   protected save(content: string): void {

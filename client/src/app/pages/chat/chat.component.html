@@ -26,6 +26,7 @@
     <!-- Indented by what a message has to the left of its text. -->
     <div class="mx-auto grid max-w-chat gap-2 px-3.5 @2xl:pl-18.5">
       <textarea
+        #draftBox
         class="input field-sizing-content max-h-[40dvh] min-h-16 resize-none font-prose text-prose"
         name="draft"
         aria-label="Your message"
@@ -35,7 +36,7 @@
       ></textarea>
       <div class="flex items-center gap-3">
         @if (session.isGenerating()) {
-          <button type="button" class="button" (click)="session.stop()">Stop</button>
+          <button type="button" class="button" title="Esc" (click)="session.stop()">Stop</button>
         } @else {
           <button type="submit" class="button-primary" [disabled]="!draft().trim()">Send</button>
         }

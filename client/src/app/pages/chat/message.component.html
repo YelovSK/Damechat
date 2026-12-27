@@ -27,11 +27,11 @@
       @if (message().alternates.length > 1) {
         <span class="flex gap-1">
           @if (canSwipe()) {
-            <button type="button" class="action" aria-label="Previous alternate" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+            <button type="button" class="action" aria-label="Previous alternate" title="←" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
           }
           <span title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
           @if (canSwipe()) {
-            <button type="button" class="action" aria-label="Next alternate" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+            <button type="button" class="action" aria-label="Next alternate" title="→" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
           }
         </span>
       }
@@ -44,10 +44,18 @@
     }
 
     @if (isEditing()) {
-      <textarea #text class="input field-sizing-content min-h-32 font-prose text-prose" aria-label="Message text" [value]="message().content"></textarea>
+      <textarea
+        #editor
+        class="input field-sizing-content min-h-32 font-prose text-prose"
+        aria-label="Message text"
+        [value]="message().content"
+        (keydown.control.enter)="save(editor.value)"
+        (keydown.meta.enter)="save(editor.value)"
+        (keydown.escape)="isEditing.set(false)"
+      ></textarea>
       <div class="mt-2 flex gap-2">
-        <button type="button" class="button-primary" (click)="save(text.value)">Save</button>
-        <button type="button" class="button" (click)="isEditing.set(false)">Cancel</button>
+        <button type="button" class="button-primary" title="Ctrl+Enter" (click)="save(editor.value)">Save</button>
+        <button type="button" class="button" title="Esc" (click)="isEditing.set(false)">Cancel</button>
       </div>
     } @else {
       <app-prose [text]="message().content" />
