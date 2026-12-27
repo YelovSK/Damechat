@@ -27,7 +27,13 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
         return new BranchHistory(
             [
                 .. messages.Select(m => new MessageDto(
-                    m.Id, m.Role, m.Content, m.Status, m.Generation, tree.AlternatesOf(m.Id), m.CreatedAt)),
+                    m.Id,
+                    m.Role,
+                    m.Content,
+                    m.Status,
+                    m.Generation is null ? null : GenerationDto.From(m.Generation),
+                    tree.AlternatesOf(m.Id),
+                    m.CreatedAt)),
             ],
             summaries);
     }

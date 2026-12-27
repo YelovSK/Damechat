@@ -66,6 +66,10 @@ export class ChatApi {
     return this.http.put(`/branches/${branchId}/head`, { messageId });
   }
 
+  getReasoning(messageId: number): Promise<string> {
+    return this.http.get(`/messages/${messageId}/reasoning`);
+  }
+
   editMessage(id: number, content: string): Promise<void> {
     return this.http.put(`/messages/${id}`, { content });
   }

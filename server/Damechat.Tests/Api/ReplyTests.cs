@@ -32,9 +32,10 @@ public class ReplyTests : ApiTest
         var reply = (await GetMessagesAsync(_branch))[^1];
         Assert.Equal(replies, reply.Alternates);
         Assert.Equal(("Hello from a", MessageStatus.Complete), (reply.Content, reply.Status));
-        Assert.Equal(("a", "Hmm.", "stop", 5, 0.01),
-            (reply.Generation!.Model, reply.Generation.Reasoning, reply.Generation.FinishReason, reply.Generation.CompletionTokens, reply.Generation.Cost));
+        Assert.Equal(("a", true, "stop", 5, 0.01),
+            (reply.Generation!.Model, reply.Generation.HasReasoning, reply.Generation.FinishReason, reply.Generation.CompletionTokens, reply.Generation.Cost));
         Assert.Equal(("Host", 8, 2), (reply.Generation.Provider, reply.Generation.CachedTokens, reply.Generation.ReasoningTokens));
+        Assert.Equal("Hmm.", await GetAsync<string>($"/messages/{reply.Id}/reasoning"));
 
         await SendAsync(HttpMethod.Put, $"/branches/{_branch}/head", new { messageId = replies[1] });
         Assert.Equal("Hello from b", (await GetMessagesAsync(_branch))[^1].Content);

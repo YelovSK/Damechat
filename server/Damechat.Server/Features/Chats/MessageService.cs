@@ -7,6 +7,11 @@ namespace Damechat.Server.Features.Chats;
 
 public sealed class MessageService(DamechatDbContext db)
 {
+    public async Task<Result<string>> GetReasoningAsync(int id, CancellationToken ct)
+        => await db.Messages.Where(m => m.Id == id).Select(m => m.Generation!.Reasoning).SingleOrDefaultAsync(ct) is { } reasoning
+            ? reasoning
+            : Error.NotFound("Reasoning");
+
     /// <summary>Changes the message itself, and so every branch that contains it.</summary>
     public async Task<Result> EditAsync(int id, string content)
     {

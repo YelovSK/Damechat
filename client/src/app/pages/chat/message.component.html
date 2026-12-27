@@ -39,11 +39,8 @@
   </header>
 
   <div class="col-span-2 min-w-0 @2xl:col-span-1 @2xl:col-start-2">
-    @if (message().generation?.reasoning; as reasoning) {
-      <details class="mb-1 text-xs text-dim">
-        <summary class="hover:text-bright">reasoning</summary>
-        <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">{{ reasoning }}</div>
-      </details>
+    @if (message().reasoning || message().generation?.hasReasoning) {
+      <app-reasoning class="mb-1" [messageId]="message().id" [known]="message().reasoning" />
     }
 
     @if (isEditing()) {

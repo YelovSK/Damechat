@@ -22,12 +22,17 @@ export class ChatSession {
   /** As last saved. Replaced whenever anything in the branch changes. */
   readonly history = signal(EMPTY_HISTORY);
 
-  /** The branch's messages, with the text of replies still being written filled in. */
+  /** The branch's messages, with what is known from following replies filled in. */
   readonly messages = computed<Message[]>(() => {
     const texts = this.stream.texts();
     return this.history().messages.map((message) => {
-      const text = message.status === 'generating' ? texts.get(message.id) : undefined;
-      return text ? { ...message, content: text.content, generation: { ...message.generation!, reasoning: text.reasoning } } : message;
+      const text = texts.get(message.id);
+      if (!text) {
+        return message;
+      }
+
+      const content = message.status === 'generating' ? text.content : message.content;
+      return { ...message, content, reasoning: text.reasoning };
     });
   });
 

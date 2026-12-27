@@ -181,6 +181,8 @@ export interface Message {
   id: number;
   role: 'user' | 'assistant';
   content: string;
+  /** Only there while and shortly after it is written. The server sends it separately. */
+  reasoning?: string;
   status: 'complete' | 'generating' | 'stopped' | 'failed';
   generation: Generation | null;
   /** Ids of all replies to the same message, this one included. */
@@ -191,7 +193,7 @@ export interface Message {
 export interface Generation {
   profileName: string;
   model: string;
-  reasoning: string | null;
+  hasReasoning: boolean;
   error: string | null;
   finishReason: string | null;
   /** The host that a router like OpenRouter picked. */

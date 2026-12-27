@@ -44,9 +44,41 @@ public sealed record MessageDto(
     MessageRole Role,
     string Content,
     MessageStatus Status,
-    GenerationInfo? Generation,
+    GenerationDto? Generation,
     List<int> Alternates,
     DateTime CreatedAt);
+
+/// <param name="HasReasoning">Reasoning is often longer than the reply and rarely read, so it's only sent when asked for.</param>
+public sealed record GenerationDto(
+    string ProfileName,
+    string Model,
+    bool HasReasoning,
+    string? Error,
+    string? FinishReason,
+    string? Provider,
+    int? PromptTokens,
+    int? CachedTokens,
+    int? CompletionTokens,
+    int? ReasoningTokens,
+    double? Cost,
+    int? FirstTokenMs,
+    int? TotalMs)
+{
+    public static GenerationDto From(GenerationInfo generation) => new(
+        generation.ProfileName,
+        generation.Model,
+        generation.Reasoning is not null,
+        generation.Error,
+        generation.FinishReason,
+        generation.Provider,
+        generation.PromptTokens,
+        generation.CachedTokens,
+        generation.CompletionTokens,
+        generation.ReasoningTokens,
+        generation.Cost,
+        generation.FirstTokenMs,
+        generation.TotalMs);
+}
 
 /// <param name="MessageId">The last message the summary covers.</param>
 public sealed record SummaryDto(int Id, int MessageId, string Content);
