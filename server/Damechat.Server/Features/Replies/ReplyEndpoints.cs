@@ -1,0 +1,29 @@
+using System.ComponentModel.DataAnnotations;
+using Damechat.Server.Http;
+
+namespace Damechat.Server.Features.Replies;
+
+/// <param name="ModelProfileIds">One reply is written per entry, all at once. Empty means the default profile.</param>
+public sealed record SendInput([Required] string Content, List<int> ModelProfileIds);
+
+/// <param name="ModelProfileIds">See <see cref="SendInput"/>.</param>
+public sealed record ReplyInput(List<int> ModelProfileIds);
+
+public sealed record StartedReplies(List<int> MessageIds);
+
+public static class ReplyEndpoints
+{
+    public static void MapReplies(this IEndpointRouteBuilder api)
+    {
+        var branches = api.MapGroup("/branches/{id:int}");
+        branches.MapPost("/messages", (int id, SendInput input, ReplyService service) => service.SendAsync(id, input).ToHttp());
+        branches.MapPost("/replies", (int id, ReplyInput input, ReplyService service) => service.ReplyAsync(id, input).ToHttp());
+        branches.MapGet("/prompt", (int id, int? modelProfileId, ReplyService service, CancellationToken ct) =>
+            service.PreviewPromptAsync(id, modelProfileId, ct).ToHttp());
+
+        var replies = api.MapGroup("/replies");
+        replies.MapPost("/{id:int}/stop", (int id, ReplyService service) => service.StopAsync(id).ToHttp());
+        replies.MapGet("/stream", (int[] id, ReplyStream stream, CancellationToken ct) =>
+            TypedResults.ServerSentEvents(stream.ReadAsync(id, ct)));
+    }
+}

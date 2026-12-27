@@ -5,6 +5,9 @@ namespace Damechat.Core.Prompts;
 /// <summary>Decides when old messages move into the summary, and how the model is asked to do it.</summary>
 public static class SummaryPlanner
 {
+    // The latest reply and the message it answers, so that there is something to answer when it is rerolled.
+    private const int AlwaysKept = 2;
+
     /// <summary>
     /// How many of the oldest messages to summarize. Zero until the history outgrows the threshold, then enough to
     /// halve it, so that summaries stay rare and the prompt prefix stays cacheable in between.
@@ -16,7 +19,7 @@ public static class SummaryPlanner
             return 0;
 
         var count = 0;
-        while (count < history.Count - 1 && remaining > thresholdTokens / 2)
+        while (count < history.Count - AlwaysKept && remaining > thresholdTokens / 2)
             remaining -= TokenEstimator.Estimate(history[count++]);
 
         return count;

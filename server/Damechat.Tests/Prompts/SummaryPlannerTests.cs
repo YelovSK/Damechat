@@ -10,7 +10,7 @@ public class SummaryPlannerTests
     [Theory]
     [InlineData(1000, 0)]
     [InlineData(999, 6)]
-    [InlineData(1, 9)]
+    [InlineData(1, 8)]
     public void SummarizesTheOlderHalfOnceOverTheThreshold(int threshold, int expected)
         => Assert.Equal(expected, SummaryPlanner.CountToSummarize(TenMessages, threshold));
 

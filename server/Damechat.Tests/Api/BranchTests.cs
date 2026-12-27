@@ -1,0 +1,138 @@
+using System.Net;
+using Damechat.Core.Chats;
+using Damechat.Server.Data;
+using Damechat.Server.Features.Chats;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Damechat.Tests.Api;
+
+public class BranchTests : ApiTest
+{
+    private int _profile;
+
+    public override async Task InitializeAsync() => _profile = await CreateProfileAsync("model");
+
+    [Fact]
+    public async Task ChatStartsWithGreetingsAsAlternates()
+    {
+        var chat = await CreateChatAsync("Hi {{user}}, I'm {{char}}.", "Go away.");
+
+        var greeting = Assert.Single(await GetMessagesAsync(chat.Branches[0].Id));
+        Assert.Equal("Hi User, I'm Mira.", greeting.Content);
+        Assert.Equal(2, greeting.Alternates.Count);
+    }
+
+    [Fact]
+    public async Task BranchesShareHistoryAndKnowWhereTheySplit()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var firstReply = Assert.Single(await SendMessageAsync(main, "One", _profile));
+        await SendMessageAsync(main, "Two", _profile);
+
+        var side = await BranchOffAsync(chat.Id, main, firstReply);
+        await SendMessageAsync(side, "Something *else*", _profile);
+
+        Assert.Equal(["Hi.", "One", "Hello from model", "Two", "Hello from model"], (await GetMessagesAsync(main)).Select(m => m.Content));
+        Assert.Equal(["Hi.", "One", "Hello from model", "Something *else*", "Hello from model"], (await GetMessagesAsync(side)).Select(m => m.Content));
+
+        chat = await GetChatAsync(chat.Id);
+        Assert.Equal("One", chat.Title);
+        var branch = chat.Branches.Single(b => b.Id == side);
+        Assert.Equal(("Something else", main, firstReply, 3, 5), (branch.Name, branch.ParentBranchId, branch.ForkMessageId, branch.ForkPosition, branch.MessageCount));
+    }
+
+    [Fact]
+    public async Task OnlyTheLatestReplyCanBeSwiped()
+    {
+        var chat = await CreateChatAsync("Hi.", "Yo.");
+        var main = chat.Branches[0].Id;
+        var greetings = (await GetMessagesAsync(main))[0].Alternates;
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/branches/{main}/head", new { messageId = greetings[1] });
+        Assert.Equal("Yo.", (await GetMessagesAsync(main))[0].Content);
+
+        await SendMessageAsync(main, "One", _profile);
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Put, $"/branches/{main}/head", new { messageId = greetings[0] });
+    }
+
+    [Fact]
+    public async Task DeletingABranchKeepsWhatOthersUse()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var reply = Assert.Single(await SendMessageAsync(main, "One", _profile));
+        var side = await BranchOffAsync(chat.Id, main, reply);
+        await SendMessageAsync(side, "Side", _profile);
+        var nested = await BranchOffAsync(chat.Id, side, reply);
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{side}");
+
+        chat = await GetChatAsync(chat.Id);
+        Assert.Equal([main, nested], chat.Branches.Select(b => b.Id));
+        Assert.Equal(main, chat.Branches[1].ParentBranchId);
+        Assert.Equal(3, await CountMessagesAsync());
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{main}");
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/branches/{nested}");
+    }
+
+    [Fact]
+    public async Task DeletingAMessageRewindsTheBranchUnlessAnotherNeedsIt()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var replies = await SendMessageAsync(main, "One", _profile, _profile);
+        var side = await BranchOffAsync(chat.Id, main, replies[1]);
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{main}/messages/{replies[0]}");
+        Assert.Equal(replies[1], (await GetMessagesAsync(main))[^1].Id);
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/branches/{main}/messages/{replies[1]}");
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{side}");
+        var userMessage = (await GetMessagesAsync(main))[1].Id;
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{main}/messages/{userMessage}");
+        Assert.Equal("Hi.", Assert.Single(await GetMessagesAsync(main)).Content);
+    }
+
+    [Fact]
+    public async Task EditingChangesTheMessageInPlace()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var greeting = (await GetMessagesAsync(main))[0];
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/messages/{greeting.Id}", new { content = "Hey." });
+
+        Assert.Equal("Hey.", Assert.Single(await GetMessagesAsync(main)).Content);
+    }
+
+    [Fact]
+    public async Task VeryLongChatsCanBeReadAndDeleted()
+    {
+        const int length = 3_000;
+        var chat = await CreateChatAsync();
+        var main = chat.Branches[0].Id;
+        using (var scope = Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
+            Message? last = null;
+            for (var i = 0; i < length; i++)
+                db.Messages.Add(last = new Message { ChatId = chat.Id, Role = MessageRole.User, Content = $"{i}", Parent = last });
+
+            (await db.Branches.SingleAsync()).HeadMessage = last;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.Equal(Enumerable.Range(0, length).Select(i => $"{i}"), (await GetMessagesAsync(main)).Select(m => m.Content));
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/chats/{chat.Id}");
+        Assert.Equal(0, await CountMessagesAsync());
+    }
+
+    private async Task<int> CountMessagesAsync()
+    {
+        using var scope = Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<DamechatDbContext>().Messages.CountAsync();
+    }
+}

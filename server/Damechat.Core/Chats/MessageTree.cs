@@ -16,6 +16,8 @@ public sealed class MessageTree
 
     public bool Contains(int id) => _nodes.ContainsKey(id);
 
+    public int? ParentOf(int id) => _nodes[id].ParentId;
+
     /// <summary>Ids from the root to <paramref name="id"/>, both included. Empty for null.</summary>
     public List<int> PathTo(int? id)
     {
