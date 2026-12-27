@@ -36,6 +36,8 @@ cd client && pnpm install && pnpm start
 
 The client runs on port 4200 and forwards `/api` to the server. Run the tests with `dotnet test` in `server/` and `pnpm test` in `client/`.
 
+`node dev/seed.mjs` fills the running server with made-up characters and chats.
+
 After changing an entity, add a migration from `server/` (the server applies it on start):
 
 ```
