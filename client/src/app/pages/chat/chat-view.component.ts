@@ -16,6 +16,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 })
 export class ChatViewComponent {
   private readonly models = inject(ModelSelection);
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly messageComponents = viewChildren(MessageComponent);
 
@@ -44,6 +45,13 @@ export class ChatViewComponent {
 
   constructor() {
     void this.models.load();
+  }
+
+  protected onSwipe(id: number): void {
+    if (!this.isSaved()) {
+      this.scroller().nativeElement.scrollTop = 0;
+    }
+    this.swipe.emit(id);
   }
 
   protected submit(): void {

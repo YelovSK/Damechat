@@ -1,6 +1,6 @@
-<!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. -->
-<div class="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-4 scrollbar-gutter-stable">
-  <div class="mx-auto w-full max-w-chat">
+<!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. A new chat is read from the top. -->
+<div #scroller class="flex min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" [class]="isSaved() ? 'flex-col-reverse' : 'flex-col'">
+  <div class="mx-auto mb-auto w-full max-w-chat">
     @for (message of messages(); track message.id; let index = $index, isLast = $last) {
       <app-message
         [message]="message"
@@ -9,7 +9,7 @@
         [canSwipe]="isLast"
         [canChange]="isSaved()"
         [color]="colorOf(message)"
-        (swipe)="swipe.emit($event)"
+        (swipe)="onSwipe($event)"
         (edit)="edit.emit({ id: message.id, content: $event })"
         (branch)="branch.emit(message.id)"
         (delete)="delete.emit(message.id)"
