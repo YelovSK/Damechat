@@ -173,6 +173,8 @@ export interface Branch {
 }
 
 export interface BranchHistory {
+  /** The message that the first one follows. Null if they start at the beginning. */
+  after: number | null;
   messages: Message[];
   summaries: Summary[];
 }

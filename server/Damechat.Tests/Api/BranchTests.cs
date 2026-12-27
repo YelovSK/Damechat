@@ -2,6 +2,7 @@ using System.Net;
 using Damechat.Core.Chats;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Chats;
+using Damechat.Server.Features.Replies;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -55,6 +56,38 @@ public class BranchTests : ApiTest
 
         await SendMessageAsync(main, "One", _profile);
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Put, $"/branches/{main}/head", new { messageId = greetings[0] });
+    }
+
+    [Fact]
+    public async Task OnlyWhatFollowsAKnownMessageIsSent()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var first = (await SendMessageAsync(main, "One", _profile))[0];
+        var replies = await SendMessageAsync(main, "Two", _profile, _profile);
+        var second = (await GetMessagesAsync(main))[3].Id;
+
+        await AssertSentAsync(first, [second, replies[0]]);
+        await AssertSentAsync(second, [replies[0]]);
+        await AssertSentAsync(replies[0], []);
+
+        await SendAsync(HttpMethod.Put, $"/branches/{main}/head", new { messageId = replies[1] });
+        await AssertSentAsync(replies[0], [replies[1]], after: second);
+
+        var reroll = await PostAsync<StartedReplies>($"/branches/{main}/replies", new { modelProfileIds = new[] { _profile } });
+        await WaitForRepliesAsync(reroll);
+        await AssertSentAsync(second, reroll.MessageIds);
+
+        await SendAsync(HttpMethod.Delete, $"/branches/{main}/messages/{second}");
+        await AssertSentAsync(first, []);
+        await AssertSentAsync(second, (await GetMessagesAsync(main)).Select(m => m.Id), after: null);
+
+        async Task AssertSentAsync(int known, IEnumerable<int> expected, int? after = -1)
+        {
+            var history = await GetAsync<BranchHistory>($"/branches/{main}/messages?after={known}");
+            Assert.Equal(after == -1 ? known : after, history.After);
+            Assert.Equal(expected, history.Messages.Select(m => m.Id));
+        }
     }
 
     [Fact]

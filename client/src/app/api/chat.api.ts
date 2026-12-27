@@ -46,8 +46,9 @@ export class ChatApi {
     return this.http.delete(`/branches/${id}`);
   }
 
-  getHistory(branchId: number): Promise<BranchHistory> {
-    return this.http.get(`/branches/${branchId}/messages`);
+  /** Leaves out what the path to the message `after` has in common with the branch. */
+  getHistory(branchId: number, after: number | null): Promise<BranchHistory> {
+    return this.http.get(`/branches/${branchId}/messages` + (after === null ? '' : `?after=${after}`));
   }
 
   send(branchId: number, content: string, modelProfileIds: number[]): Promise<StartedReplies> {

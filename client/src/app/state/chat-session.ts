@@ -1,10 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
-import type { BranchHistory, Chat, Message } from '@app/api/models';
+import type { Chat, Message } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
 import { ChatList } from './chat-list';
-
-const EMPTY_HISTORY: BranchHistory = { messages: [], summaries: [] };
+import { EMPTY_HISTORY, idBefore, join } from './history';
 
 /** The open branch, kept in step with the server. */
 @Injectable({ providedIn: 'root' })
@@ -19,7 +18,7 @@ export class ChatSession {
   readonly chat = signal<Chat | null>(null);
   readonly branchId = signal<number | null>(null);
 
-  /** As last saved. Replaced whenever anything in the branch changes. */
+  /** As last saved. */
   readonly history = signal(EMPTY_HISTORY);
 
   /** The branch's messages, with what is known from following replies filled in. */
@@ -69,7 +68,8 @@ export class ChatSession {
     this.clear();
   }
 
-  async reload(): Promise<void> {
+  /** Fetches the chat and the messages after the given one. Usually only the last message can have changed. */
+  async reload(after = idBefore(this.history(), this.head()?.id)): Promise<void> {
     const visit = this.visit;
     const chat = this.chat();
     const branchId = this.branchId();
@@ -77,13 +77,18 @@ export class ChatSession {
       return;
     }
 
-    const [newChat, history] = await Promise.all([this.api.get(chat.id), this.api.getHistory(branchId)]);
+    const [newChat, history] = await Promise.all([this.api.get(chat.id), this.api.getHistory(branchId, after)]);
     if (visit !== this.visit) {
       return;
     }
 
+    const joined = join(this.history(), history);
+    if (joined === null) {
+      return this.reload(null);
+    }
+
     this.chat.set(newChat);
-    this.history.set(history);
+    this.history.set(joined);
     this.stream.follow(history.messages.filter((message) => message.status === 'generating').map((message) => message.id));
   }
 
@@ -111,12 +116,16 @@ export class ChatSession {
 
   async editMessage(id: number, content: string): Promise<void> {
     await this.api.editMessage(id, content);
-    await this.reload();
+    this.history.update((history) => ({
+      ...history,
+      messages: history.messages.map((message) => (message.id === id ? { ...message, content } : message)),
+    }));
   }
 
   async deleteMessage(id: number): Promise<void> {
+    const before = idBefore(this.history(), id);
     await this.api.deleteMessage(this.branchId()!, id);
-    await this.reload();
+    await this.reload(before);
   }
 
   async editSummary(id: number, content: string): Promise<void> {
@@ -131,12 +140,20 @@ export class ChatSession {
 
   async setPersona(personaId: number | null): Promise<void> {
     await this.api.setPersona(this.chat()!.id, personaId);
-    await this.reload();
+    await this.reloadChat();
   }
 
   async setPreset(presetId: number | null): Promise<void> {
     await this.api.setPreset(this.chat()!.id, presetId);
-    await this.reload();
+    await this.reloadChat();
+  }
+
+  private async reloadChat(): Promise<void> {
+    const visit = this.visit;
+    const chat = await this.api.get(this.chat()!.id);
+    if (visit === this.visit) {
+      this.chat.set(chat);
+    }
   }
 
   private clear(): void {

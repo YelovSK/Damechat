@@ -8,7 +8,11 @@ namespace Damechat.Server.Features.Chats;
 
 public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
 {
-    public async Task<Result<BranchHistory>> GetHistoryAsync(int id, CancellationToken ct)
+    /// <summary>
+    /// Leaves out what the path to <paramref name="after"/> has in common with the branch. Leaves out nothing if that
+    /// message is null or gone.
+    /// </summary>
+    public async Task<Result<BranchHistory>> GetHistoryAsync(int id, int? after, CancellationToken ct)
     {
         if (await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id, ct) is not { } branch)
             return NotFound;
@@ -16,8 +20,11 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
         var tree = await db.LoadTreeAsync(branch.ChatId, ct);
         var path = tree.PathTo(branch.HeadMessageId);
 
+        var shared = after is { } known && tree.Contains(known) ? tree.CommonAncestor(known, branch.HeadMessageId) : null;
+
         // Children are always created after their parent, so along a path id order is path order.
-        var messages = await db.Messages.AsNoTracking().WithIds(path).OrderBy(m => m.Id).ToListAsync(ct);
+        var newIds = path.Where(messageId => shared is null || messageId > shared).ToList();
+        var messages = await db.Messages.AsNoTracking().WithIds(newIds).OrderBy(m => m.Id).ToListAsync(ct);
         var summaries = await db.Summaries
             .OnMessages(path)
             .OrderBy(s => s.MessageId)
@@ -25,6 +32,7 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
             .ToListAsync(ct);
 
         return new BranchHistory(
+            shared,
             [
                 .. messages.Select(m => new MessageDto(
                     m.Id,

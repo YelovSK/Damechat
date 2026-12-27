@@ -44,6 +44,7 @@ export class PromptPreviewComponent {
       const branchId = this.session.branchId();
       const profile = this.models.active().at(0);
       const { messages } = this.session.history();
+      this.session.chat(); // Its persona and preset are part of the prompt.
       if (branchId === null || !profile || messages.at(-1)?.status === 'generating') {
         return;
       }

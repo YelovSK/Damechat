@@ -17,7 +17,8 @@ public static class ChatEndpoints
         chats.MapPost("/{id:int}/branches", (int id, CreateBranchInput input, BranchService service) => service.CreateAsync(id, input).ToHttp());
 
         var branches = api.MapGroup("/branches");
-        branches.MapGet("/{id:int}/messages", (int id, BranchService service, CancellationToken ct) => service.GetHistoryAsync(id, ct).ToHttp());
+        branches.MapGet("/{id:int}/messages", (int id, int? after, BranchService service, CancellationToken ct) =>
+            service.GetHistoryAsync(id, after, ct).ToHttp());
         branches.MapPut("/{id:int}/name", (int id, RenameInput input, BranchService service) => service.RenameAsync(id, input.Name).ToHttp());
         branches.MapPut("/{id:int}/head", (int id, SwipeInput input, BranchService service) => service.SwipeAsync(id, input.MessageId).ToHttp());
         branches.MapDelete("/{id:int}", (int id, BranchService service) => service.DeleteAsync(id).ToHttp());

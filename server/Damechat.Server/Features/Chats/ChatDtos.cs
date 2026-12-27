@@ -36,7 +36,9 @@ public sealed record BranchDto(
     DateTime CreatedAt,
     DateTime UpdatedAt);
 
-public sealed record BranchHistory(List<MessageDto> Messages, List<SummaryDto> Summaries);
+/// <param name="After">The message that the first one follows. Null if they start at the beginning.</param>
+/// <param name="Summaries">Always all of them, because new ones attach to older messages.</param>
+public sealed record BranchHistory(int? After, List<MessageDto> Messages, List<SummaryDto> Summaries);
 
 /// <param name="Alternates">Ids of all replies to the same message, this one included.</param>
 public sealed record MessageDto(
