@@ -1,6 +1,6 @@
 services:
   damechat:
-    build: .
+    image: ghcr.io/yelovsk/damechat:latest
     container_name: damechat
     restart: unless-stopped
     ports:

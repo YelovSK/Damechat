@@ -13,11 +13,22 @@ A small self-hosted chat app for role play with language models. One user, any O
 
 ## Running
 
+Copy `docker-compose.yml` to the machine it should run on. The image is private, so log in once with a GitHub token (classic) that has the `read:packages` scope:
+
 ```
-docker compose up -d --build
+docker login ghcr.io -u <GitHub user>
 ```
 
-Then open port 8080, add a connection and a model under Settings, and set a default model.
+Then start it, and run the same again to update:
+
+```
+docker compose pull
+docker compose up -d
+```
+
+Every push to `main` that passes the tests publishes a new image. To build it yourself instead, run `docker build -t ghcr.io/yelovsk/damechat:latest .`.
+
+Open port 8080, add a connection and a model under Settings, and set a default model.
 
 **There is no login unless you set a password.** Anyone who can reach the port can read the chats and spend your API credits. To set one, uncomment `Password` in `docker-compose.yml`, or mount a Docker secret named `Password`. Changing it logs everyone out.
 
