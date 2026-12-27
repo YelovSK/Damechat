@@ -20,8 +20,11 @@ export class PresetsComponent {
   protected readonly store = inject(SettingsStore);
   protected readonly draft = signal<Draft | null>(null);
 
-  protected add(): void {
-    this.draft.set({ id: null, name: '', instructions: '', postHistoryInstructions: '', summaryInstructions: '' });
+  /** Starts from the default preset, since most of its texts tend to stay the same. */
+  protected async add(): Promise<void> {
+    const { defaultPresetId } = await this.api.getSettings();
+    const preset = this.store.presets().find((candidate) => candidate.id === defaultPresetId)!;
+    this.draft.set({ ...preset, id: null, name: '' });
   }
 
   protected edit(preset: Preset): void {
