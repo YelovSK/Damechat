@@ -8,12 +8,14 @@ public sealed record ChatListItem(int Id, string? Title, ParticipantDto Characte
 
 public sealed record BranchListItem(int Id, string? Name, int MessageCount);
 
+/// <param name="PresetId">Null for the default.</param>
 /// <param name="Cost">What all replies in the chat cost together, as far as providers reported it.</param>
 public sealed record ChatDto(
     int Id,
     string? Title,
     ParticipantDto Character,
     ParticipantDto? Persona,
+    int? PresetId,
     double Cost,
     DateTime CreatedAt,
     DateTime UpdatedAt,
@@ -54,6 +56,8 @@ public sealed record CreateChatInput(int CharacterId, int? PersonaId = null);
 public sealed record RenameInput([Required] string Name);
 
 public sealed record SetPersonaInput(int? PersonaId);
+
+public sealed record SetPresetInput(int? PresetId);
 
 /// <param name="MessageId">The message to continue from.</param>
 public sealed record CreateBranchInput(int ParentBranchId, int MessageId, string? Name = null);

@@ -12,6 +12,7 @@ public static class ChatEndpoints
         chats.MapPost("/", (CreateChatInput input, ChatService service) => service.CreateAsync(input).ToHttp());
         chats.MapPut("/{id:int}/name", (int id, RenameInput input, ChatService service) => service.RenameAsync(id, input.Name).ToHttp());
         chats.MapPut("/{id:int}/persona", (int id, SetPersonaInput input, ChatService service) => service.SetPersonaAsync(id, input.PersonaId).ToHttp());
+        chats.MapPut("/{id:int}/preset", (int id, SetPresetInput input, ChatService service) => service.SetPresetAsync(id, input.PresetId).ToHttp());
         chats.MapDelete("/{id:int}", (int id, ChatService service) => service.DeleteAsync(id).ToHttp());
         chats.MapPost("/{id:int}/branches", (int id, CreateBranchInput input, BranchService service) => service.CreateAsync(id, input).ToHttp());
 

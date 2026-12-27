@@ -1,6 +1,7 @@
 using Damechat.Core.Characters;
 using Damechat.Core.Lore;
 using Damechat.Core.Personas;
+using Damechat.Core.Presets;
 using Damechat.Core.Settings;
 
 namespace Damechat.Core.Prompts;
@@ -8,6 +9,7 @@ namespace Damechat.Core.Prompts;
 public sealed record PromptInput
 {
     public required AppSettings Settings { get; init; }
+    public required Preset Preset { get; init; }
     public required Character Character { get; init; }
     public Persona? Persona { get; init; }
     public IReadOnlyList<LoreEntry> Lore { get; init; } = [];

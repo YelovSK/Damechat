@@ -1,5 +1,6 @@
 using Damechat.Core.Characters;
 using Damechat.Core.Personas;
+using Damechat.Core.Presets;
 
 namespace Damechat.Core.Chats;
 
@@ -11,6 +12,10 @@ public sealed class Chat
     public Character? Character { get; init; }
     public int? PersonaId { get; set; }
     public Persona? Persona { get; set; }
+
+    /// <summary>Null for whichever preset is the default at the time.</summary>
+    public int? PresetId { get; set; }
+    public Preset? Preset { get; init; }
 
     /// <summary>Null until the user names the chat or sends the first message.</summary>
     public string? Title { get; set; }

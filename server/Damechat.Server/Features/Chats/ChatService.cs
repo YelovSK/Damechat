@@ -64,6 +64,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             chat.Title,
             participants.Character,
             participants.Persona,
+            chat.PresetId,
             cost ?? 0,
             chat.CreatedAt,
             chat.UpdatedAt,
@@ -103,6 +104,11 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
 
     public async Task<Result> SetPersonaAsync(int id, int? personaId)
         => await db.Chats.Where(c => c.Id == id).ExecuteUpdateAsync(set => set.SetProperty(c => c.PersonaId, personaId)) > 0
+            ? new Ok()
+            : NotFound;
+
+    public async Task<Result> SetPresetAsync(int id, int? presetId)
+        => await db.Chats.Where(c => c.Id == id).ExecuteUpdateAsync(set => set.SetProperty(c => c.PresetId, presetId)) > 0
             ? new Ok()
             : NotFound;
 

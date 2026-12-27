@@ -32,8 +32,8 @@ export class CharacterEditorComponent {
     { key: 'personality', label: 'Personality' },
     { key: 'scenario', label: 'Scenario' },
     { key: 'exampleDialogue', label: 'Example dialogue' },
-    { key: 'instructions', label: 'Instructions (replace the global ones, {{original}} inserts them)' },
-    { key: 'postHistoryInstructions', label: 'Post-history instructions (replace the global ones)' },
+    { key: 'instructions', label: "Instructions (replace the preset's, {{original}} inserts them)" },
+    { key: 'postHistoryInstructions', label: "Post-history instructions (replace the preset's)" },
     { key: 'creatorNotes', label: 'Creator notes (never sent)' },
   ];
 

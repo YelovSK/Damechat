@@ -15,6 +15,8 @@ import type {
   ModelProfileInput,
   Persona,
   PersonaInput,
+  Preset,
+  PresetInput,
   Settings,
 } from './models';
 
@@ -26,6 +28,7 @@ export class LibraryApi {
   readonly characters = new Collection<Character, CharacterInput, CharacterListItem>(this.http, '/characters');
   readonly lorebooks = new Collection<Lorebook, LorebookInput, LorebookListItem>(this.http, '/lorebooks');
   readonly personas = new Collection<Persona, PersonaInput>(this.http, '/personas');
+  readonly presets = new Collection<Preset, PresetInput>(this.http, '/presets');
   readonly connections = new Collection<Connection, ConnectionInput>(this.http, '/connections');
   readonly modelProfiles = new Collection<ModelProfile, ModelProfileInput>(this.http, '/model-profiles');
 

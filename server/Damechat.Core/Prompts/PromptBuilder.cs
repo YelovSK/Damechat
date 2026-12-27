@@ -14,7 +14,7 @@ public static class PromptBuilder
 
         var system = SystemBlocks(input, macros).Where(block => block.Content.Length > 0).ToList();
         var closing = Block("Post-history instructions", macros.Expand(
-            Override(input.Character.PostHistoryInstructions, input.Settings.PostHistoryInstructions)));
+            Override(input.Character.PostHistoryInstructions, input.Preset.PostHistoryInstructions)));
 
         List<PromptBlock> blocks = closing.Content.Length > 0 ? [.. system, closing] : system;
         var blockTokens = blocks.Sum(block => block.Tokens);
@@ -38,7 +38,7 @@ public static class PromptBuilder
         var recent = input.History.TakeLast(input.Settings.LoreScanMessages).Select(message => message.Content);
         var lore = LoreMatcher.Match(input.Lore, [.. recent]).Select(entry => entry.Content.Trim());
 
-        yield return Block("Instructions", macros.Expand(Override(character.Instructions, input.Settings.Instructions)));
+        yield return Block("Instructions", macros.Expand(Override(character.Instructions, input.Preset.Instructions)));
         yield return Section("Character", "{{char}}", character.Description);
         yield return Section("Personality", "{{char}}'s personality", character.Personality);
         yield return Section("Scenario", "Scenario", character.Scenario);

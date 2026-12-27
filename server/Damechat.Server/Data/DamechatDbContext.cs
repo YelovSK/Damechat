@@ -4,6 +4,7 @@ using Damechat.Core.Chats;
 using Damechat.Core.Connections;
 using Damechat.Core.Lore;
 using Damechat.Core.Personas;
+using Damechat.Core.Presets;
 using Damechat.Core.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -16,6 +17,7 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
     public DbSet<CharacterAvatar> CharacterAvatars => Set<CharacterAvatar>();
     public DbSet<Persona> Personas => Set<Persona>();
     public DbSet<PersonaAvatar> PersonaAvatars => Set<PersonaAvatar>();
+    public DbSet<Preset> Presets => Set<Preset>();
     public DbSet<Lorebook> Lorebooks => Set<Lorebook>();
     public DbSet<Connection> Connections => Set<Connection>();
     public DbSet<ModelProfile> ModelProfiles => Set<ModelProfile>();
@@ -49,6 +51,7 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
         model.Entity<AppSettings>(settings =>
         {
             settings.Property(s => s.Id).ValueGeneratedNever();
+            settings.HasOne(s => s.DefaultPreset).WithMany().OnDelete(DeleteBehavior.Restrict);
             settings.HasOne<ModelProfile>().WithMany().HasForeignKey(s => s.DefaultModelProfileId).OnDelete(DeleteBehavior.SetNull);
             settings.HasOne<ModelProfile>().WithMany().HasForeignKey(s => s.SummaryModelProfileId).OnDelete(DeleteBehavior.SetNull);
             settings.HasOne<Persona>().WithMany().HasForeignKey(s => s.DefaultPersonaId).OnDelete(DeleteBehavior.SetNull);
@@ -61,6 +64,7 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
         {
             chat.HasOne(c => c.Character).WithMany().OnDelete(DeleteBehavior.Restrict);
             chat.HasOne(c => c.Persona).WithMany().OnDelete(DeleteBehavior.SetNull);
+            chat.HasOne(c => c.Preset).WithMany().OnDelete(DeleteBehavior.SetNull);
         });
 
         // NoAction where rows point into the message tree or at each other: SQLite then checks the keys once the

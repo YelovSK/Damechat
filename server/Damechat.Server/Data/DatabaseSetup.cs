@@ -1,5 +1,6 @@
 using Damechat.Core.Avatars;
 using Damechat.Core.Chats;
+using Damechat.Core.Presets;
 using Damechat.Core.Settings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +33,7 @@ public static class DatabaseSetup
 
         if (!await db.Settings.AnyAsync())
         {
-            db.Settings.Add(new AppSettings());
+            db.Settings.Add(new AppSettings { DefaultPreset = new Preset { Name = "Default" } });
             await db.SaveChangesAsync();
         }
 

@@ -1,6 +1,14 @@
 @if (settings(); as settings) {
   <form class="grid gap-3" (ngSubmit)="save(settings)">
     <label class="field">
+      Default preset
+      <select class="input" name="defaultPreset" [(ngModel)]="settings.defaultPresetId">
+        @for (preset of store.presets(); track preset.id) {
+          <option [ngValue]="preset.id">{{ preset.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
       Default model
       <select class="input" name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
         <option [ngValue]="null">None</option>
@@ -27,12 +35,6 @@
         }
       </select>
     </label>
-    <label class="field">Instructions <textarea class="input field-sizing-content min-h-20" name="instructions" [(ngModel)]="settings.instructions"></textarea></label>
-    <label class="field">
-      Post-history instructions
-      <textarea class="input field-sizing-content min-h-20" name="postHistory" [(ngModel)]="settings.postHistoryInstructions"></textarea>
-    </label>
-    <label class="field">Summary instructions <textarea class="input field-sizing-content min-h-20" name="summary" [(ngModel)]="settings.summaryInstructions"></textarea></label>
     <label class="field">
       Summarize once this many tokens pile up (empty turns summaries off)
       <input class="input" name="threshold" type="number" min="1000" [(ngModel)]="settings.summaryThresholdTokens" />

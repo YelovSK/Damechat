@@ -1,6 +1,7 @@
 using Damechat.Core.Characters;
 using Damechat.Core.Lore;
 using Damechat.Core.Personas;
+using Damechat.Core.Presets;
 using Damechat.Core.Prompts;
 using Damechat.Core.Settings;
 
@@ -10,7 +11,8 @@ public class PromptBuilderTests
 {
     private static readonly PromptInput Input = new()
     {
-        Settings = new AppSettings { Instructions = "Play {{char}} for {{user}}.", PostHistoryInstructions = "" },
+        Settings = new AppSettings(),
+        Preset = new Preset { Name = "Test", Instructions = "Play {{char}} for {{user}}." },
         Character = new Character { Name = "Mira", Description = "A smuggler." },
         Persona = new Persona { Name = "Tom", Description = "A cop." },
         History = [new(PromptRole.Assistant, "Lost, officer?"), new(PromptRole.User, "Where is the Rusty Anchor?")],
@@ -28,7 +30,7 @@ public class PromptBuilderTests
     }
 
     [Fact]
-    public void CharacterInstructionsReplaceTheGlobalOnesAndCanEmbedThem()
+    public void CharacterInstructionsReplaceThePresetsOnesAndCanEmbedThem()
     {
         var character = new Character { Name = "Mira", Instructions = "Be brief. {{original}}" };
 
@@ -40,9 +42,9 @@ public class PromptBuilderTests
     [Fact]
     public void PostHistoryInstructionsComeLast()
     {
-        var settings = new AppSettings { PostHistoryInstructions = "Stay in character." };
+        var preset = new Preset { Name = "Test", PostHistoryInstructions = "Stay in character." };
 
-        var prompt = PromptBuilder.Build(Input with { Settings = settings });
+        var prompt = PromptBuilder.Build(Input with { Preset = preset });
 
         Assert.Equal(new PromptMessage(PromptRole.System, "Stay in character."), prompt.Messages[^1]);
     }

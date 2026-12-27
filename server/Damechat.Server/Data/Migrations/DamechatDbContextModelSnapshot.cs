@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227193506_AvatarFiles";
+    public override string LastMigrationId => "20261227194113_Presets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -180,6 +180,9 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("PersonaId")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("PresetId")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("Title")
                     .HasColumnType("TEXT");
 
@@ -191,6 +194,8 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CharacterId");
 
                 b.HasIndex("PersonaId");
+
+                b.HasIndex("PresetId");
 
                 b.ToTable("Chats");
             });
@@ -434,6 +439,33 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Personas");
             });
 
+        modelBuilder.Entity("Damechat.Core.Presets.Preset", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Instructions")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PostHistoryInstructions")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SummaryInstructions")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("Presets");
+            });
+
         modelBuilder.Entity("Damechat.Core.Settings.AppSettings", b =>
             {
                 b.Property<int>("Id")
@@ -445,20 +477,11 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("DefaultPersonaId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("Instructions")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
+                b.Property<int>("DefaultPresetId")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int>("LoreScanMessages")
                     .HasColumnType("INTEGER");
-
-                b.Property<string>("PostHistoryInstructions")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("SummaryInstructions")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
 
                 b.Property<int?>("SummaryModelProfileId")
                     .HasColumnType("INTEGER");
@@ -471,6 +494,8 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("DefaultModelProfileId");
 
                 b.HasIndex("DefaultPersonaId");
+
+                b.HasIndex("DefaultPresetId");
 
                 b.HasIndex("SummaryModelProfileId");
 
@@ -548,9 +573,16 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PersonaId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("Damechat.Core.Presets.Preset", "Preset")
+                    .WithMany()
+                    .HasForeignKey("PresetId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Character");
 
                 b.Navigation("Persona");
+
+                b.Navigation("Preset");
             });
 
         modelBuilder.Entity("Damechat.Core.Chats.Message", b =>
@@ -614,10 +646,18 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("DefaultPersonaId")
                     .OnDelete(DeleteBehavior.SetNull);
 
+                b.HasOne("Damechat.Core.Presets.Preset", "DefaultPreset")
+                    .WithMany()
+                    .HasForeignKey("DefaultPresetId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
                 b.HasOne("Damechat.Core.Connections.ModelProfile", null)
                     .WithMany()
                     .HasForeignKey("SummaryModelProfileId")
                     .OnDelete(DeleteBehavior.SetNull);
+
+                b.Navigation("DefaultPreset");
             });
 
         modelBuilder.Entity("Damechat.Core.Characters.Character", b =>

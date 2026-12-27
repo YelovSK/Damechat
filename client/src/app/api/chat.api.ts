@@ -26,6 +26,10 @@ export class ChatApi {
     return this.http.put(`/chats/${id}/persona`, { personaId });
   }
 
+  setPreset(id: number, presetId: number | null): Promise<void> {
+    return this.http.put(`/chats/${id}/preset`, { presetId });
+  }
+
   delete(id: number): Promise<void> {
     return this.http.delete(`/chats/${id}`);
   }

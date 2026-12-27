@@ -11,11 +11,12 @@ public sealed class ConversationReader(DamechatDbContext db)
     /// <summary>The conversation up to and including <paramref name="messageId"/>, or an empty one for null.</summary>
     public async Task<Conversation> ReadAsync(int chatId, int? messageId, CancellationToken ct)
     {
-        var settings = await db.Settings.AsNoTracking().SingleAsync(ct);
+        var settings = await db.Settings.AsNoTracking().Include(s => s.DefaultPreset).SingleAsync(ct);
         var chat = await db.Chats
             .AsNoTracking()
             .AsSplitQuery()
             .Include(c => c.Persona)
+            .Include(c => c.Preset)
             .Include(c => c.Character!.Lorebooks).ThenInclude(b => b.Entries)
             .SingleAsync(c => c.Id == chatId, ct);
 
@@ -34,7 +35,7 @@ public sealed class ConversationReader(DamechatDbContext db)
             .Select(m => new { m.Id, m.Role, m.Content })
             .ToListAsync(ct);
 
-        return new Conversation(settings, chat.Character!, chat.Persona, summary?.Content,
+        return new Conversation(settings, chat.Preset ?? settings.DefaultPreset!, chat.Character!, chat.Persona, summary?.Content,
         [
             .. messages.Select(m => new ConversationMessage(
                 m.Id,

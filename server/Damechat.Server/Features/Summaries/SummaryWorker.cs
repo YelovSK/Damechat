@@ -47,7 +47,7 @@ public sealed class SummaryWorker(SummaryQueue queue, IServiceScopeFactory scope
             return;
 
         var prompt = SummaryPlanner.BuildPrompt(
-            conversation.Settings.SummaryInstructions,
+            conversation.Preset.SummaryInstructions,
             conversation.Character.Name,
             conversation.Persona?.Name,
             conversation.Summary,

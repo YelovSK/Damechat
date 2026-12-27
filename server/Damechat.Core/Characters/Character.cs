@@ -12,10 +12,10 @@ public sealed class Character
     public string Scenario { get; set; } = "";
     public string ExampleDialogue { get; set; } = "";
 
-    /// <summary>Replaces the global instructions unless empty. May embed them with {{original}}.</summary>
+    /// <summary>Replaces the preset's instructions unless empty. May embed them with {{original}}.</summary>
     public string Instructions { get; set; } = "";
 
-    /// <summary>Replaces the global post-history instructions unless empty. May embed them with {{original}}.</summary>
+    /// <summary>Replaces the preset's post-history instructions unless empty. May embed them with {{original}}.</summary>
     public string PostHistoryInstructions { get; set; } = "";
 
     /// <summary>Opening messages. A new chat starts with all of them as alternates of each other.</summary>

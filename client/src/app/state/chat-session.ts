@@ -129,6 +129,11 @@ export class ChatSession {
     await this.reload();
   }
 
+  async setPreset(presetId: number | null): Promise<void> {
+    await this.api.setPreset(this.chat()!.id, presetId);
+    await this.reload();
+  }
+
   private clear(): void {
     this.stream.close();
     this.chat.set(null);

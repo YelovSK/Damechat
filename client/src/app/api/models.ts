@@ -92,12 +92,21 @@ export interface ModelProfile extends ModelProfileInput {
   id: number;
 }
 
-export interface Settings {
+export interface PresetInput {
+  name: string;
   instructions: string;
   postHistoryInstructions: string;
   summaryInstructions: string;
+}
+
+export interface Preset extends PresetInput {
+  id: number;
+}
+
+export interface Settings {
   loreScanMessages: number;
   summaryThresholdTokens: number | null;
+  defaultPresetId: number;
   defaultModelProfileId: number | null;
   summaryModelProfileId: number | null;
   defaultPersonaId: number | null;
@@ -123,6 +132,8 @@ export interface Chat {
   title: string | null;
   character: Participant;
   persona: Participant | null;
+  /** Null for the default. */
+  presetId: number | null;
   /** What all replies in the chat cost together, in dollars. */
   cost: number;
   createdAt: string;

@@ -1,5 +1,6 @@
 using System.Net;
 using Damechat.Core.Chats;
+using Damechat.Core.Presets;
 using Damechat.Core.Prompts;
 using Damechat.Server.Features.Chats;
 using Damechat.Server.Features.Replies;
@@ -9,9 +10,15 @@ namespace Damechat.Tests.Api;
 
 public class ReplyTests : ApiTest
 {
+    private int _chat;
     private int _branch;
 
-    public override async Task InitializeAsync() => _branch = (await CreateChatAsync("Hi.")).Branches[0].Id;
+    public override async Task InitializeAsync()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        _chat = chat.Id;
+        _branch = chat.Branches[0].Id;
+    }
 
     [Fact]
     public async Task SeveralModelsReplyAsAlternates()
@@ -145,6 +152,23 @@ public class ReplyTests : ApiTest
             await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/summaries/{summary.Id}");
 
         Assert.Contains((await GetPromptAsync()).Messages, message => message.Content == longText);
+    }
+
+    [Fact]
+    public async Task ChatsUseTheirPresetOrTheDefault()
+    {
+        await SendAsync(HttpMethod.Put, "/settings", (await GetAsync<SettingsDto>("/settings")) with { DefaultModelProfileId = await CreateProfileAsync("a") });
+        var byDefault = (await GetPromptAsync()).Blocks[0].Content;
+        var preset = await PostAsync<Preset>("/presets", new { name = "Pirate", instructions = "Talk like a pirate." });
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/chats/{_chat}/preset", new { presetId = preset.Id });
+        Assert.Equal("Talk like a pirate.", (await GetPromptAsync()).Blocks[0].Content);
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/presets/{preset.Id}");
+        Assert.Equal(byDefault, (await GetPromptAsync()).Blocks[0].Content);
+
+        var defaultId = (await GetAsync<SettingsDto>("/settings")).DefaultPresetId;
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/presets/{defaultId}");
     }
 
     private Task<Prompt> GetPromptAsync() => GetAsync<Prompt>($"/branches/{_branch}/prompt");
