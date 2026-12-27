@@ -1,4 +1,4 @@
-import { Component, inject, input, resource, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, resource } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
 
 /** What a model thought before replying. Folded, and only loaded once unfolded. */
@@ -6,10 +6,10 @@ import { ChatApi } from '@app/api/chat.api';
   selector: 'app-reasoning',
   host: { class: 'block text-xs text-dim' },
   template: `
-    <details (toggle)="wasOpened.set(true)">
-      <summary class="hover:text-bright">reasoning</summary>
+    <details [open]="isOpen() && !loaded.isLoading()">
+      <summary class="hover:text-bright" (click)="toggle($event)">reasoning</summary>
       <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">
-        @if (known(); as text) {{{ text }}} @else if (loaded.hasValue()) {{{ loaded.value() }}} @else if (loaded.error()) {<span class="text-error">Couldn't load it.</span>} @else {loading…}
+        @if (known(); as text) {{{ text }}} @else if (loaded.hasValue()) {{{ loaded.value() }}} @else if (loaded.error()) {<span class="text-error">Couldn't load it.</span>}
       </div>
     </details>
   `,
@@ -21,9 +21,15 @@ export class ReasoningComponent {
   /** The text, if it doesn't need to be loaded. */
   readonly known = input<string>();
 
-  protected readonly wasOpened = signal(false);
+  protected readonly isOpen = linkedSignal({ source: this.messageId, computation: () => false });
   protected readonly loaded = resource({
-    params: () => (this.wasOpened() && !this.known() ? this.messageId() : undefined),
+    params: () => (this.isOpen() && !this.known() ? this.messageId() : undefined),
     loader: ({ params: messageId }) => this.api.getReasoning(messageId),
   });
+
+  protected toggle(event: Event): void {
+    // It would unfold right away, still empty.
+    event.preventDefault();
+    this.isOpen.update((isOpen) => !isOpen);
+  }
 }
