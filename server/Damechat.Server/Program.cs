@@ -27,7 +27,8 @@ builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 var databasePath = Path.GetFullPath(builder.Configuration["DatabasePath"] ?? "damechat.db");
 services.AddDatabase(databasePath);
 
-var password = builder.Configuration["Password"];
+// Editors like to end files with a line break, and secrets are files.
+var password = builder.Configuration["Password"]?.TrimEnd('\r', '\n');
 if (password is not null)
     services.AddLogin(password, Path.Combine(Path.GetDirectoryName(databasePath)!, "keys"));
 

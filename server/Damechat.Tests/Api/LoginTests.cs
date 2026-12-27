@@ -75,6 +75,16 @@ public sealed class LoginTests : IDisposable
     [Fact]
     public void AnEmptyPasswordIsAMistake() => Assert.Throws<InvalidOperationException>(() => Start("").CreateClient());
 
+    [Theory]
+    [InlineData("secret\n")]
+    [InlineData("secret\r\n")]
+    public async Task ThePasswordEndsBeforeALineBreak(string password)
+    {
+        await using var server = Start(password);
+
+        Assert.Equal(HttpStatusCode.NoContent, await LogInAsync(server.CreateClient(), "secret"));
+    }
+
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
