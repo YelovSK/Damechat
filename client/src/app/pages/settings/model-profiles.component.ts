@@ -75,11 +75,6 @@ export class ModelProfilesComponent {
     await this.store.load();
   }
 
-  protected async removeDefault(profile: ModelProfile): Promise<void> {
-    await this.api.modelProfiles.removeDefault(profile.id);
-    await this.store.load();
-  }
-
   protected async delete(profile: ModelProfile): Promise<void> {
     if (await this.dialogs.confirm(`Delete ${profile.name}?`, 'Delete')) {
       await this.api.modelProfiles.delete(profile.id);

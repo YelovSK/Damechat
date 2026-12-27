@@ -137,10 +137,9 @@ public class ReplyTests : ApiTest
     [Fact]
     public async Task LongHistoryIsSummarizedAndTheSummaryReplacesIt()
     {
-        var profile = await CreateProfileAsync("a");
+        await CreateProfileAsync("a");
         var settings = await GetAsync<SettingsDto>("/settings");
         await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = 1_000 });
-        await MakeDefaultAsync("model-profiles", profile);
         var longText = new string('x', 6_000);
         await SendMessageAsync(_branch, longText);
         await SendMessageAsync(_branch, "Two");
@@ -160,7 +159,7 @@ public class ReplyTests : ApiTest
     [Fact]
     public async Task ChatsUseTheirPresetOrTheDefault()
     {
-        await MakeDefaultAsync("model-profiles", await CreateProfileAsync("a"));
+        await CreateProfileAsync("a");
         var byDefault = (await GetPromptAsync()).Blocks[0].Content;
         var preset = await PostAsync<PresetDto>("/presets", new { name = "Pirate", instructions = "Talk like a pirate." });
 
@@ -173,17 +172,16 @@ public class ReplyTests : ApiTest
     }
 
     [Fact]
-    public async Task DefaultModelRepliesWhenNoneIsPickedUntilItIsRemoved()
+    public async Task FirstModelIsTheDefaultAndRepliesWhenNoneIsPicked()
     {
-        var profile = await CreateProfileAsync("a");
-        await MakeDefaultAsync("model-profiles", profile);
-        Assert.True(Assert.Single(await GetAsync<List<ModelProfileDto>>("/model-profiles")).IsDefault);
+        var first = await CreateProfileAsync("a");
+        await CreateProfileAsync("b");
+        Assert.Equal([true, false], (await GetAsync<List<ModelProfileDto>>("/model-profiles")).Select(profile => profile.IsDefault));
 
         await SendMessageAsync(_branch, "One");
         Assert.Equal("Hello from a", (await GetMessagesAsync(_branch))[^1].Content);
 
-        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/model-profiles/{profile}/default");
-        Assert.False(Assert.Single(await GetAsync<List<ModelProfileDto>>("/model-profiles")).IsDefault);
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/model-profiles/{first}");
         await AssertStatusAsync(HttpStatusCode.BadRequest, HttpMethod.Post, $"/branches/{_branch}/messages", new { content = "Two", modelProfileIds = Array.Empty<int>() });
     }
 

@@ -60,9 +60,4 @@ export class CollectionWithDefault<TItem, TInput> extends Collection<TItem, TInp
   makeDefault(id: number): Promise<void> {
     return this.http.put(`${this.path}/${id}/default`);
   }
-
-  /** Not for presets, which always have a default. */
-  removeDefault(id: number): Promise<void> {
-    return this.http.delete(`${this.path}/${id}/default`);
-  }
 }

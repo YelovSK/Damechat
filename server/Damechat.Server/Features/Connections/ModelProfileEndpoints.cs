@@ -43,11 +43,19 @@ public static class ModelProfileEndpoints
             return all.Select(profile => ToDto(profile, defaultId));
         });
 
-        profiles.MapPost("/", (ModelProfileInput input, DamechatDbContext db) =>
+        profiles.MapPost("/", async (ModelProfileInput input, DamechatDbContext db) =>
         {
+            var isFirst = !await db.ModelProfiles.AnyAsync();
             var profile = new ModelProfile { Name = input.Name, Model = input.Model };
             db.ModelProfiles.Add(profile);
-            return SaveAsync(db, profile, input).ToHttp();
+            var result = await SaveAsync(db, profile, input);
+            if (isFirst && result.IsSuccess(out var created, out _))
+            {
+                await MakeDefaultAsync(db, created.Id);
+                result = created with { IsDefault = true };
+            }
+
+            return result.ToHttp();
         });
 
         profiles.MapPut("/{id:int}", async (int id, ModelProfileInput input, DamechatDbContext db) =>
@@ -57,15 +65,7 @@ public static class ModelProfileEndpoints
 
         profiles.MapPut("/{id:int}/default", async (int id, DamechatDbContext db) =>
         {
-            await db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, id));
-            return Results.NoContent();
-        });
-
-        profiles.MapDelete("/{id:int}/default", async (int id, DamechatDbContext db) =>
-        {
-            await db.Settings
-                .Where(s => s.DefaultModelProfileId == id)
-                .ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, (int?)null));
+            await MakeDefaultAsync(db, id);
             return Results.NoContent();
         });
 
@@ -91,6 +91,9 @@ public static class ModelProfileEndpoints
         await db.SaveChangesAsync();
         return ToDto(profile, await GetDefaultIdAsync(db));
     }
+
+    private static Task MakeDefaultAsync(DamechatDbContext db, int id)
+        => db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, id));
 
     private static Task<int?> GetDefaultIdAsync(DamechatDbContext db)
         => db.Settings.Select(s => s.DefaultModelProfileId).SingleAsync();

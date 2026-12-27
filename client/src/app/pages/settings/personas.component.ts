@@ -51,7 +51,7 @@ export class PersonasComponent {
   }
 
   protected async removeDefault(persona: Persona): Promise<void> {
-    await this.api.personas.removeDefault(persona.id);
+    await this.api.removeDefaultPersona(persona.id);
     await this.store.load();
   }
 

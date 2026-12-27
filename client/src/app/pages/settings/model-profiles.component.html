@@ -6,9 +6,7 @@
     }
     <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ profile.model }}</span>
     <button type="button" class="action" (click)="edit(profile)">edit</button>
-    @if (profile.isDefault) {
-      <button type="button" class="action" (click)="removeDefault(profile)">remove default</button>
-    } @else {
+    @if (!profile.isDefault) {
       <button type="button" class="action" (click)="makeDefault(profile)">make default</button>
     }
     <button type="button" class="action" (click)="delete(profile)">delete</button>
