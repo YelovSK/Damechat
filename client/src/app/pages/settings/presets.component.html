@@ -1,40 +1,55 @@
 @for (preset of store.presets(); track preset.id) {
-  <div class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1">
-    <span class="text-bright">{{ preset.name }}</span>
-    @if (preset.isDefault) {
-      <span class="tag" title="Used by chats that haven't picked a preset">default</span>
-    }
-    <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ preset.instructions }}</span>
-    <button type="button" class="action" (click)="edit(preset)">edit</button>
-    <button type="button" class="action" (click)="copy(preset)">copy</button>
-    @if (!preset.isDefault) {
-      <button type="button" class="action" (click)="makeDefault(preset)">make default</button>
-      <button type="button" class="action" (click)="delete(preset)">delete</button>
+  <div class="border-b border-line py-1">
+    <div class="flex flex-wrap items-baseline gap-x-3">
+      <span class="text-bright">{{ preset.name }}</span>
+      @if (preset.isDefault) {
+        <span class="tag" title="Used by chats that haven't picked a preset">default</span>
+      }
+      <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ preset.instructions }}</span>
+      @if (draft()?.id === preset.id) {
+        <button type="button" class="action" (click)="draft.set(null)">close</button>
+      } @else {
+        <button type="button" class="action" (click)="edit(preset)">edit</button>
+        <button type="button" class="action" (click)="copy(preset)">copy</button>
+        @if (!preset.isDefault) {
+          <button type="button" class="action" (click)="makeDefault(preset)">make default</button>
+          <button type="button" class="action" (click)="delete(preset)">delete</button>
+        }
+      }
+    </div>
+    @if (draft()?.id === preset.id) {
+      <ng-container [ngTemplateOutlet]="editor" />
     }
   </div>
 }
 
-@if (draft(); as draft) {
-  <form class="mt-3 grid gap-3" (ngSubmit)="save(draft)">
-    <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
-    <label class="field">
-      Instructions
-      <textarea class="input field-sizing-content min-h-20" name="instructions" [(ngModel)]="draft.instructions"></textarea>
-    </label>
-    <label class="field">
-      Post-history instructions (sent after the chat, where models pay the most attention)
-      <textarea class="input field-sizing-content min-h-20" name="postHistory" [(ngModel)]="draft.postHistoryInstructions"></textarea>
-    </label>
-    <label class="field">
-      Summary instructions
-      <textarea class="input field-sizing-content min-h-20" name="summary" [(ngModel)]="draft.summaryInstructions"></textarea>
-    </label>
-    <p class="text-xs text-dim">Characters with instructions of their own use those instead of the first two.</p>
-    <div class="flex gap-2">
-      <button type="submit" class="button-primary">Save</button>
-      <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
-    </div>
-  </form>
-} @else {
+@if (draft()?.id === null) {
+  <ng-container [ngTemplateOutlet]="editor" />
+} @else if (!draft()) {
   <button type="button" class="action mt-2" (click)="add()">add preset</button>
 }
+
+<ng-template #editor>
+  @if (draft(); as draft) {
+    <form class="my-3 grid gap-3" (ngSubmit)="save(draft)">
+      <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
+      <label class="field">
+        Instructions
+        <textarea class="input field-sizing-content min-h-20" name="instructions" [(ngModel)]="draft.instructions"></textarea>
+      </label>
+      <label class="field">
+        Post-history instructions (sent after the chat, where models pay the most attention)
+        <textarea class="input field-sizing-content min-h-20" name="postHistory" [(ngModel)]="draft.postHistoryInstructions"></textarea>
+      </label>
+      <label class="field">
+        Summary instructions
+        <textarea class="input field-sizing-content min-h-20" name="summary" [(ngModel)]="draft.summaryInstructions"></textarea>
+      </label>
+      <p class="text-xs text-dim">Characters with instructions of their own use those instead of the first two.</p>
+      <div class="flex gap-2">
+        <button type="submit" class="button-primary">Save</button>
+        <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+</ng-template>

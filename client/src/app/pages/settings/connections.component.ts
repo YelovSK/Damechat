@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
@@ -11,7 +12,7 @@ interface Draft extends ConnectionInput {
 
 @Component({
   selector: 'app-connections',
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './connections.component.html',
 })
 export class ConnectionsComponent {

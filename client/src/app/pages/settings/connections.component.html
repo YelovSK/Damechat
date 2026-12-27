@@ -1,32 +1,47 @@
 @for (connection of store.connections(); track connection.id) {
-  <div class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1">
-    <span class="text-bright">{{ connection.name }}</span>
-    <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ connection.baseUrl }} · {{ connection.hasApiKey ? 'key saved' : 'no key' }}</span>
-    <button type="button" class="action" (click)="edit(connection)">edit</button>
-    <button type="button" class="action" (click)="delete(connection)">delete</button>
+  <div class="border-b border-line py-1">
+    <div class="flex flex-wrap items-baseline gap-x-3">
+      <span class="text-bright">{{ connection.name }}</span>
+      <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ connection.baseUrl }} · {{ connection.hasApiKey ? 'key saved' : 'no key' }}</span>
+      @if (draft()?.id === connection.id) {
+        <button type="button" class="action" (click)="draft.set(null)">close</button>
+      } @else {
+        <button type="button" class="action" (click)="edit(connection)">edit</button>
+        <button type="button" class="action" (click)="delete(connection)">delete</button>
+      }
+    </div>
+    @if (draft()?.id === connection.id) {
+      <ng-container [ngTemplateOutlet]="editor" />
+    }
   </div>
 }
 
-@if (draft(); as draft) {
-  <form class="mt-3 grid gap-3" (ngSubmit)="save(draft)">
-    <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
-    <label class="field">Base URL <input class="input" name="baseUrl" type="url" required [(ngModel)]="draft.baseUrl" /></label>
-    <label class="field">
-      API key
-      <input
-        class="input"
-        name="apiKey"
-        type="password"
-        autocomplete="off"
-        [placeholder]="draft.id ? 'Unchanged' : ''"
-        [(ngModel)]="draft.apiKey"
-      />
-    </label>
-    <div class="flex gap-2">
-      <button type="submit" class="button-primary">Save</button>
-      <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
-    </div>
-  </form>
-} @else {
+@if (draft()?.id === null) {
+  <ng-container [ngTemplateOutlet]="editor" />
+} @else if (!draft()) {
   <button type="button" class="action mt-2" (click)="add()">add connection</button>
 }
+
+<ng-template #editor>
+  @if (draft(); as draft) {
+    <form class="my-3 grid gap-3" (ngSubmit)="save(draft)">
+      <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
+      <label class="field">Base URL <input class="input" name="baseUrl" type="url" required [(ngModel)]="draft.baseUrl" /></label>
+      <label class="field">
+        API key
+        <input
+          class="input"
+          name="apiKey"
+          type="password"
+          autocomplete="off"
+          [placeholder]="draft.id ? 'Unchanged' : ''"
+          [(ngModel)]="draft.apiKey"
+        />
+      </label>
+      <div class="flex gap-2">
+        <button type="submit" class="button-primary">Save</button>
+        <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+</ng-template>

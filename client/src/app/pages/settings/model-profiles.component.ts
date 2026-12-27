@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
@@ -13,7 +14,7 @@ interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
 
 @Component({
   selector: 'app-model-profiles',
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './model-profiles.component.html',
 })
 export class ModelProfilesComponent {

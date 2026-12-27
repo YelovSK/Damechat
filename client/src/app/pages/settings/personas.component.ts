@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
@@ -15,7 +16,7 @@ interface Draft extends PersonaInput {
 
 @Component({
   selector: 'app-personas',
-  imports: [AvatarComponent, FileButtonComponent, FormsModule],
+  imports: [AvatarComponent, FileButtonComponent, FormsModule, NgTemplateOutlet],
   templateUrl: './personas.component.html',
 })
 export class PersonasComponent {
@@ -37,12 +38,14 @@ export class PersonasComponent {
 
     // From here on the persona exists, so trying again after a rejected image must not create another.
     this.draft.set({ id: persona.id, image, ...input });
-    if (image) {
-      await this.api.setPersonaAvatar(persona.id, image);
+    try {
+      if (image) {
+        await this.api.setPersonaAvatar(persona.id, image);
+      }
+      this.draft.set(null);
+    } finally {
+      await this.store.load();
     }
-
-    this.draft.set(null);
-    await this.store.load();
   }
 
   protected async makeDefault(persona: Persona): Promise<void> {

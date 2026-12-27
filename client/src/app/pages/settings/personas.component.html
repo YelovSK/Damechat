@@ -1,37 +1,52 @@
 @for (persona of store.personas(); track persona.id) {
-  <div class="flex items-center gap-3 border-b border-line py-1">
-    <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
-    <span class="min-w-0 truncate text-bright">{{ persona.name }}</span>
-    @if (persona.isDefault) {
-      <span class="tag" title="Used for new chats">default</span>
+  <div class="border-b border-line py-1">
+    <div class="flex items-center gap-3">
+      <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
+      <span class="min-w-0 truncate text-bright">{{ persona.name }}</span>
+      @if (persona.isDefault) {
+        <span class="tag" title="Used for new chats">default</span>
+      }
+      <span class="flex-1"></span>
+      @if (draft()?.id === persona.id) {
+        <button type="button" class="action" (click)="draft.set(null)">close</button>
+      } @else {
+        <button type="button" class="action" (click)="edit(persona)">edit</button>
+        @if (persona.isDefault) {
+          <button type="button" class="action" (click)="removeDefault(persona)">remove default</button>
+        } @else {
+          <button type="button" class="action" (click)="makeDefault(persona)">make default</button>
+        }
+        <button type="button" class="action" (click)="delete(persona)">delete</button>
+      }
+    </div>
+    @if (draft()?.id === persona.id) {
+      <ng-container [ngTemplateOutlet]="editor" />
     }
-    <span class="flex-1"></span>
-    <button type="button" class="action" (click)="edit(persona)">edit</button>
-    @if (persona.isDefault) {
-      <button type="button" class="action" (click)="removeDefault(persona)">remove default</button>
-    } @else {
-      <button type="button" class="action" (click)="makeDefault(persona)">make default</button>
-    }
-    <button type="button" class="action" (click)="delete(persona)">delete</button>
   </div>
 }
 
-@if (draft(); as draft) {
-  <form class="mt-3 grid gap-3" (ngSubmit)="save(draft)">
-    <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
-    <label class="field">
-      Description
-      <textarea class="input field-sizing-content min-h-20" name="description" [(ngModel)]="draft.description"></textarea>
-    </label>
-    <div class="flex items-baseline gap-3">
-      <app-file-button label="pick image" accept="image/png,image/jpeg,image/webp" (picked)="this.draft.set({ ...draft, image: $event[0] })" />
-      <span class="min-w-0 truncate text-xs text-dim">{{ draft.image?.name }}</span>
-    </div>
-    <div class="flex gap-2">
-      <button type="submit" class="button-primary">Save</button>
-      <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
-    </div>
-  </form>
-} @else {
+@if (draft()?.id === null) {
+  <ng-container [ngTemplateOutlet]="editor" />
+} @else if (!draft()) {
   <button type="button" class="action mt-2" (click)="add()">add persona</button>
 }
+
+<ng-template #editor>
+  @if (draft(); as draft) {
+    <form class="my-3 grid gap-3" (ngSubmit)="save(draft)">
+      <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
+      <label class="field">
+        Description
+        <textarea class="input field-sizing-content min-h-20" name="description" [(ngModel)]="draft.description"></textarea>
+      </label>
+      <div class="flex items-baseline gap-3">
+        <app-file-button label="pick image" accept="image/png,image/jpeg,image/webp" (picked)="this.draft.set({ ...draft, image: $event[0] })" />
+        <span class="min-w-0 truncate text-xs text-dim">{{ draft.image?.name }}</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="button-primary">Save</button>
+        <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+</ng-template>
