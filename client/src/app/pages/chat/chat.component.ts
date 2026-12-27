@@ -75,6 +75,8 @@ export class ChatComponent {
     const latest = this.messages().at(-1);
     if (event.key === 'Escape' && isGenerating) {
       void this.session.stop();
+    } else if (event.key === 'Escape' && isInDraft) {
+      draftBox?.blur();
     } else if (event.key === 'Enter' && target === document.body) {
       draftBox?.focus();
     } else if (isInDraft && this.draft()) {
