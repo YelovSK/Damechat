@@ -5,12 +5,14 @@ namespace Damechat.Server.Features.Chats;
 
 public sealed record ChatListItem(int Id, string? Title, int CharacterId, string CharacterName, int BranchCount, DateTime UpdatedAt);
 
+/// <param name="Cost">What all replies in the chat cost together, as far as providers reported it.</param>
 public sealed record ChatDto(
     int Id,
     string? Title,
     int CharacterId,
     string CharacterName,
     int? PersonaId,
+    double Cost,
     DateTime CreatedAt,
     DateTime UpdatedAt,
     List<BranchDto> Branches);
@@ -45,12 +47,12 @@ public sealed record SummaryDto(int Id, int MessageId, string Content);
 
 public sealed record CreateChatInput(int CharacterId, int? PersonaId = null);
 
-public sealed record UpdateChatInput([Required] string Title, int? PersonaId);
+public sealed record RenameInput([Required] string Name);
+
+public sealed record SetPersonaInput(int? PersonaId);
 
 /// <param name="MessageId">The message to continue from.</param>
 public sealed record CreateBranchInput(int ParentBranchId, int MessageId, string? Name = null);
-
-public sealed record RenameBranchInput([Required] string Name);
 
 public sealed record SwipeInput(int MessageId);
 

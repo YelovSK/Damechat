@@ -28,6 +28,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
         if (chat is null)
             return NotFound;
 
+        var cost = await db.Messages.Where(m => m.ChatId == id).SumAsync(m => m.Generation!.Cost, ct);
         var tree = await db.LoadTreeAsync(id, ct);
         var heads = chat.Branches.ToDictionary(b => b.Id, b => b.HeadMessageId);
         return new ChatDto(
@@ -36,6 +37,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             chat.CharacterId,
             chat.Character!.Name,
             chat.PersonaId,
+            cost ?? 0,
             chat.CreatedAt,
             chat.UpdatedAt,
             [.. chat.Branches.Select(branch => ToDto(branch, heads, tree))]);
@@ -66,16 +68,15 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
         return await GetAsync(chat.Id);
     }
 
-    public async Task<Result> UpdateAsync(int id, UpdateChatInput input)
-    {
-        if (await db.Chats.FindAsync(id) is not { } chat)
-            return NotFound;
+    public async Task<Result> RenameAsync(int id, string title)
+        => await db.Chats.Where(c => c.Id == id).ExecuteUpdateAsync(set => set.SetProperty(c => c.Title, title)) > 0
+            ? new Ok()
+            : NotFound;
 
-        chat.Title = input.Title;
-        chat.PersonaId = input.PersonaId;
-        await db.SaveChangesAsync();
-        return new Ok();
-    }
+    public async Task<Result> SetPersonaAsync(int id, int? personaId)
+        => await db.Chats.Where(c => c.Id == id).ExecuteUpdateAsync(set => set.SetProperty(c => c.PersonaId, personaId)) > 0
+            ? new Ok()
+            : NotFound;
 
     public async Task<Result> DeleteAsync(int id)
     {
