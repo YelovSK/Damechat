@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+nav {
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+main {
+  flex: 1;
+  overflow: auto;
+}
+
+.error {
+  padding: 0.5rem 1rem;
+  background: #5c1f1f;
+}

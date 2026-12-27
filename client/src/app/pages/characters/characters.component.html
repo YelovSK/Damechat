@@ -1,0 +1,21 @@
+<div class="page">
+  <div class="row">
+    <button type="button" (click)="create()">New character</button>
+    <label>
+      Import cards
+      <input #files type="file" multiple accept=".png,.json" (change)="import(files)" />
+    </label>
+  </div>
+
+  @for (character of characters(); track character.id) {
+    <div class="panel row">
+      @if (character.hasAvatar) {
+        <img [src]="api.avatarUrl(character)" alt="" width="64" loading="lazy" />
+      }
+      <a [routerLink]="['/characters', character.id]">{{ character.name }}</a>
+      <button type="button" (click)="startChat(character.id)">Start chat</button>
+    </div>
+  } @empty {
+    <p>No characters yet.</p>
+  }
+</div>

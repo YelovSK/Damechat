@@ -1,0 +1,69 @@
+<article class="panel">
+  <header class="row">
+    <strong>{{ name() }}</strong>
+    <small>
+      #{{ position() }}
+      @if (message().generation; as generation) {
+        · {{ generation.profileName }}
+        @if (generation.completionTokens) {
+          · {{ generation.promptTokens }} → {{ generation.completionTokens }} tokens
+        }
+        @if (generation.cost) {
+          · ${{ generation.cost | number: '1.0-5' }}
+        }
+      }
+    </small>
+  </header>
+
+  @if (message().generation?.reasoning; as reasoning) {
+    <details>
+      <summary class="muted">Reasoning</summary>
+      <div class="text muted">{{ reasoning }}</div>
+    </details>
+  }
+
+  @if (isEditing()) {
+    <textarea #text rows="10" [value]="message().content"></textarea>
+    <div class="row">
+      <button type="button" (click)="save(text.value)">Save</button>
+      <button type="button" (click)="isEditing.set(false)">Cancel</button>
+    </div>
+  } @else {
+    <div class="text">{{ message().content }}</div>
+    @switch (message().status) {
+      @case ('generating') {
+        <small>Writing…</small>
+      }
+      @case ('stopped') {
+        <small>Stopped</small>
+      }
+      @case ('failed') {
+        <p role="alert">⚠ {{ message().generation?.error }}</p>
+      }
+    }
+  }
+
+  <footer class="row">
+    @if (message().alternates.length > 1) {
+      @if (canSwipe()) {
+        <button type="button" aria-label="Previous alternate" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">◀</button>
+      }
+      <small>{{ alternateIndex() + 1 }} / {{ message().alternates.length }}</small>
+      @if (canSwipe()) {
+        <button
+          type="button"
+          aria-label="Next alternate"
+          [disabled]="alternateIndex() === message().alternates.length - 1"
+          (click)="swipeBy(1)"
+        >
+          ▶
+        </button>
+      }
+    }
+    @if (message().status !== 'generating') {
+      <button type="button" (click)="isEditing.set(true)">Edit</button>
+      <button type="button" (click)="branch.emit()">Branch from here</button>
+    }
+    <button type="button" (click)="delete.emit()">Delete</button>
+  </footer>
+</article>

@@ -1,0 +1,23 @@
+<div class="page">
+  @for (chats of characters(); track chats[0].characterId) {
+    <h2>{{ chats[0].characterName }}</h2>
+    <ul>
+      @for (chat of chats; track chat.id) {
+        <li>
+          <span class="row">
+            <a [routerLink]="['/chats', chat.id]">{{ chat.title ?? 'New chat' }}</a>
+            <small>
+              @if (chat.branchCount > 1) {
+                {{ chat.branchCount }} branches ·
+              }
+              {{ chat.updatedAt | date: 'short' }}
+            </small>
+            <button type="button" (click)="delete(chat)">Delete</button>
+          </span>
+        </li>
+      }
+    </ul>
+  } @empty {
+    <p>No chats yet. Pick a <a routerLink="/characters">character</a> to start one.</p>
+  }
+</div>

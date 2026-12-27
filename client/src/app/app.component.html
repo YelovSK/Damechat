@@ -1,0 +1,17 @@
+<nav class="row">
+  <a routerLink="/chats">Chats</a>
+  <a routerLink="/characters">Characters</a>
+  <a routerLink="/lorebooks">Lorebooks</a>
+  <a routerLink="/settings">Settings</a>
+</nav>
+
+@if (errors.message(); as message) {
+  <div class="error row" role="alert">
+    <span class="text">{{ message }}</span>
+    <button type="button" (click)="errors.clear()">Dismiss</button>
+  </div>
+}
+
+<main>
+  <router-outlet />
+</main>

@@ -1,0 +1,49 @@
+@if (character(); as character) {
+  <form class="page form" (ngSubmit)="save(character)">
+    @if (character.hasAvatar) {
+      <img [src]="api.avatarUrl(character)" alt="" width="200" />
+    }
+    <label>
+      Avatar
+      <input #avatar type="file" accept="image/png,image/jpeg,image/webp" (change)="setAvatar(character, avatar)" />
+    </label>
+
+    <label>
+      Name
+      <input name="name" required [(ngModel)]="character.name" />
+    </label>
+
+    @for (field of textFields; track field.key) {
+      <label>
+        {{ field.label }}
+        <textarea [name]="field.key" [(ngModel)]="character[field.key]"></textarea>
+      </label>
+    }
+
+    <fieldset class="form">
+      <legend>Greetings</legend>
+      @for (greeting of character.greetings; track $index) {
+        <textarea [name]="'greeting' + $index" [attr.aria-label]="'Greeting ' + ($index + 1)" [(ngModel)]="character.greetings[$index]"></textarea>
+        <div><button type="button" (click)="character.greetings.splice($index, 1)">Remove</button></div>
+      }
+      <div><button type="button" (click)="character.greetings.push('')">Add greeting</button></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lorebooks</legend>
+      @for (lorebook of lorebooks(); track lorebook.id) {
+        <label class="row">
+          <input type="checkbox" [checked]="character.lorebookIds.includes(lorebook.id)" (change)="toggleLorebook(character, lorebook.id)" />
+          {{ lorebook.name }}
+        </label>
+      } @empty {
+        <small>None yet.</small>
+      }
+    </fieldset>
+
+    <div class="row">
+      <button type="submit">Save</button>
+      <button type="button" (click)="delete(character)">Delete</button>
+    </div>
+  </form>
+}

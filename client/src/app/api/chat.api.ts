@@ -1,0 +1,80 @@
+import { inject, Injectable } from '@angular/core';
+import { Http } from './http';
+import type { BranchHistory, Chat, ChatListItem, Prompt, StartedReplies } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class ChatApi {
+  private readonly http = inject(Http);
+
+  list(): Promise<ChatListItem[]> {
+    return this.http.get('/chats');
+  }
+
+  get(id: number): Promise<Chat> {
+    return this.http.get(`/chats/${id}`);
+  }
+
+  create(characterId: number): Promise<Chat> {
+    return this.http.post('/chats', { characterId });
+  }
+
+  update(id: number, title: string, personaId: number | null): Promise<void> {
+    return this.http.put(`/chats/${id}`, { title, personaId });
+  }
+
+  delete(id: number): Promise<void> {
+    return this.http.delete(`/chats/${id}`);
+  }
+
+  createBranch(chatId: number, parentBranchId: number, messageId: number): Promise<number> {
+    return this.http.post(`/chats/${chatId}/branches`, { parentBranchId, messageId });
+  }
+
+  renameBranch(id: number, name: string): Promise<void> {
+    return this.http.put(`/branches/${id}/name`, { name });
+  }
+
+  deleteBranch(id: number): Promise<void> {
+    return this.http.delete(`/branches/${id}`);
+  }
+
+  getHistory(branchId: number): Promise<BranchHistory> {
+    return this.http.get(`/branches/${branchId}/messages`);
+  }
+
+  send(branchId: number, content: string, modelProfileIds: number[]): Promise<StartedReplies> {
+    return this.http.post(`/branches/${branchId}/messages`, { content, modelProfileIds });
+  }
+
+  reply(branchId: number, modelProfileIds: number[]): Promise<StartedReplies> {
+    return this.http.post(`/branches/${branchId}/replies`, { modelProfileIds });
+  }
+
+  stop(messageId: number): Promise<void> {
+    return this.http.post(`/replies/${messageId}/stop`);
+  }
+
+  swipe(branchId: number, messageId: number): Promise<void> {
+    return this.http.put(`/branches/${branchId}/head`, { messageId });
+  }
+
+  editMessage(id: number, content: string): Promise<void> {
+    return this.http.put(`/messages/${id}`, { content });
+  }
+
+  deleteMessage(branchId: number, messageId: number): Promise<void> {
+    return this.http.delete(`/branches/${branchId}/messages/${messageId}`);
+  }
+
+  editSummary(id: number, content: string): Promise<void> {
+    return this.http.put(`/summaries/${id}`, { content });
+  }
+
+  deleteSummary(id: number): Promise<void> {
+    return this.http.delete(`/summaries/${id}`);
+  }
+
+  previewPrompt(branchId: number, modelProfileId: number | null): Promise<Prompt> {
+    return this.http.get(`/branches/${branchId}/prompt` + (modelProfileId ? `?modelProfileId=${modelProfileId}` : ''));
+  }
+}

@@ -1,0 +1,46 @@
+@if (settings(); as settings) {
+  <form class="form" (ngSubmit)="save(settings)">
+    <label>
+      Default model
+      <select name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
+        <option [ngValue]="null">None</option>
+        @for (profile of store.modelProfiles(); track profile.id) {
+          <option [ngValue]="profile.id">{{ profile.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Model for summaries
+      <select name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
+        <option [ngValue]="null">Same as the reply</option>
+        @for (profile of store.modelProfiles(); track profile.id) {
+          <option [ngValue]="profile.id">{{ profile.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Default persona
+      <select name="defaultPersona" [(ngModel)]="settings.defaultPersonaId">
+        <option [ngValue]="null">None</option>
+        @for (persona of store.personas(); track persona.id) {
+          <option [ngValue]="persona.id">{{ persona.name }}</option>
+        }
+      </select>
+    </label>
+    <label>Instructions <textarea name="instructions" rows="6" [(ngModel)]="settings.instructions"></textarea></label>
+    <label>
+      Post-history instructions
+      <textarea name="postHistory" [(ngModel)]="settings.postHistoryInstructions"></textarea>
+    </label>
+    <label>Summary instructions <textarea name="summary" rows="6" [(ngModel)]="settings.summaryInstructions"></textarea></label>
+    <label>
+      Summarize once this many tokens pile up (empty turns summaries off)
+      <input name="threshold" type="number" min="1000" [(ngModel)]="settings.summaryThresholdTokens" />
+    </label>
+    <label>
+      Look for lore keys in this many latest messages
+      <input name="loreScan" type="number" required min="0" max="100" [(ngModel)]="settings.loreScanMessages" />
+    </label>
+    <div><button type="submit">Save</button></div>
+  </form>
+}

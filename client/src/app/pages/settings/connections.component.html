@@ -1,0 +1,25 @@
+@for (connection of store.connections(); track connection.id) {
+  <div class="row">
+    {{ connection.name }}
+    <small>{{ connection.baseUrl }} · {{ connection.hasApiKey ? 'key saved' : 'no key' }}</small>
+    <button type="button" (click)="edit(connection)">Edit</button>
+    <button type="button" (click)="delete(connection)">Delete</button>
+  </div>
+}
+
+@if (draft(); as draft) {
+  <form class="panel form" (ngSubmit)="save(draft)">
+    <label>Name <input name="name" required [(ngModel)]="draft.name" /></label>
+    <label>Base URL <input name="baseUrl" type="url" required [(ngModel)]="draft.baseUrl" /></label>
+    <label>
+      API key
+      <input name="apiKey" type="password" autocomplete="off" [placeholder]="draft.id ? 'Unchanged' : ''" [(ngModel)]="draft.apiKey" />
+    </label>
+    <div class="row">
+      <button type="submit">Save</button>
+      <button type="button" (click)="this.draft.set(null)">Cancel</button>
+    </div>
+  </form>
+} @else {
+  <button type="button" (click)="add()">Add connection</button>
+}

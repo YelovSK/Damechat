@@ -1,0 +1,182 @@
+export interface CharacterListItem {
+  id: number;
+  name: string;
+  hasAvatar: boolean;
+  updatedAt: string;
+}
+
+export interface CharacterInput {
+  name: string;
+  description: string;
+  personality: string;
+  scenario: string;
+  exampleDialogue: string;
+  instructions: string;
+  postHistoryInstructions: string;
+  creatorNotes: string;
+  greetings: string[];
+  lorebookIds: number[];
+}
+
+export interface Character extends CharacterInput {
+  id: number;
+  hasAvatar: boolean;
+  updatedAt: string;
+}
+
+export interface PersonaInput {
+  name: string;
+  description: string;
+}
+
+export interface Persona extends PersonaInput {
+  id: number;
+}
+
+export interface LorebookListItem {
+  id: number;
+  name: string;
+  entryCount: number;
+}
+
+export interface LoreEntry {
+  title: string;
+  content: string;
+  keys: string[];
+  isConstant: boolean;
+  isEnabled: boolean;
+}
+
+export interface LorebookInput {
+  name: string;
+  entries: LoreEntry[];
+}
+
+export interface Lorebook extends LorebookInput {
+  id: number;
+}
+
+export interface ConnectionInput {
+  name: string;
+  baseUrl: string;
+  /** Null keeps the stored key. */
+  apiKey: string | null;
+}
+
+export interface Connection {
+  id: number;
+  name: string;
+  baseUrl: string;
+  hasApiKey: boolean;
+}
+
+export interface ModelInfo {
+  id: string;
+  name: string | null;
+  contextLength: number | null;
+}
+
+export interface ModelProfileInput {
+  name: string;
+  connectionId: number;
+  model: string;
+  contextTokens: number;
+  maxOutputTokens: number | null;
+  temperature: number | null;
+  topP: number | null;
+  extraBody: object | null;
+}
+
+export interface ModelProfile extends ModelProfileInput {
+  id: number;
+}
+
+export interface Settings {
+  instructions: string;
+  postHistoryInstructions: string;
+  summaryInstructions: string;
+  loreScanMessages: number;
+  summaryThresholdTokens: number | null;
+  defaultModelProfileId: number | null;
+  summaryModelProfileId: number | null;
+  defaultPersonaId: number | null;
+}
+
+export interface ChatListItem {
+  id: number;
+  title: string | null;
+  characterId: number;
+  characterName: string;
+  branchCount: number;
+  updatedAt: string;
+}
+
+export interface Chat {
+  id: number;
+  title: string | null;
+  characterId: number;
+  characterName: string;
+  personaId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  branches: Branch[];
+}
+
+export interface Branch {
+  id: number;
+  name: string | null;
+  parentBranchId: number | null;
+  /** The last message shared with the parent branch. */
+  forkMessageId: number | null;
+  /** How many messages are shared with the parent branch. */
+  forkPosition: number;
+  headMessageId: number | null;
+  messageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BranchHistory {
+  messages: Message[];
+  summaries: Summary[];
+}
+
+export interface Message {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  status: 'complete' | 'generating' | 'stopped' | 'failed';
+  generation: Generation | null;
+  /** Ids of all replies to the same message, this one included. */
+  alternates: number[];
+  createdAt: string;
+}
+
+export interface Generation {
+  profileName: string;
+  model: string;
+  reasoning: string | null;
+  error: string | null;
+  finishReason: string | null;
+  promptTokens: number | null;
+  completionTokens: number | null;
+  cost: number | null;
+}
+
+export interface Summary {
+  id: number;
+  /** The last message the summary covers. */
+  messageId: number;
+  content: string;
+}
+
+export interface StartedReplies {
+  messageIds: number[];
+}
+
+export interface Prompt {
+  blocks: { name: string; content: string; tokens: number }[];
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[];
+  droppedMessages: number;
+  tokens: number;
+}

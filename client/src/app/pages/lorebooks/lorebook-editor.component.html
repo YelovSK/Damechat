@@ -1,0 +1,37 @@
+@if (lorebook(); as lorebook) {
+  <form class="page form" (ngSubmit)="save(lorebook)">
+    <label>
+      Name
+      <input name="name" required [(ngModel)]="lorebook.name" />
+    </label>
+
+    @for (entry of lorebook.entries; track entry) {
+      <fieldset class="form">
+        <legend>{{ entry.title || 'Entry ' + ($index + 1) }}</legend>
+        <label>
+          Title
+          <input [name]="'title' + $index" [(ngModel)]="entry.title" />
+        </label>
+        <label>
+          Keys, separated by commas
+          <input [value]="entry.keys.join(', ')" (change)="setKeys(entry, $any($event.target).value)" />
+        </label>
+        <label>
+          Content
+          <textarea [name]="'content' + $index" [(ngModel)]="entry.content"></textarea>
+        </label>
+        <div class="row">
+          <label class="row"><input type="checkbox" [name]="'enabled' + $index" [(ngModel)]="entry.isEnabled" /> Enabled</label>
+          <label class="row"><input type="checkbox" [name]="'constant' + $index" [(ngModel)]="entry.isConstant" /> Always included</label>
+          <button type="button" (click)="lorebook.entries.splice($index, 1)">Remove</button>
+        </div>
+      </fieldset>
+    }
+
+    <div class="row">
+      <button type="button" (click)="addEntry(lorebook)">Add entry</button>
+      <button type="submit">Save</button>
+      <button type="button" (click)="delete(lorebook)">Delete lorebook</button>
+    </div>
+  </form>
+}
