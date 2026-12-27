@@ -1,6 +1,6 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import type { ChatListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
@@ -25,6 +25,9 @@ export class SidebarComponent {
     { path: '/stats', label: 'Stats' },
     { path: '/settings', label: 'Settings' },
   ];
+
+  /** Leaves out what is below a page, such as an open chat, but not a page with a search. */
+  protected readonly isOnPage: IsActiveMatchOptions = { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' };
 
   /** Chats whose branches the user showed or hid, by id. */
   private readonly toggled = signal<ReadonlyMap<number, boolean>>(new Map());
