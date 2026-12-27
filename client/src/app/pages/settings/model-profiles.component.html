@@ -39,23 +39,7 @@
           }
         </select>
       </label>
-      <label class="field">
-        Model
-        <input
-          class="input"
-          name="model"
-          required
-          list="models"
-          autocomplete="off"
-          [(ngModel)]="draft.model"
-          (change)="onModelPicked(draft)"
-        />
-        <datalist id="models">
-          @for (model of models(); track model.id) {
-            <option [value]="model.id">{{ model.name }}</option>
-          }
-        </datalist>
-      </label>
+      <app-model-field [models]="models()" [value]="draft.model" (valueChange)="setModel(draft, $event)" />
       <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="field">

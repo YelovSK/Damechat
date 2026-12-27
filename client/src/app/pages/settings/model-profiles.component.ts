@@ -5,6 +5,7 @@ import { LibraryApi } from '@app/api/library.api';
 import type { ModelInfo, ModelProfile, ModelProfileInput } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
 import { Toasts } from '@app/ui/toasts';
+import { ModelFieldComponent } from './model-field.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
@@ -14,7 +15,7 @@ interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
 
 @Component({
   selector: 'app-model-profiles',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, ModelFieldComponent, NgTemplateOutlet],
   templateUrl: './model-profiles.component.html',
 })
 export class ModelProfilesComponent {
@@ -48,12 +49,14 @@ export class ModelProfilesComponent {
     this.models.set(await this.api.listModels(connectionId));
   }
 
-  protected onModelPicked(draft: Draft): void {
-    const model = this.models().find((candidate) => candidate.id === draft.model);
-    if (model) {
-      draft.name ||= model.name ?? model.id;
-      draft.contextTokens = model.contextLength ?? draft.contextTokens;
+  /** The name follows the model, unless the user chose one of their own. */
+  protected setModel(draft: Draft, id: string): void {
+    if (!draft.name || draft.name === this.nameOf(draft.model)) {
+      draft.name = this.nameOf(id);
     }
+
+    draft.model = id;
+    draft.contextTokens = this.find(id)?.contextLength ?? draft.contextTokens;
   }
 
   protected async save({ id, ...draft }: Draft): Promise<void> {
@@ -81,6 +84,14 @@ export class ModelProfilesComponent {
       await this.api.modelProfiles.delete(profile.id);
       await this.store.load();
     }
+  }
+
+  private find(id: string): ModelInfo | undefined {
+    return this.models().find((model) => model.id === id);
+  }
+
+  private nameOf(id: string): string {
+    return this.find(id)?.name ?? id;
   }
 
   private open(draft: Draft): void {
