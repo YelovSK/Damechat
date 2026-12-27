@@ -1,3 +1,5 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ChatApi } from '@app/api/chat.api';
@@ -10,7 +12,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
+  imports: [AvatarComponent, CdkMenu, CdkMenuItem, CdkMenuTrigger, NgTemplateOutlet, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
