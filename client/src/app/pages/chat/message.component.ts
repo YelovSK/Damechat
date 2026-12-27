@@ -1,13 +1,12 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import type { Message, Participant } from '@app/api/models';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
-import { ReplyTimeComponent } from './reply-time.component';
+import { ReplyStatsComponent } from './reply-stats.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, DecimalPipe, ProseComponent, ReplyTimeComponent],
+  imports: [AvatarComponent, ProseComponent, ReplyStatsComponent],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })

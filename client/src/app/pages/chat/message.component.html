@@ -1,6 +1,6 @@
 <article
   class="group grid grid-cols-[auto_1fr] gap-x-3 border-b border-l-2 border-b-line px-3 py-2.5"
-  [class]="message().role === 'user' ? 'border-l-accent bg-own' : 'border-l-transparent'"
+  [class]="message().role === 'user' ? 'border-l-accent bg-own' : 'border-l-transparent bg-background'"
 >
   <app-avatar
     class="size-6 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
@@ -8,28 +8,17 @@
     [url]="author().avatarUrl"
   />
 
-  <header class="mb-1 flex flex-wrap items-baseline gap-x-3 text-xs text-dim">
-    <strong class="text-sm text-bright">{{ author().name }}</strong>
+  <header class="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-3 bg-inherit text-xs text-dim pointer-fine:flex-nowrap">
+    <strong class="max-w-1/2 shrink-0 truncate text-sm text-bright">{{ author().name }}</strong>
     <span>#{{ position() }}</span>
     @if (message().generation; as generation) {
-      <span class="flex items-center gap-1.5" [title]="generation.model">
-        <span class="size-2 shrink-0" [style.background]="color()"></span>
-        {{ generation.profileName }}
-      </span>
-      @if (generation.completionTokens) {
-        <span class="max-sm:hidden">{{ generation.promptTokens }} → {{ generation.completionTokens }} tokens</span>
-      }
-      @if (generation.totalMs; as time) {
-        <app-reply-time class="max-sm:hidden" [generation]="generation" [totalMs]="time" />
-      }
-      @if (generation.cost) {
-        <span class="max-sm:hidden">${{ generation.cost | number: '1.0-5' }}</span>
-      }
+      <app-reply-stats class="min-w-0" [generation]="generation" [color]="color()" />
     }
 
-    <span class="ml-auto flex gap-2">
+    <span class="relative ml-auto flex shrink-0 gap-2 bg-inherit">
       @if (message().status !== 'generating') {
-        <span class="flex gap-2 group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:opacity-0">
+        <!-- With a mouse they only show on hover, so they lie over the row instead of taking up space in it. -->
+        <span class="flex gap-2 bg-inherit group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:absolute pointer-fine:right-full pointer-fine:px-2 pointer-fine:opacity-0">
           <button type="button" class="action" (click)="isEditing.set(true)">edit</button>
           <button type="button" class="action" (click)="branch.emit()">branch</button>
           <button type="button" class="action" (click)="delete.emit()">delete</button>
