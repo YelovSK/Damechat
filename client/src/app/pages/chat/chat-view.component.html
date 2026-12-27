@@ -1,6 +1,7 @@
 <!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. A new chat is read from the top. -->
 <div #scroller cdkScrollable class="flex min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" [class]="isSaved() ? 'flex-col-reverse' : 'flex-col'">
-  <div class="mx-auto mb-auto w-full max-w-chat">
+  <!-- Always a pixel too tall. Otherwise Chrome redraws the text slightly off when a chat outgrows the screen, such as by unfolding something. -->
+  <div class="mx-auto min-h-[calc(100%+1px)] w-full max-w-chat shrink-0">
     @for (message of messages(); track message.id; let index = $index, isLast = $last) {
       <app-message
         [message]="message"
