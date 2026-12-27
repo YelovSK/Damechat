@@ -13,7 +13,7 @@ export class FileButtonComponent {
   readonly multiple = input(false);
   /** Picks a folder and gives all files in it, at any depth. */
   readonly folder = input(false);
-  readonly look = input<'action' | 'button'>('action');
+  readonly look = input<'action' | 'button' | 'button-primary'>('action');
 
   readonly picked = output<File[]>();
 

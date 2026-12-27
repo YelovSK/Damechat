@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -8,14 +9,16 @@ import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
 import { FileButtonComponent } from '@app/ui/file-button.component';
 import { matches } from '@app/ui/matches';
+import { firstValueFrom } from 'rxjs';
 import { SillyTavernImportComponent } from './silly-tavern-import.component';
 
 @Component({
   selector: 'app-characters',
-  imports: [AvatarComponent, DatePipe, FileButtonComponent, RouterLink, SillyTavernImportComponent],
+  imports: [AvatarComponent, DatePipe, FileButtonComponent, RouterLink],
   templateUrl: './characters.component.html',
 })
 export class CharactersComponent {
+  private readonly dialog = inject(Dialog);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
   private readonly api = inject(LibraryApi);
@@ -72,7 +75,13 @@ export class CharactersComponent {
     }
   }
 
-  protected async load(): Promise<void> {
+  protected async importFromSillyTavern(): Promise<void> {
+    const ref = this.dialog.open(SillyTavernImportComponent, { ariaLabel: 'Import from SillyTavern', backdropClass: 'bg-background/70' });
+    await firstValueFrom(ref.closed);
+    await this.load();
+  }
+
+  private async load(): Promise<void> {
     this.characters.set(await this.api.characters.list());
   }
 }

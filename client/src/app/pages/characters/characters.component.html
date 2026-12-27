@@ -3,7 +3,7 @@
     <input class="input min-w-48 flex-1" type="search" placeholder="Search" aria-label="Search characters" [value]="query()" (input)="query.set(search.value)" #search />
     <button type="button" class="button-primary" (click)="create()">New character</button>
     <app-file-button label="Import cards" look="button" accept=".png,.json" [multiple]="true" (picked)="import($event)" />
-    <app-silly-tavern-import (finished)="load()" />
+    <button type="button" class="button" (click)="importFromSillyTavern()">Import from SillyTavern</button>
   </div>
 
   <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-2">
