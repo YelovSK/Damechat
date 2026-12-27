@@ -35,7 +35,7 @@ export class PresetsComponent {
   }
 
   protected async makeDefault(preset: Preset): Promise<void> {
-    await this.api.makePresetDefault(preset.id);
+    await this.api.presets.makeDefault(preset.id);
     await this.store.load();
   }
 

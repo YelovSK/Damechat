@@ -45,6 +45,16 @@ export class PersonasComponent {
     await this.store.load();
   }
 
+  protected async makeDefault(persona: Persona): Promise<void> {
+    await this.api.personas.makeDefault(persona.id);
+    await this.store.load();
+  }
+
+  protected async removeDefault(persona: Persona): Promise<void> {
+    await this.api.personas.removeDefault(persona.id);
+    await this.store.load();
+  }
+
   protected async delete(persona: Persona): Promise<void> {
     if (await this.dialogs.confirm(`Delete ${persona.name}?`, 'Delete')) {
       await this.api.personas.delete(persona.id);

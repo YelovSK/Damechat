@@ -32,6 +32,8 @@ export interface PersonaInput {
 export interface Persona extends PersonaInput {
   id: number;
   thumbnailUrl: string | null;
+  /** Used for new chats. */
+  isDefault: boolean;
 }
 
 export interface LorebookListItem {
@@ -90,6 +92,8 @@ export interface ModelProfileInput {
 
 export interface ModelProfile extends ModelProfileInput {
   id: number;
+  /** Replies when no model is picked. */
+  isDefault: boolean;
 }
 
 export interface PresetInput {
@@ -108,9 +112,7 @@ export interface Preset extends PresetInput {
 export interface Settings {
   loreScanMessages: number;
   summaryThresholdTokens: number | null;
-  defaultModelProfileId: number | null;
   summaryModelProfileId: number | null;
-  defaultPersonaId: number | null;
 }
 
 export interface ChatListItem {

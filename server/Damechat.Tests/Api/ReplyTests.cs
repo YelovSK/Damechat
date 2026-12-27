@@ -2,6 +2,8 @@ using System.Net;
 using Damechat.Core.Chats;
 using Damechat.Core.Prompts;
 using Damechat.Server.Features.Chats;
+using Damechat.Server.Features.Connections;
+using Damechat.Server.Features.Personas;
 using Damechat.Server.Features.Presets;
 using Damechat.Server.Features.Replies;
 using Damechat.Server.Features.Settings;
@@ -137,7 +139,8 @@ public class ReplyTests : ApiTest
     {
         var profile = await CreateProfileAsync("a");
         var settings = await GetAsync<SettingsDto>("/settings");
-        await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = 1_000, DefaultModelProfileId = profile });
+        await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = 1_000 });
+        await MakeDefaultAsync("model-profiles", profile);
         var longText = new string('x', 6_000);
         await SendMessageAsync(_branch, longText);
         await SendMessageAsync(_branch, "Two");
@@ -157,7 +160,7 @@ public class ReplyTests : ApiTest
     [Fact]
     public async Task ChatsUseTheirPresetOrTheDefault()
     {
-        await SendAsync(HttpMethod.Put, "/settings", (await GetAsync<SettingsDto>("/settings")) with { DefaultModelProfileId = await CreateProfileAsync("a") });
+        await MakeDefaultAsync("model-profiles", await CreateProfileAsync("a"));
         var byDefault = (await GetPromptAsync()).Blocks[0].Content;
         var preset = await PostAsync<PresetDto>("/presets", new { name = "Pirate", instructions = "Talk like a pirate." });
 
@@ -170,6 +173,32 @@ public class ReplyTests : ApiTest
     }
 
     [Fact]
+    public async Task DefaultModelRepliesWhenNoneIsPickedUntilItIsRemoved()
+    {
+        var profile = await CreateProfileAsync("a");
+        await MakeDefaultAsync("model-profiles", profile);
+        Assert.True(Assert.Single(await GetAsync<List<ModelProfileDto>>("/model-profiles")).IsDefault);
+
+        await SendMessageAsync(_branch, "One");
+        Assert.Equal("Hello from a", (await GetMessagesAsync(_branch))[^1].Content);
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/model-profiles/{profile}/default");
+        Assert.False(Assert.Single(await GetAsync<List<ModelProfileDto>>("/model-profiles")).IsDefault);
+        await AssertStatusAsync(HttpStatusCode.BadRequest, HttpMethod.Post, $"/branches/{_branch}/messages", new { content = "Two", modelProfileIds = Array.Empty<int>() });
+    }
+
+    [Fact]
+    public async Task NewChatsUseTheDefaultPersona()
+    {
+        var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
+        await MakeDefaultAsync("personas", persona.Id);
+        Assert.Equal("Tom", (await CreateChatAsync()).Persona!.Name);
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/personas/{persona.Id}/default");
+        Assert.Null((await CreateChatAsync()).Persona);
+    }
+
+    [Fact]
     public async Task OnlyPresetsThatArentTheDefaultCanBeDeleted()
     {
         var first = Assert.Single(await GetAsync<List<PresetDto>>("/presets"));
@@ -177,12 +206,15 @@ public class ReplyTests : ApiTest
         Assert.Equal((true, false), (first.IsDefault, second.IsDefault));
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/presets/{first.Id}");
 
-        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/presets/{second.Id}/default");
+        await MakeDefaultAsync("presets", second.Id);
 
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/presets/{first.Id}");
         Assert.True(Assert.Single(await GetAsync<List<PresetDto>>("/presets")).IsDefault);
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Put, $"/presets/{first.Id}/default");
     }
+
+    private Task MakeDefaultAsync(string collection, int id)
+        => AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/{collection}/{id}/default");
 
     private Task<Prompt> GetPromptAsync() => GetAsync<Prompt>($"/branches/{_branch}/prompt");
 

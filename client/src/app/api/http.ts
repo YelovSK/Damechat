@@ -54,3 +54,15 @@ export class Collection<TItem, TInput, TListItem = TItem> {
     return this.http.delete(`${this.path}/${id}`);
   }
 }
+
+/** A collection where one item can be the default. */
+export class CollectionWithDefault<TItem, TInput> extends Collection<TItem, TInput> {
+  makeDefault(id: number): Promise<void> {
+    return this.http.put(`${this.path}/${id}/default`);
+  }
+
+  /** Not for presets, which always have a default. */
+  removeDefault(id: number): Promise<void> {
+    return this.http.delete(`${this.path}/${id}/default`);
+  }
+}

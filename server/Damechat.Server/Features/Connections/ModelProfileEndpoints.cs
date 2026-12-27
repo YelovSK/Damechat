@@ -27,7 +27,8 @@ public sealed record ModelProfileDto(
     int? MaxOutputTokens,
     double? Temperature,
     double? TopP,
-    JsonElement? ExtraBody);
+    JsonElement? ExtraBody,
+    bool IsDefault);
 
 public static class ModelProfileEndpoints
 {
@@ -36,7 +37,11 @@ public static class ModelProfileEndpoints
         var profiles = api.MapGroup("/model-profiles");
 
         profiles.MapGet("/", async (DamechatDbContext db, CancellationToken ct) =>
-            (await db.ModelProfiles.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct)).Select(ToDto));
+        {
+            var defaultId = await GetDefaultIdAsync(db);
+            var all = await db.ModelProfiles.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
+            return all.Select(profile => ToDto(profile, defaultId));
+        });
 
         profiles.MapPost("/", (ModelProfileInput input, DamechatDbContext db) =>
         {
@@ -49,6 +54,20 @@ public static class ModelProfileEndpoints
             await db.ModelProfiles.FindAsync(id) is { } profile
                 ? (await SaveAsync(db, profile, input)).ToHttp()
                 : NotFound.ToHttp());
+
+        profiles.MapPut("/{id:int}/default", async (int id, DamechatDbContext db) =>
+        {
+            await db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, id));
+            return Results.NoContent();
+        });
+
+        profiles.MapDelete("/{id:int}/default", async (int id, DamechatDbContext db) =>
+        {
+            await db.Settings
+                .Where(s => s.DefaultModelProfileId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, (int?)null));
+            return Results.NoContent();
+        });
 
         profiles.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
             await db.ModelProfiles.Where(p => p.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
@@ -70,10 +89,13 @@ public static class ModelProfileEndpoints
         profile.TopP = input.TopP;
         profile.ExtraBody = input.ExtraBody?.GetRawText();
         await db.SaveChangesAsync();
-        return ToDto(profile);
+        return ToDto(profile, await GetDefaultIdAsync(db));
     }
 
-    private static ModelProfileDto ToDto(ModelProfile profile) => new(
+    private static Task<int?> GetDefaultIdAsync(DamechatDbContext db)
+        => db.Settings.Select(s => s.DefaultModelProfileId).SingleAsync();
+
+    private static ModelProfileDto ToDto(ModelProfile profile, int? defaultId) => new(
         profile.Id,
         profile.Name,
         profile.ConnectionId,
@@ -82,5 +104,6 @@ public static class ModelProfileEndpoints
         profile.MaxOutputTokens,
         profile.Temperature,
         profile.TopP,
-        profile.ExtraBody is null ? null : JsonElement.Parse(profile.ExtraBody));
+        profile.ExtraBody is null ? null : JsonElement.Parse(profile.ExtraBody),
+        profile.Id == defaultId);
 }

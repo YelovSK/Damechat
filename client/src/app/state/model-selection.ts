@@ -10,17 +10,18 @@ const MODEL_COLORS = 8;
 export class ModelSelection {
   private readonly api = inject(LibraryApi);
   private readonly picked = signal<number[]>(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'));
-  private readonly defaultId = signal<number | null>(null);
 
   readonly profiles = signal<ModelProfile[]>([]);
 
-  /** What the user picked. Empty means the default from the settings. */
+  /** What the user picked. Empty means the default. */
   readonly pickedIds = computed(() => this.picked().filter((id) => this.profiles().some((profile) => profile.id === id)));
 
   /** The picked profiles, or else the default one. */
   readonly active = computed(() => {
-    const ids = this.pickedIds().length > 0 ? this.pickedIds() : [this.defaultId()];
-    return ids.flatMap((id) => this.profiles().find((profile) => profile.id === id) ?? []);
+    const ids = this.pickedIds();
+    return ids.length > 0
+      ? ids.map((id) => this.profiles().find((profile) => profile.id === id)!)
+      : this.profiles().filter((profile) => profile.isDefault);
   });
 
   // By age, so that adding a model doesn't change the colors of the others.
@@ -29,9 +30,7 @@ export class ModelSelection {
   ]);
 
   async load(): Promise<void> {
-    const [profiles, settings] = await Promise.all([this.api.modelProfiles.list(), this.api.getSettings()]);
-    this.profiles.set(profiles);
-    this.defaultId.set(settings.defaultModelProfileId);
+    this.profiles.set(await this.api.modelProfiles.list());
   }
 
   toggle(id: number): void {

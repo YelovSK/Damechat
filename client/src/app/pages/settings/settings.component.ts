@@ -17,7 +17,7 @@ import { SettingsStore } from './settings.store';
       <app-panel heading="Models"><app-model-profiles /></app-panel>
       <app-panel heading="Personas"><app-personas /></app-panel>
       <app-panel heading="Presets"><app-presets /></app-panel>
-      <app-panel heading="Defaults and prompt"><app-prompt-settings /></app-panel>
+      <app-panel heading="Summaries and lore"><app-prompt-settings /></app-panel>
     </div>
   `,
 })

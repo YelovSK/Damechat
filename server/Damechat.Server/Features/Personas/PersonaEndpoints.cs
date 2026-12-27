@@ -10,7 +10,7 @@ namespace Damechat.Server.Features.Personas;
 
 public sealed record PersonaInput([Required] string Name, string Description = "");
 
-public sealed record PersonaDto(int Id, string Name, string Description, string? ThumbnailUrl);
+public sealed record PersonaDto(int Id, string Name, string Description, string? ThumbnailUrl, bool IsDefault);
 
 public static class PersonaEndpoints
 {
@@ -18,7 +18,7 @@ public static class PersonaEndpoints
     {
         var personas = api.MapGroup("/personas");
 
-        personas.MapGet("/", (DamechatDbContext db, CancellationToken ct) => ToDtos(db.Personas.OrderBy(p => p.Name)).ToListAsync(ct));
+        personas.MapGet("/", (DamechatDbContext db, CancellationToken ct) => ToDtos(db, db.Personas.OrderBy(p => p.Name)).ToListAsync(ct));
 
         personas.MapPost("/", (PersonaInput input, DamechatDbContext db) =>
         {
@@ -31,6 +31,20 @@ public static class PersonaEndpoints
             await db.Personas.FindAsync(id) is { } persona
                 ? Results.Ok(await SaveAsync(db, persona, input))
                 : NotFound.ToHttp());
+
+        personas.MapPut("/{id:int}/default", async (int id, DamechatDbContext db) =>
+        {
+            await db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultPersonaId, id));
+            return Results.NoContent();
+        });
+
+        personas.MapDelete("/{id:int}/default", async (int id, DamechatDbContext db) =>
+        {
+            await db.Settings
+                .Where(s => s.DefaultPersonaId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultPersonaId, (int?)null));
+            return Results.NoContent();
+        });
 
         personas.MapDelete("/{id:int}", async (int id, DamechatDbContext db, AvatarFiles avatarFiles) =>
         {
@@ -71,13 +85,14 @@ public static class PersonaEndpoints
         persona.Name = input.Name;
         persona.Description = input.Description;
         await db.SaveChangesAsync();
-        return await ToDtos(db.Personas.Where(p => p.Id == persona.Id)).SingleAsync();
+        return await ToDtos(db, db.Personas.Where(p => p.Id == persona.Id)).SingleAsync();
     }
 
-    private static IQueryable<PersonaDto> ToDtos(IQueryable<Persona> personas)
+    private static IQueryable<PersonaDto> ToDtos(DamechatDbContext db, IQueryable<Persona> personas)
         => personas.Select(p => new PersonaDto(
             p.Id,
             p.Name,
             p.Description,
-            AvatarHttp.PersonaThumbnailUrl(p.Id, p.Avatar == null ? null : p.Avatar.FileName)));
+            AvatarHttp.PersonaThumbnailUrl(p.Id, p.Avatar == null ? null : p.Avatar.FileName),
+            db.Settings.Any(s => s.DefaultPersonaId == p.Id)));
 }

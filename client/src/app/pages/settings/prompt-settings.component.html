@@ -1,29 +1,11 @@
 @if (settings(); as settings) {
   <form class="grid gap-3" (ngSubmit)="save(settings)">
     <label class="field">
-      Default model
-      <select class="input" name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
-        <option [ngValue]="null">None</option>
-        @for (profile of store.modelProfiles(); track profile.id) {
-          <option [ngValue]="profile.id">{{ profile.name }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
       Model for summaries
       <select class="input" name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
         <option [ngValue]="null">Same as the reply</option>
         @for (profile of store.modelProfiles(); track profile.id) {
           <option [ngValue]="profile.id">{{ profile.name }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      Default persona
-      <select class="input" name="defaultPersona" [(ngModel)]="settings.defaultPersonaId">
-        <option [ngValue]="null">None</option>
-        @for (persona of store.personas(); track persona.id) {
-          <option [ngValue]="persona.id">{{ persona.name }}</option>
         }
       </select>
     </label>

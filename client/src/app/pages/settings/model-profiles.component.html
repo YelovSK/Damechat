@@ -1,8 +1,16 @@
 @for (profile of store.modelProfiles(); track profile.id) {
   <div class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1">
     <span class="text-bright">{{ profile.name }}</span>
+    @if (profile.isDefault) {
+      <span class="tag" title="Replies when no model is picked">default</span>
+    }
     <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ profile.model }}</span>
     <button type="button" class="action" (click)="edit(profile)">edit</button>
+    @if (profile.isDefault) {
+      <button type="button" class="action" (click)="removeDefault(profile)">remove default</button>
+    } @else {
+      <button type="button" class="action" (click)="makeDefault(profile)">make default</button>
+    }
     <button type="button" class="action" (click)="delete(profile)">delete</button>
   </div>
 }

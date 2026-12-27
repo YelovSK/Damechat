@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Collection, Http } from './http';
+import { Collection, CollectionWithDefault, Http } from './http';
 import type {
   Character,
   CharacterInput,
@@ -27,10 +27,10 @@ export class LibraryApi {
 
   readonly characters = new Collection<Character, CharacterInput, CharacterListItem>(this.http, '/characters');
   readonly lorebooks = new Collection<Lorebook, LorebookInput, LorebookListItem>(this.http, '/lorebooks');
-  readonly personas = new Collection<Persona, PersonaInput>(this.http, '/personas');
-  readonly presets = new Collection<Preset, PresetInput>(this.http, '/presets');
+  readonly personas = new CollectionWithDefault<Persona, PersonaInput>(this.http, '/personas');
+  readonly presets = new CollectionWithDefault<Preset, PresetInput>(this.http, '/presets');
   readonly connections = new Collection<Connection, ConnectionInput>(this.http, '/connections');
-  readonly modelProfiles = new Collection<ModelProfile, ModelProfileInput>(this.http, '/model-profiles');
+  readonly modelProfiles = new CollectionWithDefault<ModelProfile, ModelProfileInput>(this.http, '/model-profiles');
 
   importCharacter(card: File): Promise<Character> {
     return this.http.post('/characters/import', card);
@@ -49,10 +49,6 @@ export class LibraryApi {
 
   setPersonaAvatar(id: number, image: File): Promise<void> {
     return this.http.put(`/personas/${id}/avatar`, image);
-  }
-
-  makePresetDefault(id: number): Promise<void> {
-    return this.http.put(`/presets/${id}/default`);
   }
 
   listModels(connectionId: number): Promise<ModelInfo[]> {

@@ -1,8 +1,17 @@
 @for (persona of store.personas(); track persona.id) {
   <div class="flex items-center gap-3 border-b border-line py-1">
     <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
-    <span class="min-w-0 flex-1 truncate text-bright">{{ persona.name }}</span>
+    <span class="min-w-0 truncate text-bright">{{ persona.name }}</span>
+    @if (persona.isDefault) {
+      <span class="tag" title="Used for new chats">default</span>
+    }
+    <span class="flex-1"></span>
     <button type="button" class="action" (click)="edit(persona)">edit</button>
+    @if (persona.isDefault) {
+      <button type="button" class="action" (click)="removeDefault(persona)">remove default</button>
+    } @else {
+      <button type="button" class="action" (click)="makeDefault(persona)">make default</button>
+    }
     <button type="button" class="action" (click)="delete(persona)">delete</button>
   </div>
 }

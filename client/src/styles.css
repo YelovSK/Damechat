@@ -122,6 +122,10 @@
   @apply border border-accent bg-accent-muted px-3 py-1 text-bright hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
 }
 
+@utility tag {
+  @apply bg-line-strong px-1.5 text-xs text-bright;
+}
+
 @utility field {
   @apply grid gap-1 text-dim;
 }

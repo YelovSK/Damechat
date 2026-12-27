@@ -38,7 +38,7 @@ export class ModelProfilesComponent {
     });
   }
 
-  protected edit(profile: ModelProfile): void {
+  protected edit({ isDefault, ...profile }: ModelProfile): void {
     this.open({ ...profile, extraBody: profile.extraBody ? JSON.stringify(profile.extraBody, null, 2) : '' });
   }
 
@@ -67,6 +67,16 @@ export class ModelProfilesComponent {
     const input = { ...draft, extraBody };
     await (id === null ? this.api.modelProfiles.create(input) : this.api.modelProfiles.update(id, input));
     this.draft.set(null);
+    await this.store.load();
+  }
+
+  protected async makeDefault(profile: ModelProfile): Promise<void> {
+    await this.api.modelProfiles.makeDefault(profile.id);
+    await this.store.load();
+  }
+
+  protected async removeDefault(profile: ModelProfile): Promise<void> {
+    await this.api.modelProfiles.removeDefault(profile.id);
     await this.store.load();
   }
 
