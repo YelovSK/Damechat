@@ -130,6 +130,8 @@ export interface BranchListItem {
   /** How many messages are shared with the parent branch. */
   forkPosition: number;
   messageCount: number;
+  /** The beginning of the latest message. */
+  preview: string;
   updatedAt: string;
 }
 

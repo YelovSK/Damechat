@@ -43,12 +43,13 @@ import type { ChatListItem } from '@app/api/models';
         @for (branch of branches; track branch.id) {
           <li [class.child]="branch.parentBranchId">
             <div class="flex items-baseline gap-3 py-0.5 text-dim">
-              <a class="min-w-0 truncate text-text hover:text-bright hover:underline" [routerLink]="['/chats', chat().id, branch.id]" [title]="branch.name ?? 'New branch'">{{
+              <a class="min-w-0 truncate text-text sm:max-w-1/2 sm:shrink-0 hover:text-bright hover:underline" [routerLink]="['/chats', chat().id, branch.id]" [title]="branch.name ?? 'New branch'">{{
                 branch.name ?? 'New branch'
               }}</a>
               @if (branch.parentBranchId) {
                 <span class="shrink-0 max-sm:hidden" [title]="'Splits off after message ' + branch.forkPosition">from #{{ branch.forkPosition }}</span>
               }
+              <span class="min-w-0 flex-1 truncate max-sm:hidden">{{ branch.preview }}</span>
               <span class="ml-auto shrink-0">{{ branch.messageCount }} {{ branch.messageCount === 1 ? 'message' : 'messages' }}</span>
               <span class="shrink-0 max-sm:hidden" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>
             </div>

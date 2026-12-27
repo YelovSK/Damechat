@@ -55,7 +55,8 @@ public class ReplyTests : ApiTest
         Assert.Equal([.. first, .. second.MessageIds], messages[^1].Alternates);
         Assert.Equal(second.MessageIds[0], messages[^1].Id);
         Assert.All(Model.Requests, request => Assert.Equal("One", request[^1].Content));
-        Assert.Equal(3, Assert.Single(Assert.Single(await GetAsync<List<ChatListItem>>("/chats")).Branches).MessageCount);
+        var listed = Assert.Single(Assert.Single(await GetAsync<List<ChatListItem>>("/chats")).Branches);
+        Assert.Equal((3, messages[^1].Content), (listed.MessageCount, listed.Preview));
     }
 
     [Fact]

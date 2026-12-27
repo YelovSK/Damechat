@@ -1,5 +1,5 @@
 <div class="page max-w-5xl">
-  <input class="input" type="search" placeholder="Search" aria-label="Search chats" [value]="query()" (input)="query.set(search.value)" #search />
+  <input class="input" type="search" placeholder="Search" aria-label="Search chats" [value]="query()" (input)="query.set(search.value)" (change)="keepQuery()" #search />
 
   <div class="grid grid-cols-1 gap-2">
     @for (chats of found(); track chats[0].character.id) {
@@ -32,6 +32,8 @@
                 </div>
                 @if (chat.branches.length > 1) {
                   <app-chat-branches [chat]="chat" />
+                } @else {
+                  <p class="truncate text-xs text-dim">{{ chat.branches[0].preview }}</p>
                 }
               </li>
             }

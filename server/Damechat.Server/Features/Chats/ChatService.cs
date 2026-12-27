@@ -29,7 +29,13 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
                     AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.FileName)),
                 Branches = c.Branches
                     .OrderBy(b => b.Id)
-                    .Select(b => new { Branch = b, MessageCount = b.HeadMessage == null ? 0 : b.HeadMessage.Position })
+                    .Select(b => new
+                    {
+                        Branch = b,
+                        MessageCount = b.HeadMessage == null ? 0 : b.HeadMessage.Position,
+                        // A reply is empty until it's finished, and stays so if it failed.
+                        Latest = (b.HeadMessage!.Content == "" ? b.HeadMessage.Parent!.Content : b.HeadMessage.Content).Substring(0, MessagePreview.Length),
+                    })
                     .ToList(),
                 c.UpdatedAt,
             })
@@ -48,7 +54,14 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
                     .. c.Branches.Select(b =>
                     {
                         var fork = BranchFork.Of(b.Branch, branches, tree);
-                        return new BranchListItem(b.Branch.Id, b.Branch.Name, fork.ParentBranchId, fork.Position, b.MessageCount, b.Branch.UpdatedAt);
+                        return new BranchListItem(
+                            b.Branch.Id,
+                            b.Branch.Name,
+                            fork.ParentBranchId,
+                            fork.Position,
+                            b.MessageCount,
+                            MessagePreview.From(b.Latest ?? ""),
+                            b.Branch.UpdatedAt);
                     }),
                 ],
                 c.UpdatedAt)),

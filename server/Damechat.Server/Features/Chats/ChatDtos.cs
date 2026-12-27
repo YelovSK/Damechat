@@ -6,7 +6,15 @@ namespace Damechat.Server.Features.Chats;
 public sealed record ChatListItem(int Id, string? Title, ParticipantDto Character, List<BranchListItem> Branches, DateTime UpdatedAt);
 
 /// <param name="ForkPosition">How many messages are shared with the parent branch.</param>
-public sealed record BranchListItem(int Id, string? Name, int? ParentBranchId, int ForkPosition, int MessageCount, DateTime UpdatedAt);
+/// <param name="Preview">The beginning of the latest message.</param>
+public sealed record BranchListItem(
+    int Id,
+    string? Name,
+    int? ParentBranchId,
+    int ForkPosition,
+    int MessageCount,
+    string Preview,
+    DateTime UpdatedAt);
 
 /// <param name="PresetId">Null for the default.</param>
 /// <param name="Cost">What all replies in the chat cost together, as far as providers reported it.</param>
