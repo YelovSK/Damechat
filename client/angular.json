@@ -21,6 +21,9 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "styles": [
+              "node_modules/@fontsource-variable/jetbrains-mono/wght.css",
+              "node_modules/@fontsource-variable/literata/wght.css",
+              "node_modules/@fontsource-variable/literata/wght-italic.css",
               "src/styles.css"
             ]
           },

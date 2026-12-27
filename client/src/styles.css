@@ -1,74 +1,140 @@
-:root {
-  color-scheme: dark;
-  --border: #444;
-  --muted: #999;
-  --panel: #1e1e1e;
-  --background: #161616;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@import 'tailwindcss';
+
+/* The whole look lives here. Tailwind's own colors, corners and shadows are off, so nothing else can sneak in. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-background: #101010;
+  --color-surface: #171717;
+  --color-raised: #222222;
+  --color-line: #2e2e2e;
+  --color-line-strong: #4a4a4a;
+
+  --color-text: #cfcfcf;
+  --color-bright: #f2f2f2;
+  --color-dim: #909090;
+
+  /* Anything clickable. */
+  --color-accent: #f28b8b;
+  --color-accent-muted: #44232a;
+
+  /* Colors with a meaning. */
+  --color-error: #ffa04d;
+  --color-live: #6fcf97;
+  --color-dialogue: #ececec;
+  --color-narration: #a6a6a6;
+
+  --font-ui: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-prose: 'Literata Variable', Georgia, serif;
+  --default-font-family: var(--font-ui);
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.55;
+  --text-prose: 1.0625rem;
+  --text-prose--line-height: 1.7;
+
+  --container-reading: 44rem;
 }
 
-* {
-  box-sizing: border-box;
+/* Handed out to models in this order. Static because they are only used from code. */
+@theme static {
+  --color-model-1: #6cb6ff;
+  --color-model-2: #c49bff;
+  --color-model-3: #4fd1c5;
+  --color-model-4: #e3c76a;
+  --color-model-5: #f58ad6;
+  --color-model-6: #a5d65c;
+  --color-model-7: #8c9eff;
+  --color-model-8: #d3a27f;
 }
 
-body {
-  margin: 0;
-  background: var(--background);
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  body {
+    @apply bg-background text-sm text-text;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-bold text-bright;
+  }
+
+  :focus-visible {
+    @apply outline outline-accent;
+  }
+
+  ::selection {
+    @apply bg-accent-muted text-bright;
+  }
 }
 
-input,
-textarea,
-select,
-button {
-  font: inherit;
+@utility page {
+  @apply mx-auto grid w-full max-w-4xl gap-4 p-4;
 }
 
-textarea {
-  width: 100%;
-  min-height: 4lh;
-  resize: vertical;
+@utility link {
+  @apply text-accent hover:underline;
 }
 
-a {
-  color: #8ab4f8;
+/* A quiet button that is just a word in brackets. The brackets are kept out of its accessible name. */
+@utility action {
+  @apply text-accent hover:text-bright disabled:text-line-strong;
+
+  &::before {
+    content: '[' / '';
+  }
+
+  &::after {
+    content: ']' / '';
+  }
 }
 
-small,
-.muted {
-  color: var(--muted);
+@utility button {
+  @apply border border-line-strong bg-raised px-3 py-1 text-bright hover:border-accent disabled:border-line disabled:text-line-strong;
 }
 
-.text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+@utility button-primary {
+  @apply border border-accent bg-accent-muted px-3 py-1 text-bright hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
+@utility field {
+  @apply grid gap-1 text-dim;
 }
 
-.page {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
+/* Bigger on touch screens, because iOS zooms the page into any input with small text. */
+@utility input {
+  @apply w-full min-w-0 border border-line bg-background px-2 py-1 text-text pointer-coarse:text-base placeholder:text-dim hover:border-line-strong focus:border-accent focus:outline-none;
 }
 
-.form {
-  display: grid;
-  gap: 0.75rem;
+@utility check {
+  @apply flex items-center gap-2 text-text;
 }
 
-.form label:not(.row) {
-  display: grid;
+@utility category {
+  @apply text-xs tracking-wide text-dim uppercase;
 }
 
-.panel {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  padding: 0.75rem;
-  margin-block: 0.75rem;
+@utility menu {
+  @apply grid min-w-32 border border-line-strong bg-raised py-1;
+}
+
+@utility menu-item {
+  @apply px-3 py-1 text-left text-text outline-none hover:bg-accent-muted hover:text-bright focus-visible:bg-accent-muted focus-visible:text-bright;
 }
