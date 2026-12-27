@@ -6,6 +6,7 @@ using Damechat.Server.Data;
 using Damechat.Server.Features.Characters;
 using Damechat.Server.Features.Chats;
 using Damechat.Server.Features.Connections;
+using Damechat.Server.Features.Login;
 using Damechat.Server.Features.Lorebooks;
 using Damechat.Server.Features.Personas;
 using Damechat.Server.Features.Presets;
@@ -20,7 +21,15 @@ using Microsoft.AspNetCore.ResponseCompression;
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 
-services.AddDatabase(builder.Configuration["DatabasePath"] ?? "damechat.db");
+// Docker secrets
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
+
+var databasePath = Path.GetFullPath(builder.Configuration["DatabasePath"] ?? "damechat.db");
+services.AddDatabase(databasePath);
+
+var password = builder.Configuration["Password"];
+if (password is not null)
+    services.AddLogin(password, Path.Combine(Path.GetDirectoryName(databasePath)!, "keys"));
 
 services.AddProblemDetails();
 services.AddExceptionHandler<ForeignKeyExceptionHandler>();
@@ -64,8 +73,14 @@ await app.Services.InitializeDatabaseAsync();
 
 app.UseExceptionHandler();
 app.UseResponseCompression();
+if (password is not null)
+    app.UseRateLimiter();
 
 var api = app.MapGroup("/api");
+if (password is not null)
+    api.RequireAuthorization();
+
+api.MapLogin(password);
 api.MapCharacters();
 api.MapPersonas();
 api.MapPresets();

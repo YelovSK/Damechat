@@ -1,40 +1,44 @@
-<header class="flex items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden">
-  <button type="button" class="action" (click)="layout.openDrawer('sidebar')">menu</button>
-  <span class="font-bold text-bright">dame<span class="text-accent">chat</span></span>
-  @if (layout.details()) {
-    <button type="button" class="action ml-auto" (click)="layout.openDrawer('details')">details</button>
+@if (login.isMissing()) {
+  <app-login />
+} @else {
+  <header class="flex items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden">
+    <button type="button" class="action" (click)="layout.openDrawer('sidebar')">menu</button>
+    <span class="font-bold text-bright">dame<span class="text-accent">chat</span></span>
+    @if (layout.details()) {
+      <button type="button" class="action ml-auto" (click)="layout.openDrawer('details')">details</button>
+    }
+  </header>
+
+  <div class="flex min-h-0 flex-1">
+    @if (layout.showsSidebar()) {
+      <app-sidebar
+        class="w-72 max-w-[85vw] shrink-0 border-r border-line bg-surface max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-20"
+        [cdkTrapFocus]="layout.isNarrow()"
+        [cdkTrapFocusAutoCapture]="layout.isNarrow()"
+      />
+    }
+
+    <main class="min-w-0 flex-1 overflow-auto">
+      <router-outlet />
+    </main>
+
+    @if (layout.showsDetails()) {
+      <aside
+        class="flex w-88 max-w-[85vw] shrink-0 flex-col border-l border-line bg-surface max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-20"
+        aria-label="Details"
+        [cdkTrapFocus]="layout.isNarrow()"
+        [cdkTrapFocusAutoCapture]="layout.isNarrow()"
+      >
+        <ng-container [ngTemplateOutlet]="layout.details()" />
+      </aside>
+    }
+  </div>
+
+  <app-status-bar />
+
+  @if (layout.hasOpenDrawer()) {
+    <div class="fixed inset-0 z-10 bg-background/70" (click)="layout.closeDrawer()"></div>
   }
-</header>
-
-<div class="flex min-h-0 flex-1">
-  @if (layout.showsSidebar()) {
-    <app-sidebar
-      class="w-72 max-w-[85vw] shrink-0 border-r border-line bg-surface max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-20"
-      [cdkTrapFocus]="layout.isNarrow()"
-      [cdkTrapFocusAutoCapture]="layout.isNarrow()"
-    />
-  }
-
-  <main class="min-w-0 flex-1 overflow-auto">
-    <router-outlet />
-  </main>
-
-  @if (layout.showsDetails()) {
-    <aside
-      class="flex w-88 max-w-[85vw] shrink-0 flex-col border-l border-line bg-surface max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-20"
-      aria-label="Details"
-      [cdkTrapFocus]="layout.isNarrow()"
-      [cdkTrapFocusAutoCapture]="layout.isNarrow()"
-    >
-      <ng-container [ngTemplateOutlet]="layout.details()" />
-    </aside>
-  }
-</div>
-
-<app-status-bar />
-
-@if (layout.hasOpenDrawer()) {
-  <div class="fixed inset-0 z-10 bg-background/70" (click)="layout.closeDrawer()"></div>
 }
 
 <app-toasts />

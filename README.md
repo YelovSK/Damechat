@@ -19,9 +19,11 @@ docker compose up -d --build
 
 Then open port 8080, add a connection and a model under Settings, and set a default model.
 
-**There is no login.** Anyone who can reach the port can read the chats and spend your API credits, so keep it on your LAN or behind a VPN. API keys are stored unencrypted in the database.
+**There is no login unless you set a password.** Anyone who can reach the port can read the chats and spend your API credits. To set one, uncomment `Password` in `docker-compose.yml`, or mount a Docker secret named `Password`. Changing it logs everyone out.
 
-Everything is in `/data`: a SQLite file, and the original avatar images in `avatars`. The database is backed up next to itself before a new version changes its schema.
+Without HTTPS the password crosses the network readable, so even with one, keep the port on your LAN or behind a VPN, or put a reverse proxy with HTTPS in front. API keys are stored unencrypted in the database.
+
+Everything is in `/data`: a SQLite file, the original avatar images in `avatars`, and in `keys` what logins are encrypted with. The database is backed up next to itself before a new version changes its schema.
 
 ## Development
 

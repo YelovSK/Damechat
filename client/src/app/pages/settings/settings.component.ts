@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { LoginApi } from '@app/api/login.api';
 import { PanelComponent } from '@app/ui/panel.component';
 import { ConnectionsComponent } from './connections.component';
 import { ModelProfilesComponent } from './model-profiles.component';
@@ -18,11 +19,23 @@ import { SettingsStore } from './settings.store';
       <app-panel heading="Personas"><app-personas /></app-panel>
       <app-panel heading="Presets"><app-presets /></app-panel>
       <app-panel heading="Summaries and lore"><app-prompt-settings /></app-panel>
+      @if (canLogOut()) {
+        <button type="button" class="button justify-self-start" (click)="logOut()">Log out</button>
+      }
     </div>
   `,
 })
 export class SettingsComponent {
+  private readonly login = inject(LoginApi);
+  protected readonly canLogOut = signal(false);
+
   constructor() {
     void inject(SettingsStore).load();
+    void this.login.isRequired().then((isRequired) => this.canLogOut.set(isRequired));
+  }
+
+  protected async logOut(): Promise<void> {
+    await this.login.logOut();
+    location.reload();
   }
 }

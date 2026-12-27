@@ -13,6 +13,7 @@ dist/
 *.db-wal
 *.db.*.bak
 /server/Damechat.Server/avatars/
+/server/Damechat.Server/keys/
 .env
 appsettings.Development.json
 

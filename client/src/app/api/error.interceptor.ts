@@ -2,10 +2,22 @@ import type { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http'
 import { inject } from '@angular/core';
 import { Toasts } from '@app/ui/toasts';
 import { tap } from 'rxjs';
+import { LoginStatus } from './login-status';
 
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const toasts = inject(Toasts);
-  return next(request).pipe(tap({ error: (error: HttpErrorResponse) => toasts.error(describe(error)) }));
+  const login = inject(LoginStatus);
+  return next(request).pipe(
+    tap({
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 401) {
+          login.isMissing.set(true);
+        } else {
+          toasts.error(describe(error));
+        }
+      },
+    }),
+  );
 };
 
 function describe(response: HttpErrorResponse): string {
