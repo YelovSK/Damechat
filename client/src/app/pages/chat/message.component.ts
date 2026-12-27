@@ -1,6 +1,8 @@
-import { Component, computed, effect, type ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ChatApi } from '@app/api/chat.api';
 import type { Message, Participant } from '@app/api/models';
+import { ModelSelection } from '@app/state/model-selection';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
 import { ReasoningComponent } from './reasoning.component';
@@ -13,26 +15,38 @@ import { ReplyStatsComponent } from './reply-stats.component';
   templateUrl: './message.component.html',
 })
 export class MessageComponent {
+  private readonly api = inject(ChatApi);
+  private readonly models = inject(ModelSelection);
+
   readonly message = input.required<Message>();
   readonly author = input.required<Pick<Participant, 'name' | 'thumbnailUrl'>>();
   /** The author's own page, if there is one. */
   readonly authorLink = input.required<string | null>();
   readonly position = input.required<number>();
+  /** Whether the chat can go on from another alternate. If not, the others can still be looked at. */
   readonly canSwipe = input.required<boolean>();
   readonly canChange = input.required<boolean>();
-  /** The color of the model that wrote it. */
-  readonly color = input.required<string | null>();
 
   /** Emits the id of the alternate to switch to. */
   readonly swipe = output<number>();
   /** Emits the new text. */
   readonly edit = output<string>();
-  readonly branch = output<void>();
+  /** Emits the id of the alternate to branch off from. */
+  readonly branch = output<number>();
   readonly delete = output<void>();
 
   private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
   readonly isEditing = signal(false);
-  protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.message().id));
+
+  /** The alternate the user is only looking at. */
+  private readonly peeked = signal<Message | null>(null);
+  protected readonly shown = computed(() => (this.canSwipe() ? null : this.peeked()) ?? this.message());
+  protected readonly isPeeking = computed(() => this.shown() !== this.message());
+  protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.shown().id));
+  protected readonly color = computed(() => {
+    const generation = this.shown().generation;
+    return generation && this.models.colorOf(generation.model);
+  });
 
   constructor() {
     // Without scrolling, which would jump to the end of a long message.
@@ -41,9 +55,19 @@ export class MessageComponent {
 
   swipeBy(step: number): void {
     const id = this.message().alternates[this.alternateIndex() + step];
-    if (id !== undefined) {
-      this.swipe.emit(id);
+    if (id === undefined || this.isEditing()) {
+      return;
     }
+
+    if (this.canSwipe()) {
+      this.swipe.emit(id);
+    } else {
+      void this.peek(id);
+    }
+  }
+
+  private async peek(id: number): Promise<void> {
+    this.peeked.set(id === this.message().id ? null : await this.api.getMessage(id));
   }
 
   protected save(content: string): void {

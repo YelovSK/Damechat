@@ -7,6 +7,11 @@ namespace Damechat.Server.Features.Chats;
 
 public sealed class MessageService(DamechatDbContext db)
 {
+    public async Task<Result<MessageDto>> GetAsync(int id, CancellationToken ct)
+        => await db.Messages.AsNoTracking().SingleOrDefaultAsync(m => m.Id == id, ct) is { } message
+            ? MessageDto.From(message, await db.LoadTreeAsync(message.ChatId, ct))
+            : Error.NotFound("Message");
+
     public async Task<Result<string>> GetReasoningAsync(int id, CancellationToken ct)
         => await db.Messages.Where(m => m.Id == id).Select(m => m.Generation!.Reasoning).SingleOrDefaultAsync(ct) is { } reasoning
             ? reasoning

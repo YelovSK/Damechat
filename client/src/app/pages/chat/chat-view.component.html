@@ -9,10 +9,9 @@
         [position]="index + 1"
         [canSwipe]="isLast"
         [canChange]="isSaved()"
-        [color]="colorOf(message)"
         (swipe)="onSwipe($event)"
         (edit)="edit.emit({ id: message.id, content: $event })"
-        (branch)="branch.emit(message.id)"
+        (branch)="branch.emit($event)"
         (delete)="delete.emit(message.id)"
       />
       @if (summarizedIds().has(message.id)) {

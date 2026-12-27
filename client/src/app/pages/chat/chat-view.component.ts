@@ -98,8 +98,4 @@ export class ChatViewComponent {
 
     event.preventDefault();
   }
-
-  protected colorOf(message: Message): string | null {
-    return message.generation && this.models.colorOf(message.generation.model);
-  }
 }

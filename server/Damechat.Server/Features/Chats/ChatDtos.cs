@@ -56,7 +56,17 @@ public sealed record MessageDto(
     MessageStatus Status,
     GenerationDto? Generation,
     List<int> Alternates,
-    DateTime CreatedAt);
+    DateTime CreatedAt)
+{
+    public static MessageDto From(Message message, MessageTree tree) => new(
+        message.Id,
+        message.Role,
+        message.Content,
+        message.Status,
+        message.Generation is null ? null : GenerationDto.From(message.Generation),
+        tree.AlternatesOf(message.Id),
+        message.CreatedAt);
+}
 
 /// <param name="HasReasoning">Reasoning is often longer than the reply and rarely read, so it's only sent when asked for.</param>
 public sealed record GenerationDto(

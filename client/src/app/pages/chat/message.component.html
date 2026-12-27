@@ -17,36 +17,39 @@
       }
     </strong>
     <span>#{{ position() }}</span>
-    @if (message().generation; as generation) {
+    @if (shown().generation; as generation) {
       <app-reply-stats class="min-w-0" [generation]="generation" [color]="color()" />
     }
 
     <span class="relative ml-auto flex shrink-0 gap-2 bg-inherit">
-      @if (canChange() && message().status !== 'generating') {
+      @if (canChange() && shown().status !== 'generating') {
         <!-- With a mouse they only show on hover, so they lie over the row instead of taking up space in it. -->
         <span class="flex gap-2 bg-inherit group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:absolute pointer-fine:right-full pointer-fine:px-2 pointer-fine:opacity-0">
-          <button type="button" class="action" (click)="isEditing.set(true)">edit</button>
-          <button type="button" class="action" (click)="branch.emit()">branch</button>
-          <button type="button" class="action" (click)="delete.emit()">delete</button>
+          @if (!isPeeking()) {
+            <button type="button" class="action" (click)="isEditing.set(true)">edit</button>
+          }
+          <button type="button" class="action" (click)="branch.emit(shown().id)">branch</button>
+          @if (!isPeeking()) {
+            <button type="button" class="action" (click)="delete.emit()">delete</button>
+          }
         </span>
       }
-      @if (message().alternates.length > 1) {
+      @if (message().alternates.length > 1 && !isEditing()) {
         <span class="flex gap-1">
-          @if (canSwipe()) {
-            <button type="button" class="action" aria-label="Previous alternate" title="←" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
-          }
+          <button type="button" class="action" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
           <span title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
-          @if (canSwipe()) {
-            <button type="button" class="action" aria-label="Next alternate" title="→" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
-          }
+          <button type="button" class="action" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
         </span>
       }
     </span>
   </header>
 
   <div class="col-span-2 min-w-0 @2xl:col-span-1 @2xl:col-start-2">
-    @if (message().reasoning || message().generation?.hasReasoning) {
-      <app-reasoning class="mb-1" [messageId]="message().id" [known]="message().reasoning" />
+    @if (isPeeking()) {
+      <p class="mb-1 text-xs text-dim">Only a look. The chat goes on from {{ message().alternates.indexOf(message().id) + 1 }}/{{ message().alternates.length }}, branch to go on from this one.</p>
+    }
+    @if (shown().reasoning || shown().generation?.hasReasoning) {
+      <app-reasoning class="mb-1" [messageId]="shown().id" [known]="shown().reasoning" />
     }
 
     @if (isEditing()) {
@@ -54,7 +57,7 @@
         #editor
         class="input field-sizing-content min-h-32 font-prose text-prose"
         aria-label="Message text"
-        [value]="message().content"
+        [value]="shown().content"
         (keydown.control.enter)="save(editor.value)"
         (keydown.meta.enter)="save(editor.value)"
         (keydown.escape)="isEditing.set(false)"
@@ -64,8 +67,8 @@
         <button type="button" class="button" title="Esc" (click)="isEditing.set(false)">Cancel</button>
       </div>
     } @else {
-      <app-prose [text]="message().content" />
-      @switch (message().status) {
+      <app-prose [text]="shown().content" />
+      @switch (shown().status) {
         @case ('generating') {
           <p class="mt-1 text-xs text-live">● writing</p>
         }
@@ -73,7 +76,7 @@
           <p class="mt-1 text-xs text-dim">stopped</p>
         }
         @case ('failed') {
-          <p class="mt-2 border-l-2 border-error pl-3 text-error" role="alert">{{ message().generation?.error }}</p>
+          <p class="mt-2 border-l-2 border-error pl-3 text-error" role="alert">{{ shown().generation?.error }}</p>
         }
       }
     }

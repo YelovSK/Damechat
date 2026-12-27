@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Http } from './http';
-import type { BranchHistory, Chat, ChatListItem, NewChat, Prompt, StartChatInput, StartedReplies } from './models';
+import type { BranchHistory, Chat, ChatListItem, Message, NewChat, Prompt, StartChatInput, StartedReplies } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
@@ -71,6 +71,10 @@ export class ChatApi {
 
   swipe(branchId: number, messageId: number): Promise<void> {
     return this.http.put(`/branches/${branchId}/head`, { messageId });
+  }
+
+  getMessage(id: number): Promise<Message> {
+    return this.http.get(`/messages/${id}`);
   }
 
   getReasoning(messageId: number): Promise<string> {

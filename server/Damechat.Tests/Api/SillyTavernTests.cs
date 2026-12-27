@@ -48,6 +48,19 @@ public class SillyTavernTests : ApiTest
     }
 
     [Fact]
+    public async Task KeepsTheOrderOfSwipes()
+    {
+        var picked = Answered.Replace("\"swipe_id\":0", "\"swipe_id\":2").Replace("\"mes\":\"Hi\"", "\"mes\":\"Hey\"");
+        await ImportAsync("Mira.png", Card, ("a.jsonl", picked));
+
+        var chat = Assert.Single(await GetAsync<List<ChatListItem>>("/chats"));
+        var greeting = (await GetMessagesAsync(chat.Branches[0].Id))[0];
+        var alternates = await Task.WhenAll(greeting.Alternates.Select(id => GetAsync<MessageDto>($"/messages/{id}")));
+        Assert.Equal(["Hi", "Yo", "Hey"], alternates.Select(m => m.Content));
+        Assert.Equal("Hey", greeting.Content);
+    }
+
+    [Fact]
     public async Task LeavesOutChatsTheUserNeverWroteIn()
     {
         Assert.Equal(0, (await ImportAsync("Mira.png", Card, ("a.jsonl", Chat))).Chats);

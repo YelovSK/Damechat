@@ -31,19 +31,7 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
             .Select(s => new SummaryDto(s.Id, s.MessageId, s.Content))
             .ToListAsync(ct);
 
-        return new BranchHistory(
-            shared,
-            [
-                .. messages.Select(m => new MessageDto(
-                    m.Id,
-                    m.Role,
-                    m.Content,
-                    m.Status,
-                    m.Generation is null ? null : GenerationDto.From(m.Generation),
-                    tree.AlternatesOf(m.Id),
-                    m.CreatedAt)),
-            ],
-            summaries);
+        return new BranchHistory(shared, [.. messages.Select(m => MessageDto.From(m, tree))], summaries);
     }
 
     public async Task<Result<int>> CreateAsync(int chatId, CreateBranchInput input)
