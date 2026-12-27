@@ -2,16 +2,20 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Persona, PersonaInput } from '@app/api/models';
+import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
+import { FileButtonComponent } from '@app/ui/file-button.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends PersonaInput {
   id: number | null;
+  /** Null keeps the current image. */
+  image: File | null;
 }
 
 @Component({
   selector: 'app-personas',
-  imports: [FormsModule],
+  imports: [AvatarComponent, FileButtonComponent, FormsModule],
   templateUrl: './personas.component.html',
 })
 export class PersonasComponent {
@@ -20,8 +24,23 @@ export class PersonasComponent {
   protected readonly store = inject(SettingsStore);
   protected readonly draft = signal<Draft | null>(null);
 
-  protected async save({ id, ...input }: Draft): Promise<void> {
-    await (id === null ? this.api.personas.create(input) : this.api.personas.update(id, input));
+  protected add(): void {
+    this.draft.set({ id: null, name: '', description: '', image: null });
+  }
+
+  protected edit({ id, name, description }: Persona): void {
+    this.draft.set({ id, name, description, image: null });
+  }
+
+  protected async save({ id, image, ...input }: Draft): Promise<void> {
+    const persona = await (id === null ? this.api.personas.create(input) : this.api.personas.update(id, input));
+
+    // From here on the persona exists, so trying again after a rejected image must not create another.
+    this.draft.set({ id: persona.id, image, ...input });
+    if (image) {
+      await this.api.setPersonaAvatar(persona.id, image);
+    }
+
     this.draft.set(null);
     await this.store.load();
   }

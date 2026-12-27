@@ -34,7 +34,7 @@ import { SummariesComponent } from './summaries.component';
           </div>
           <app-panel heading="Reply with"><app-model-picker /></app-panel>
           <app-panel heading="You play as">
-            <select class="input" aria-label="Persona" [ngModel]="chat().personaId" (ngModelChange)="session.setPersona($event)">
+            <select class="input" aria-label="Persona" [ngModel]="chat().persona?.id ?? null" (ngModelChange)="session.setPersona($event)">
               <option [ngValue]="null">Nobody in particular</option>
               @for (persona of personas(); track persona.id) {
                 <option [ngValue]="persona.id">{{ persona.name }}</option>
@@ -45,7 +45,7 @@ import { SummariesComponent } from './summaries.component';
       </ng-template>
       <ng-template appTab="Prompt"><app-prompt-preview /></ng-template>
       <ng-template appTab="Memory"><app-summaries /></ng-template>
-      <ng-template appTab="Character"><app-character-info [characterId]="chat().characterId" /></ng-template>
+      <ng-template appTab="Character"><app-character-info [characterId]="chat().character.id" /></ng-template>
     </app-tabs>
   `,
 })

@@ -10,8 +10,8 @@ import { PanelComponent } from '@app/ui/panel.component';
   template: `
     @if (character(); as character) {
       <div class="grid gap-3">
-        @if (character.hasAvatar) {
-          <img class="w-full border border-line" [src]="api.avatarUrl(character)" alt="" />
+        @if (character.avatarUrl; as url) {
+          <img class="w-full border border-line" [src]="url" alt="" />
         }
         <div class="flex items-baseline gap-2">
           <h2 class="flex-1">{{ character.name }}</h2>
@@ -27,7 +27,7 @@ import { PanelComponent } from '@app/ui/panel.component';
   `,
 })
 export class CharacterInfoComponent {
-  protected readonly api = inject(LibraryApi);
+  private readonly api = inject(LibraryApi);
 
   readonly characterId = input.required<number>();
   protected readonly character = signal<Character | null>(null);

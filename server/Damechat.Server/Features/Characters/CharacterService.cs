@@ -1,6 +1,8 @@
+using Damechat.Core.Avatars;
 using Damechat.Core.Characters;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
+using Damechat.Server.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Characters;
@@ -10,7 +12,7 @@ public sealed class CharacterService(DamechatDbContext db)
     public Task<List<CharacterListItem>> ListAsync(CancellationToken ct)
         => db.Characters
             .OrderBy(c => c.Name)
-            .Select(c => new CharacterListItem(c.Id, c.Name, c.Avatar != null, c.UpdatedAt))
+            .Select(c => new CharacterListItem(c.Id, c.Name, AvatarHttp.CharacterUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
             .ToListAsync(ct);
 
     public async Task<Result<CharacterDto>> GetAsync(int id)
@@ -45,26 +47,18 @@ public sealed class CharacterService(DamechatDbContext db)
         return await db.Characters.Where(c => c.Id == id).ExecuteDeleteAsync() > 0 ? new Ok() : NotFound;
     }
 
-    public async Task<Result<CharacterAvatar>> GetAvatarAsync(int id, CancellationToken ct)
-        => await db.Avatars.AsNoTracking().SingleOrDefaultAsync(a => a.CharacterId == id, ct) is { } avatar
-            ? avatar
-            : Error.NotFound("Avatar");
-
     public async Task<Result> SetAvatarAsync(int id, byte[] image)
     {
-        if (ImageFormat.Detect(image) is not { } contentType)
-            return Error.Invalid("The avatar has to be a PNG, JPEG or WebP image.");
-
         var character = await db.Characters.Include(c => c.Avatar).SingleOrDefaultAsync(c => c.Id == id);
         if (character is null)
             return NotFound;
 
-        character.Avatar ??= new CharacterAvatar { ContentType = contentType, Data = image };
-        character.Avatar.ContentType = contentType;
-        character.Avatar.Data = image;
-        character.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
-        return new Ok();
+        character.Avatar ??= new CharacterAvatar();
+        var result = character.Avatar.Replace(image);
+        if (result is Ok)
+            await db.SaveChangesAsync();
+
+        return result;
     }
 
     private static Error NotFound => Error.NotFound("Character");
@@ -101,6 +95,8 @@ public sealed class CharacterService(DamechatDbContext db)
         character.CreatorNotes,
         character.Greetings,
         [.. character.Lorebooks.Select(b => b.Id)],
-        await db.Avatars.AnyAsync(a => a.CharacterId == character.Id),
-        character.UpdatedAt);
+        AvatarHttp.CharacterUrl(character.Id, await db.CharacterAvatars
+            .Where(a => a.CharacterId == character.Id)
+            .Select(a => (DateTime?)a.UpdatedAt)
+            .SingleOrDefaultAsync()));
 }

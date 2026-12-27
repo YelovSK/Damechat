@@ -1,6 +1,7 @@
-using Damechat.Core.Characters;
-using Damechat.Core.Results;
+using Damechat.Core.Avatars;
+using Damechat.Server.Data;
 using Damechat.Server.Http;
+using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Characters;
 
@@ -18,23 +19,12 @@ public static class CharacterEndpoints
 
         // Files are sent as the raw request body.
         characters.MapPost("/import", async (Stream body, CharacterService service, CancellationToken ct) =>
-            (await service.ImportAsync(await ReadAsync(body, ct))).ToHttp());
+            (await service.ImportAsync(await body.ReadFileAsync(ct))).ToHttp());
 
         characters.MapPut("/{id:int}/avatar", async (int id, Stream body, CharacterService service, CancellationToken ct) =>
-            (await service.SetAvatarAsync(id, await ReadAsync(body, ct))).ToHttp());
+            (await service.SetAvatarAsync(id, await body.ReadFileAsync(ct))).ToHttp());
 
-        characters.MapGet("/{id:int}/avatar", async (int id, CharacterService service, CancellationToken ct) =>
-            await service.GetAvatarAsync(id, ct) switch
-            {
-                CharacterAvatar avatar => Results.Bytes(avatar.Data, avatar.ContentType),
-                Error error => ((Result)error).ToHttp(),
-            });
-    }
-
-    private static async Task<byte[]> ReadAsync(Stream body, CancellationToken ct)
-    {
-        using var buffer = new MemoryStream();
-        await body.CopyToAsync(buffer, ct);
-        return buffer.ToArray();
+        characters.MapGet("/{id:int}/avatar", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).SingleOrDefaultAsync<Avatar>(ct)));
     }
 }

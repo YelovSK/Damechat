@@ -1,8 +1,7 @@
 export interface CharacterListItem {
   id: number;
   name: string;
-  hasAvatar: boolean;
-  updatedAt: string;
+  avatarUrl: string | null;
 }
 
 export interface CharacterInput {
@@ -20,8 +19,7 @@ export interface CharacterInput {
 
 export interface Character extends CharacterInput {
   id: number;
-  hasAvatar: boolean;
-  updatedAt: string;
+  avatarUrl: string | null;
 }
 
 export interface PersonaInput {
@@ -31,6 +29,7 @@ export interface PersonaInput {
 
 export interface Persona extends PersonaInput {
   id: number;
+  avatarUrl: string | null;
 }
 
 export interface LorebookListItem {
@@ -114,14 +113,19 @@ export interface ChatListItem {
 export interface Chat {
   id: number;
   title: string | null;
-  characterId: number;
-  characterName: string;
-  personaId: number | null;
+  character: Participant;
+  persona: Participant | null;
   /** What all replies in the chat cost together, in dollars. */
   cost: number;
   createdAt: string;
   updatedAt: string;
   branches: Branch[];
+}
+
+export interface Participant {
+  id: number;
+  name: string;
+  avatarUrl: string | null;
 }
 
 export interface Branch {

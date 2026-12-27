@@ -1,25 +1,19 @@
 @if (character(); as character) {
   <form class="page" (ngSubmit)="save(character)">
     <div class="flex items-end gap-4">
-      @if (character.hasAvatar) {
-        <img class="w-40 border border-line" [src]="api.avatarUrl(character)" alt="" />
+      @if (character.avatarUrl; as url) {
+        <img class="w-40 border border-line" [src]="url" alt="" />
       }
       <div class="grid flex-1 gap-2">
         <label class="field">
           Name
           <input class="input" name="name" required [(ngModel)]="character.name" />
         </label>
-        <div>
-          <button type="button" class="action" (click)="avatar.click()">{{ character.hasAvatar ? 'change avatar' : 'add avatar' }}</button>
-          <input
-            #avatar
-            class="hidden"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            aria-label="Avatar"
-            (change)="setAvatar(character, avatar)"
-          />
-        </div>
+        <app-file-button
+          accept="image/png,image/jpeg,image/webp"
+          [label]="character.avatarUrl ? 'change avatar' : 'add avatar'"
+          (picked)="setAvatar(character, $event[0])"
+        />
       </div>
     </div>
 

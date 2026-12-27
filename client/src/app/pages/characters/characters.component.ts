@@ -3,18 +3,20 @@ import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { CharacterListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
+import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
+import { FileButtonComponent } from '@app/ui/file-button.component';
 
 @Component({
   selector: 'app-characters',
-  imports: [RouterLink],
+  imports: [AvatarComponent, FileButtonComponent, RouterLink],
   templateUrl: './characters.component.html',
 })
 export class CharactersComponent {
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
   protected readonly actions = inject(ChatActions);
-  protected readonly api = inject(LibraryApi);
+  private readonly api = inject(LibraryApi);
 
   protected readonly characters = signal<CharacterListItem[]>([]);
 
@@ -43,9 +45,7 @@ export class CharactersComponent {
     await this.router.navigate(['/characters', character.id]);
   }
 
-  protected async import(input: HTMLInputElement): Promise<void> {
-    const cards = [...(input.files ?? [])];
-    input.value = '';
+  protected async import(cards: File[]): Promise<void> {
     try {
       for (const card of cards) {
         await this.api.importCharacter(card);

@@ -5,6 +5,7 @@ import { LibraryApi } from '@app/api/library.api';
 import type { Character, LorebookListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
 import { Dialogs } from '@app/ui/dialogs';
+import { FileButtonComponent } from '@app/ui/file-button.component';
 import { PanelComponent } from '@app/ui/panel.component';
 import { Toasts } from '@app/ui/toasts';
 
@@ -12,11 +13,11 @@ type TextField = 'description' | 'personality' | 'scenario' | 'exampleDialogue' 
 
 @Component({
   selector: 'app-character-editor',
-  imports: [FormsModule, PanelComponent],
+  imports: [FileButtonComponent, FormsModule, PanelComponent],
   templateUrl: './character-editor.component.html',
 })
 export class CharacterEditorComponent {
-  protected readonly api = inject(LibraryApi);
+  private readonly api = inject(LibraryApi);
   protected readonly actions = inject(ChatActions);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
@@ -54,13 +55,12 @@ export class CharacterEditorComponent {
     this.toasts.info('Character saved');
   }
 
-  protected async setAvatar(character: Character, input: HTMLInputElement): Promise<void> {
-    const image = input.files?.[0];
-    if (image) {
-      await this.api.setAvatar(character.id, image);
-      const { hasAvatar, updatedAt } = await this.api.characters.get(character.id);
-      this.character.set({ ...character, hasAvatar, updatedAt });
-    }
+  protected async setAvatar(character: Character, image: File): Promise<void> {
+    await this.api.setCharacterAvatar(character.id, image);
+
+    // Only the image, so that unsaved changes to the rest survive.
+    const { avatarUrl } = await this.api.characters.get(character.id);
+    this.character.set({ ...character, avatarUrl });
   }
 
   protected async delete(character: Character): Promise<void> {

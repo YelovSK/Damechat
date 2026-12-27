@@ -1,6 +1,6 @@
 using System.Net;
-using Damechat.Core.Personas;
 using Damechat.Server.Features.Chats;
+using Damechat.Server.Features.Personas;
 
 namespace Damechat.Tests.Api;
 
@@ -10,7 +10,7 @@ public class ChatTests : ApiTest
     public async Task ChangingThePersonaLeavesAnUntitledChatUntitled()
     {
         var chat = await CreateChatAsync();
-        var persona = await PostAsync<Persona>("/personas", new { name = "Tom" });
+        var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
 
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/chats/{chat.Id}/persona", new { personaId = persona.Id });
         Assert.Equal((null, persona.Id), await TitleAndPersonaAsync(chat.Id));
@@ -34,6 +34,6 @@ public class ChatTests : ApiTest
     private async Task<(string? Title, int? PersonaId)> TitleAndPersonaAsync(int id)
     {
         ChatDto chat = await GetChatAsync(id);
-        return (chat.Title, chat.PersonaId);
+        return (chat.Title, chat.Persona?.Id);
     }
 }

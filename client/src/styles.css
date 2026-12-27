@@ -17,6 +17,9 @@
   --color-bright: #f2f2f2;
   --color-dim: #909090;
 
+  /* Behind the user's own messages. */
+  --color-own: #1c1a1b;
+
   /* Anything clickable. */
   --color-accent: #f28b8b;
   --color-accent-muted: #44232a;
@@ -38,7 +41,8 @@
   --text-prose: 1.0625rem;
   --text-prose--line-height: 1.55;
 
-  --container-reading: 60rem;
+  /* The chat column: 60rem of text, plus the avatar next to it. */
+  --container-chat: 65rem;
 }
 
 /* Handed out to models in this order. Static because they are only used from code. */

@@ -12,7 +12,7 @@ import { MessageComponent } from './message.component';
 @Component({
   selector: 'app-chat',
   imports: [ChatDetailsComponent, DetailsDirective, FormsModule, MessageComponent],
-  host: { class: 'flex h-full flex-col' },
+  host: { class: '@container flex h-full flex-col' },
   templateUrl: './chat.component.html',
 })
 export class ChatComponent {
@@ -23,6 +23,9 @@ export class ChatComponent {
 
   readonly chatId = input.required<string>();
   readonly branchId = input<string>();
+
+  /** Stands in for the user in chats without a persona. */
+  protected readonly nobody = { name: 'You', avatarUrl: null };
 
   protected readonly draft = signal('');
   protected readonly summarizedIds = computed(() => new Set(this.session.history().summaries.map((summary) => summary.messageId)));

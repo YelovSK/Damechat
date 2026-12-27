@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227163015_Initial";
+    public override string LastMigrationId => "20261227182730_PersonaAvatars";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -36,6 +36,48 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("LorebooksId");
 
                 b.ToTable("CharacterLorebook");
+            });
+
+        modelBuilder.Entity("Damechat.Core.Avatars.CharacterAvatar", b =>
+            {
+                b.Property<int>("CharacterId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<byte[]>("Data")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("CharacterId");
+
+                b.ToTable("CharacterAvatars");
+            });
+
+        modelBuilder.Entity("Damechat.Core.Avatars.PersonaAvatar", b =>
+            {
+                b.Property<int>("PersonaId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<byte[]>("Data")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PersonaId");
+
+                b.ToTable("PersonaAvatars");
             });
 
         modelBuilder.Entity("Damechat.Core.Characters.Character", b =>
@@ -89,24 +131,6 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Characters");
-            });
-
-        modelBuilder.Entity("Damechat.Core.Characters.CharacterAvatar", b =>
-            {
-                b.Property<int>("CharacterId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<string>("ContentType")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("BLOB");
-
-                b.HasKey("CharacterId");
-
-                b.ToTable("Avatars");
             });
 
         modelBuilder.Entity("Damechat.Core.Chats.Branch", b =>
@@ -458,11 +482,20 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Damechat.Core.Characters.CharacterAvatar", b =>
+        modelBuilder.Entity("Damechat.Core.Avatars.CharacterAvatar", b =>
             {
                 b.HasOne("Damechat.Core.Characters.Character", null)
                     .WithOne("Avatar")
-                    .HasForeignKey("Damechat.Core.Characters.CharacterAvatar", "CharacterId")
+                    .HasForeignKey("Damechat.Core.Avatars.CharacterAvatar", "CharacterId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Damechat.Core.Avatars.PersonaAvatar", b =>
+            {
+                b.HasOne("Damechat.Core.Personas.Persona", null)
+                    .WithOne("Avatar")
+                    .HasForeignKey("Damechat.Core.Avatars.PersonaAvatar", "PersonaId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
@@ -590,6 +623,11 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Damechat.Core.Lore.Lorebook", b =>
             {
                 b.Navigation("Entries");
+            });
+
+        modelBuilder.Entity("Damechat.Core.Personas.Persona", b =>
+            {
+                b.Navigation("Avatar");
             });
 #pragma warning restore 612, 618
     }

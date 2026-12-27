@@ -1,7 +1,8 @@
 @for (persona of store.personas(); track persona.id) {
-  <div class="flex items-baseline gap-3 border-b border-line py-1">
+  <div class="flex items-center gap-3 border-b border-line py-1">
+    <app-avatar class="size-8" [name]="persona.name" [url]="persona.avatarUrl" />
     <span class="min-w-0 flex-1 truncate text-bright">{{ persona.name }}</span>
-    <button type="button" class="action" (click)="draft.set({ id: persona.id, name: persona.name, description: persona.description })">edit</button>
+    <button type="button" class="action" (click)="edit(persona)">edit</button>
     <button type="button" class="action" (click)="delete(persona)">delete</button>
   </div>
 }
@@ -13,11 +14,15 @@
       Description
       <textarea class="input field-sizing-content min-h-20" name="description" [(ngModel)]="draft.description"></textarea>
     </label>
+    <div class="flex items-baseline gap-3">
+      <app-file-button label="pick image" accept="image/png,image/jpeg,image/webp" (picked)="this.draft.set({ ...draft, image: $event[0] })" />
+      <span class="min-w-0 truncate text-xs text-dim">{{ draft.image?.name }}</span>
+    </div>
     <div class="flex gap-2">
       <button type="submit" class="button-primary">Save</button>
       <button type="button" class="button" (click)="this.draft.set(null)">Cancel</button>
     </div>
   </form>
 } @else {
-  <button type="button" class="action mt-2" (click)="draft.set({ id: null, name: '', description: '' })">add persona</button>
+  <button type="button" class="action mt-2" (click)="add()">add persona</button>
 }

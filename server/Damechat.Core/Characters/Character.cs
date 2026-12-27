@@ -1,3 +1,4 @@
+using Damechat.Core.Avatars;
 using Damechat.Core.Lore;
 
 namespace Damechat.Core.Characters;

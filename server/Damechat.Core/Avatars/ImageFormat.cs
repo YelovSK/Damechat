@@ -1,4 +1,4 @@
-namespace Damechat.Core.Characters;
+namespace Damechat.Core.Avatars;
 
 public static class ImageFormat
 {

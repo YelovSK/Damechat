@@ -9,13 +9,14 @@ public sealed record ChatListItem(int Id, string? Title, int CharacterId, string
 public sealed record ChatDto(
     int Id,
     string? Title,
-    int CharacterId,
-    string CharacterName,
-    int? PersonaId,
+    ParticipantDto Character,
+    ParticipantDto? Persona,
     double Cost,
     DateTime CreatedAt,
     DateTime UpdatedAt,
     List<BranchDto> Branches);
+
+public sealed record ParticipantDto(int Id, string Name, string? AvatarUrl);
 
 /// <param name="ForkMessageId">The last message shared with the parent branch. Null if they differ from the start.</param>
 /// <param name="ForkPosition">How many messages are shared with the parent branch.</param>

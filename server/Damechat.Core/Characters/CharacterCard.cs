@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Text.Json;
+using Damechat.Core.Avatars;
 using Damechat.Core.Lore;
 using Damechat.Core.Results;
 
@@ -10,9 +11,9 @@ public static class CharacterCard
 {
     public static Result<Character> Read(ReadOnlySpan<byte> file)
     {
-        var imageType = ImageFormat.Detect(file);
+        var isImage = ImageFormat.Detect(file) is not null;
         var json = file;
-        if (imageType is not null)
+        if (isImage)
         {
             var embedded = PngText.Find(file, "ccv3");
             if (embedded.IsEmpty)
@@ -31,8 +32,11 @@ public static class CharacterCard
         if (Parse(json) is not { } character)
             return Error.Invalid("This isn't a character card.");
 
-        if (imageType is not null)
-            character.Avatar = new CharacterAvatar { ContentType = imageType, Data = file.ToArray() };
+        if (isImage)
+        {
+            character.Avatar = new CharacterAvatar();
+            character.Avatar.Replace(file.ToArray());
+        }
 
         return character;
     }

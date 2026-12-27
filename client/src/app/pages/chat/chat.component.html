@@ -1,11 +1,11 @@
 @if (session.chat(); as chat) {
   <!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. -->
   <div class="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-4 scrollbar-gutter-stable">
-    <div class="mx-auto w-full max-w-reading">
+    <div class="mx-auto w-full max-w-chat">
       @for (message of session.messages(); track message.id; let index = $index, isLast = $last) {
         <app-message
           [message]="message"
-          [name]="message.role === 'user' ? 'You' : chat.characterName"
+          [author]="message.role === 'user' ? (chat.persona ?? nobody) : chat.character"
           [position]="index + 1"
           [canSwipe]="isLast"
           [color]="colorOf(message)"
@@ -23,7 +23,8 @@
 
   <!-- Reserves the same gutter as the messages so that both columns line up. -->
   <form class="shrink-0 overflow-hidden border-t border-line bg-surface px-4 py-2 scrollbar-gutter-stable" (ngSubmit)="send()">
-    <div class="mx-auto grid max-w-reading gap-2">
+    <!-- Indented by what a message has to the left of its text. -->
+    <div class="mx-auto grid max-w-chat gap-2 px-3.5 @2xl:pl-18.5">
       <textarea
         class="input field-sizing-content max-h-[40dvh] min-h-16 resize-none font-prose text-prose"
         name="draft"

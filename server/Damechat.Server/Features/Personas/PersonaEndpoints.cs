@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Damechat.Core.Avatars;
 using Damechat.Core.Personas;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
@@ -9,37 +10,63 @@ namespace Damechat.Server.Features.Personas;
 
 public sealed record PersonaInput([Required] string Name, string Description = "");
 
+public sealed record PersonaDto(int Id, string Name, string Description, string? AvatarUrl);
+
 public static class PersonaEndpoints
 {
     public static void MapPersonas(this IEndpointRouteBuilder api)
     {
         var personas = api.MapGroup("/personas");
 
-        personas.MapGet("/", (DamechatDbContext db, CancellationToken ct) =>
-            db.Personas.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct));
+        personas.MapGet("/", (DamechatDbContext db, CancellationToken ct) => ToDtos(db.Personas.OrderBy(p => p.Name)).ToListAsync(ct));
 
-        personas.MapPost("/", async (PersonaInput input, DamechatDbContext db) =>
+        personas.MapPost("/", (PersonaInput input, DamechatDbContext db) =>
         {
-            var persona = new Persona { Name = input.Name, Description = input.Description };
+            var persona = new Persona { Name = input.Name };
             db.Personas.Add(persona);
-            await db.SaveChangesAsync();
-            return persona;
+            return SaveAsync(db, persona, input);
         });
 
         personas.MapPut("/{id:int}", async (int id, PersonaInput input, DamechatDbContext db) =>
-        {
-            if (await db.Personas.FindAsync(id) is not { } persona)
-                return NotFound.ToHttp();
-
-            persona.Name = input.Name;
-            persona.Description = input.Description;
-            await db.SaveChangesAsync();
-            return Results.Ok(persona);
-        });
+            await db.Personas.FindAsync(id) is { } persona
+                ? Results.Ok(await SaveAsync(db, persona, input))
+                : NotFound.ToHttp());
 
         personas.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
             await db.Personas.Where(p => p.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
+
+        // The image is sent as the raw request body.
+        personas.MapPut("/{id:int}/avatar", async (int id, Stream body, DamechatDbContext db, CancellationToken ct) =>
+        {
+            if (await db.Personas.Include(p => p.Avatar).SingleOrDefaultAsync(p => p.Id == id, ct) is not { } persona)
+                return NotFound.ToHttp();
+
+            persona.Avatar ??= new PersonaAvatar();
+            var result = persona.Avatar.Replace(await body.ReadFileAsync(ct));
+            if (result is Ok)
+                await db.SaveChangesAsync(ct);
+
+            return result.ToHttp();
+        });
+
+        personas.MapGet("/{id:int}/avatar", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendAsync(db.PersonaAvatars.Where(a => a.PersonaId == id).SingleOrDefaultAsync<Avatar>(ct)));
     }
 
     private static Result NotFound => Error.NotFound("Persona");
+
+    private static async Task<PersonaDto> SaveAsync(DamechatDbContext db, Persona persona, PersonaInput input)
+    {
+        persona.Name = input.Name;
+        persona.Description = input.Description;
+        await db.SaveChangesAsync();
+        return await ToDtos(db.Personas.Where(p => p.Id == persona.Id)).SingleAsync();
+    }
+
+    private static IQueryable<PersonaDto> ToDtos(IQueryable<Persona> personas)
+        => personas.Select(p => new PersonaDto(
+            p.Id,
+            p.Name,
+            p.Description,
+            AvatarHttp.PersonaUrl(p.Id, p.Avatar == null ? null : p.Avatar.UpdatedAt)));
 }

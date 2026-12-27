@@ -1,6 +1,15 @@
-<article class="group border-b border-line py-2.5">
+<article
+  class="group grid grid-cols-[auto_1fr] gap-x-3 border-b border-l-2 border-b-line px-3 py-2.5"
+  [class]="message().role === 'user' ? 'border-l-accent bg-own' : 'border-l-transparent'"
+>
+  <app-avatar
+    class="size-6 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
+    [name]="author().name"
+    [url]="author().avatarUrl"
+  />
+
   <header class="mb-1 flex flex-wrap items-baseline gap-x-3 text-xs text-dim">
-    <strong class="text-sm text-bright">{{ name() }}</strong>
+    <strong class="text-sm text-bright">{{ author().name }}</strong>
     <span>#{{ position() }}</span>
     @if (message().generation; as generation) {
       <span class="flex items-center gap-1.5" [title]="generation.model">
@@ -37,31 +46,33 @@
     </span>
   </header>
 
-  @if (message().generation?.reasoning; as reasoning) {
-    <details class="mb-1 text-xs text-dim">
-      <summary class="hover:text-bright">reasoning</summary>
-      <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">{{ reasoning }}</div>
-    </details>
-  }
+  <div class="col-span-2 min-w-0 @2xl:col-span-1 @2xl:col-start-2">
+    @if (message().generation?.reasoning; as reasoning) {
+      <details class="mb-1 text-xs text-dim">
+        <summary class="hover:text-bright">reasoning</summary>
+        <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">{{ reasoning }}</div>
+      </details>
+    }
 
-  @if (isEditing()) {
-    <textarea #text class="input field-sizing-content min-h-32 font-prose text-prose" aria-label="Message text" [value]="message().content"></textarea>
-    <div class="mt-2 flex gap-2">
-      <button type="button" class="button-primary" (click)="save(text.value)">Save</button>
-      <button type="button" class="button" (click)="isEditing.set(false)">Cancel</button>
-    </div>
-  } @else {
-    <app-prose [text]="message().content" />
-    @switch (message().status) {
-      @case ('generating') {
-        <p class="mt-1 text-xs text-live">● writing</p>
-      }
-      @case ('stopped') {
-        <p class="mt-1 text-xs text-dim">stopped</p>
-      }
-      @case ('failed') {
-        <p class="mt-2 border-l-2 border-error pl-3 text-error" role="alert">{{ message().generation?.error }}</p>
+    @if (isEditing()) {
+      <textarea #text class="input field-sizing-content min-h-32 font-prose text-prose" aria-label="Message text" [value]="message().content"></textarea>
+      <div class="mt-2 flex gap-2">
+        <button type="button" class="button-primary" (click)="save(text.value)">Save</button>
+        <button type="button" class="button" (click)="isEditing.set(false)">Cancel</button>
+      </div>
+    } @else {
+      <app-prose [text]="message().content" />
+      @switch (message().status) {
+        @case ('generating') {
+          <p class="mt-1 text-xs text-live">● writing</p>
+        }
+        @case ('stopped') {
+          <p class="mt-1 text-xs text-dim">stopped</p>
+        }
+        @case ('failed') {
+          <p class="mt-2 border-l-2 border-error pl-3 text-error" role="alert">{{ message().generation?.error }}</p>
+        }
       }
     }
-  }
+  </div>
 </article>

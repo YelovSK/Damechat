@@ -1,3 +1,4 @@
+using Damechat.Core.Avatars;
 using Damechat.Core.Characters;
 using Damechat.Core.Chats;
 using Damechat.Core.Connections;
@@ -12,8 +13,9 @@ namespace Damechat.Server.Data;
 public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> options) : DbContext(options)
 {
     public DbSet<Character> Characters => Set<Character>();
-    public DbSet<CharacterAvatar> Avatars => Set<CharacterAvatar>();
+    public DbSet<CharacterAvatar> CharacterAvatars => Set<CharacterAvatar>();
     public DbSet<Persona> Personas => Set<Persona>();
+    public DbSet<PersonaAvatar> PersonaAvatars => Set<PersonaAvatar>();
     public DbSet<Lorebook> Lorebooks => Set<Lorebook>();
     public DbSet<Connection> Connections => Set<Connection>();
     public DbSet<ModelProfile> ModelProfiles => Set<ModelProfile>();
@@ -36,6 +38,12 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
         {
             avatar.HasKey(a => a.CharacterId);
             avatar.HasOne<Character>().WithOne(c => c.Avatar).HasForeignKey<CharacterAvatar>(a => a.CharacterId);
+        });
+
+        model.Entity<PersonaAvatar>(avatar =>
+        {
+            avatar.HasKey(a => a.PersonaId);
+            avatar.HasOne<Persona>().WithOne(p => p.Avatar).HasForeignKey<PersonaAvatar>(a => a.PersonaId);
         });
 
         model.Entity<AppSettings>(settings =>

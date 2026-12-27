@@ -1,17 +1,18 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
-import type { Message } from '@app/api/models';
+import type { Message, Participant } from '@app/api/models';
+import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
 
 @Component({
   selector: 'app-message',
-  imports: [DecimalPipe, ProseComponent],
+  imports: [AvatarComponent, DecimalPipe, ProseComponent],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
 export class MessageComponent {
   readonly message = input.required<Message>();
-  readonly name = input.required<string>();
+  readonly author = input.required<Pick<Participant, 'name' | 'avatarUrl'>>();
   readonly position = input.required<number>();
   readonly canSwipe = input.required<boolean>();
   /** The color of the model that wrote it. */

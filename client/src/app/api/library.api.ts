@@ -32,12 +32,12 @@ export class LibraryApi {
     return this.http.post('/characters/import', card);
   }
 
-  setAvatar(characterId: number, image: File): Promise<void> {
-    return this.http.put(`/characters/${characterId}/avatar`, image);
+  setCharacterAvatar(id: number, image: File): Promise<void> {
+    return this.http.put(`/characters/${id}/avatar`, image);
   }
 
-  avatarUrl(character: { id: number; updatedAt: string }): string {
-    return `/api/characters/${character.id}/avatar?v=${character.updatedAt}`;
+  setPersonaAvatar(id: number, image: File): Promise<void> {
+    return this.http.put(`/personas/${id}/avatar`, image);
   }
 
   listModels(connectionId: number): Promise<ModelInfo[]> {

@@ -3,6 +3,7 @@ using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Replies;
+using Damechat.Server.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Chats;
@@ -21,12 +22,28 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     {
         var chat = await db.Chats
             .AsNoTracking()
-            .Include(c => c.Character)
             .Include(c => c.Branches.OrderBy(b => b.Id))
             .SingleOrDefaultAsync(c => c.Id == id, ct);
 
         if (chat is null)
             return NotFound;
+
+        var participants = await db.Chats
+            .Where(c => c.Id == id)
+            .Select(c => new
+            {
+                Character = new ParticipantDto(
+                    c.CharacterId,
+                    c.Character!.Name,
+                    AvatarHttp.CharacterUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.UpdatedAt)),
+                Persona = c.Persona == null
+                    ? null
+                    : new ParticipantDto(
+                        c.Persona.Id,
+                        c.Persona.Name,
+                        AvatarHttp.PersonaUrl(c.Persona.Id, c.Persona.Avatar == null ? null : c.Persona.Avatar.UpdatedAt)),
+            })
+            .SingleAsync(ct);
 
         var cost = await db.Messages.Where(m => m.ChatId == id).SumAsync(m => m.Generation!.Cost, ct);
         var tree = await db.LoadTreeAsync(id, ct);
@@ -34,9 +51,8 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
         return new ChatDto(
             chat.Id,
             chat.Title,
-            chat.CharacterId,
-            chat.Character!.Name,
-            chat.PersonaId,
+            participants.Character,
+            participants.Persona,
             cost ?? 0,
             chat.CreatedAt,
             chat.UpdatedAt,
