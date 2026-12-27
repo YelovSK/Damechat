@@ -55,13 +55,6 @@
     <div class="flex items-center gap-3">
       <button type="submit" class="button-primary">Save</button>
       <button type="button" class="button" (click)="actions.start(character.id)">Start chat</button>
-      <app-file-button
-        label="Import SillyTavern chats"
-        look="button"
-        accept=".jsonl"
-        [multiple]="true"
-        (picked)="actions.import(character.id, $event)"
-      />
       <button type="button" class="action ml-auto" (click)="delete(character)">delete character</button>
     </div>
   </form>

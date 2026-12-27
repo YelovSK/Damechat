@@ -122,11 +122,12 @@ export interface Chat {
   branches: Branch[];
 }
 
-export interface ImportedChats {
+/** What an import added. */
+export interface ImportSummary {
+  isNewCharacter: boolean;
   chats: number;
-  branches: number;
-  /** Chats that were left alone because they had been imported before. */
-  known: number;
+  /** Names of files that were skipped. */
+  unreadableChats: string[];
 }
 
 export interface Participant {

@@ -9,6 +9,7 @@ using Damechat.Server.Features.Lorebooks;
 using Damechat.Server.Features.Personas;
 using Damechat.Server.Features.Replies;
 using Damechat.Server.Features.Settings;
+using Damechat.Server.Features.SillyTavern;
 using Damechat.Server.Features.Summaries;
 using Damechat.Server.Http;
 
@@ -32,7 +33,7 @@ services.AddHttpClient<ICompletionClient, OpenAiClient>(client => client.Timeout
 
 services.AddScoped<CharacterService>();
 services.AddScoped<ChatService>();
-services.AddScoped<ChatImportService>();
+services.AddScoped<SillyTavernImporter>();
 services.AddScoped<BranchService>();
 services.AddScoped<MessageService>();
 
@@ -63,6 +64,7 @@ api.MapModelProfiles();
 api.MapSettings();
 api.MapChats();
 api.MapReplies();
+api.MapSillyTavern();
 api.MapFallback(() => Results.Problem("No such endpoint.", statusCode: StatusCodes.Status404NotFound));
 
 app.MapFallbackToFile("index.html");

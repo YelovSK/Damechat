@@ -22,6 +22,13 @@ public sealed class Character
     public List<string> Greetings { get; set; } = [];
 
     public string CreatorNotes { get; set; } = "";
+
+    /// <summary>
+    /// The name of the SillyTavern card file it was imported from, without extension. Tells characters apart that
+    /// have the same name. Null if it came from elsewhere.
+    /// </summary>
+    public string? SillyTavernFile { get; set; }
+
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

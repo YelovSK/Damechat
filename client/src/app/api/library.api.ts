@@ -6,6 +6,7 @@ import type {
   CharacterListItem,
   Connection,
   ConnectionInput,
+  ImportSummary,
   Lorebook,
   LorebookInput,
   LorebookListItem,
@@ -30,6 +31,13 @@ export class LibraryApi {
 
   importCharacter(card: File): Promise<Character> {
     return this.http.post('/characters/import', card);
+  }
+
+  importFromSillyTavern(card: File, chats: File[]): Promise<ImportSummary> {
+    const form = new FormData();
+    form.append('card', card, card.name);
+    chats.forEach((chat) => form.append('chats', chat, chat.name));
+    return this.http.post('/sillytavern/characters', form);
   }
 
   setCharacterAvatar(id: number, image: File): Promise<void> {

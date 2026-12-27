@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227182730_PersonaAvatars";
+    public override string LastMigrationId => "20261227191324_CharacterSillyTavernFile";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -125,6 +125,9 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<string>("SillyTavernFile")
+                    .HasColumnType("TEXT");
+
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
@@ -227,6 +230,8 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Generation", "Damechat.Core.Chats.Message.Generation#GenerationInfo", b1 =>
                     {
+                        b1.Property<int?>("CachedTokens");
+
                         b1.Property<int?>("CompletionTokens");
 
                         b1.Property<double?>("Cost");
@@ -236,6 +241,8 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                         b1.Property<string>("ExtraBody");
 
                         b1.Property<string>("FinishReason");
+
+                        b1.Property<int?>("FirstTokenMs");
 
                         b1.Property<int?>("MaxOutputTokens");
 
@@ -247,11 +254,17 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
 
                         b1.Property<int?>("PromptTokens");
 
+                        b1.Property<string>("Provider");
+
                         b1.Property<string>("Reasoning");
+
+                        b1.Property<int?>("ReasoningTokens");
 
                         b1.Property<double?>("Temperature");
 
                         b1.Property<double?>("TopP");
+
+                        b1.Property<int?>("TotalMs");
 
                         b1
                             .ToJson("Generation")
@@ -513,7 +526,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("HeadMessageId")
                     .OnDelete(DeleteBehavior.NoAction);
 
-                b.HasOne("Damechat.Core.Chats.Branch", null)
+                b.HasOne("Damechat.Core.Chats.Branch", "ParentBranch")
                     .WithMany()
                     .HasForeignKey("ParentBranchId")
                     .OnDelete(DeleteBehavior.NoAction);
@@ -521,6 +534,8 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Chat");
 
                 b.Navigation("HeadMessage");
+
+                b.Navigation("ParentBranch");
             });
 
         modelBuilder.Entity("Damechat.Core.Chats.Chat", b =>

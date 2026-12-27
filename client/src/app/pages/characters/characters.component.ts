@@ -6,10 +6,11 @@ import { ChatActions } from '@app/state/chat-actions';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
 import { FileButtonComponent } from '@app/ui/file-button.component';
+import { SillyTavernImportComponent } from './silly-tavern-import.component';
 
 @Component({
   selector: 'app-characters',
-  imports: [AvatarComponent, FileButtonComponent, RouterLink],
+  imports: [AvatarComponent, FileButtonComponent, RouterLink, SillyTavernImportComponent],
   templateUrl: './characters.component.html',
 })
 export class CharactersComponent {
@@ -55,7 +56,7 @@ export class CharactersComponent {
     }
   }
 
-  private async load(): Promise<void> {
+  protected async load(): Promise<void> {
     this.characters.set(await this.api.characters.list());
   }
 }

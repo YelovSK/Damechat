@@ -1,7 +1,8 @@
 <div class="page">
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <button type="button" class="button-primary" (click)="create()">New character</button>
     <app-file-button label="Import cards" look="button" accept=".png,.json" [multiple]="true" (picked)="import($event)" />
+    <app-silly-tavern-import (finished)="load()" />
   </div>
 
   <ul class="grid gap-2">
@@ -12,7 +13,7 @@
         <button type="button" class="action" (click)="actions.start(character.id)">start chat</button>
       </li>
     } @empty {
-      <li class="text-dim">No characters yet. SillyTavern cards can be imported as they are.</li>
+      <li class="text-dim">No characters yet.</li>
     }
   </ul>
 </div>

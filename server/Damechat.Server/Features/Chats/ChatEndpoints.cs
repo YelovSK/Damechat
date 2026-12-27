@@ -1,12 +1,9 @@
 using Damechat.Server.Http;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Damechat.Server.Features.Chats;
 
 public static class ChatEndpoints
 {
-    private const long MaxImportBytes = 128 * 1024 * 1024;
-
     public static void MapChats(this IEndpointRouteBuilder api)
     {
         var chats = api.MapGroup("/chats");
@@ -17,12 +14,6 @@ public static class ChatEndpoints
         chats.MapPut("/{id:int}/persona", (int id, SetPersonaInput input, ChatService service) => service.SetPersonaAsync(id, input.PersonaId).ToHttp());
         chats.MapDelete("/{id:int}", (int id, ChatService service) => service.DeleteAsync(id).ToHttp());
         chats.MapPost("/{id:int}/branches", (int id, CreateBranchInput input, BranchService service) => service.CreateAsync(id, input).ToHttp());
-
-        // All files in one request, because the branches of a chat are spread over several.
-        api.MapPost("/characters/{id:int}/chats/import", (int id, IFormFileCollection files, ChatImportService service, CancellationToken ct) =>
-                service.ImportAsync(id, files, ct).ToHttp())
-            .DisableAntiforgery()
-            .WithMetadata(new RequestSizeLimitAttribute(MaxImportBytes));
 
         var branches = api.MapGroup("/branches");
         branches.MapGet("/{id:int}/messages", (int id, BranchService service, CancellationToken ct) => service.GetHistoryAsync(id, ct).ToHttp());
