@@ -80,8 +80,9 @@
     @apply font-bold text-bright;
   }
 
+  /* Swiping a drawer open also counts as focusing it without a pointer. */
   :focus-visible {
-    @apply outline outline-accent;
+    @apply outline outline-accent pointer-coarse:outline-none;
   }
 
   ::selection {
@@ -103,7 +104,7 @@
 
 /* A quiet button that is just a word in brackets. The brackets are kept out of its accessible name. */
 @utility action {
-  @apply text-accent hover:text-bright disabled:text-line-strong;
+  @apply text-accent hover:text-bright disabled:text-line-strong pointer-coarse:px-2 pointer-coarse:py-2;
 
   &::before {
     content: '[' / '';
@@ -115,11 +116,11 @@
 }
 
 @utility button {
-  @apply border border-line-strong bg-raised px-3 py-1 text-bright hover:border-accent disabled:border-line disabled:text-line-strong;
+  @apply border border-line-strong bg-raised px-3 py-1 text-bright pointer-coarse:py-2 hover:border-accent disabled:border-line disabled:text-line-strong;
 }
 
 @utility button-primary {
-  @apply border border-accent bg-accent-muted px-3 py-1 text-bright hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
+  @apply border border-accent bg-accent-muted px-3 py-1 text-bright pointer-coarse:py-2 hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
 }
 
 @utility tag {
@@ -136,7 +137,7 @@
 }
 
 @utility check {
-  @apply flex items-center gap-2 text-text;
+  @apply flex items-center gap-2 text-text pointer-coarse:py-2;
 }
 
 @utility category {
@@ -148,5 +149,5 @@
 }
 
 @utility menu-item {
-  @apply px-3 py-1 text-left text-text outline-none hover:bg-accent-muted hover:text-bright focus-visible:bg-accent-muted focus-visible:text-bright;
+  @apply px-3 py-1 text-left text-text outline-none pointer-coarse:py-2.5 hover:bg-accent-muted hover:text-bright focus-visible:bg-accent-muted focus-visible:text-bright;
 }

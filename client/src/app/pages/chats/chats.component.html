@@ -17,7 +17,7 @@
             @for (chat of chats; track chat.id) {
               <li class="group border-t border-line py-1">
                 <div class="flex flex-wrap items-baseline gap-x-3">
-                  <a class="link min-w-0 flex-1 truncate" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
+                  <a class="link min-w-0 flex-1 truncate pointer-coarse:py-2" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
                   <!-- On touch screens they would take the title's space. The sidebar has them too. -->
                   <span class="flex gap-2 text-xs opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:hidden">
                     <button type="button" class="action" (click)="actions.rename(chat)">rename</button>

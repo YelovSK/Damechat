@@ -26,6 +26,12 @@ import type { ChatListItem } from '@app/api/models';
       border-width: 0 0 1px 1px;
     }
 
+    @media (pointer: coarse) {
+      .child::before {
+        height: 1.125rem;
+      }
+    }
+
     .child:not(:last-child)::after {
       content: '';
       position: absolute;
@@ -42,7 +48,7 @@ import type { ChatListItem } from '@app/api/models';
       <ul>
         @for (branch of branches; track branch.id) {
           <li [class.child]="branch.parentBranchId">
-            <div class="flex items-baseline gap-3 py-0.5 text-dim">
+            <div class="flex items-baseline gap-3 py-0.5 text-dim pointer-coarse:py-2">
               <a class="min-w-0 truncate text-text sm:max-w-1/2 sm:shrink-0 hover:text-bright hover:underline" [routerLink]="['/chats', chat().id, branch.id]" [title]="branch.name ?? 'New branch'">{{
                 branch.name ?? 'New branch'
               }}</a>
