@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
   host: { class: 'block shrink-0 overflow-hidden bg-raised', 'aria-hidden': 'true' },
   template: `
     @if (url(); as url) {
-      <img class="size-full object-cover object-top" [src]="url" alt="" />
+      <img class="size-full object-cover object-top" [src]="url" alt="" loading="lazy" decoding="async" />
     } @else {
       <span class="grid size-full place-items-center text-dim">{{ name()[0] }}</span>
     }

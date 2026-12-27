@@ -23,8 +23,4 @@ export class SidebarComponent {
     { path: '/lorebooks', label: 'Lorebooks' },
     { path: '/settings', label: 'Settings' },
   ];
-
-  constructor() {
-    void this.list.load();
-  }
 }

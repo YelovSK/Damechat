@@ -15,7 +15,18 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     public Task<List<ChatListItem>> ListAsync(CancellationToken ct)
         => db.Chats
             .OrderByDescending(c => c.UpdatedAt)
-            .Select(c => new ChatListItem(c.Id, c.Title, c.CharacterId, c.Character!.Name, c.Branches.Count, c.UpdatedAt))
+            .Select(c => new ChatListItem(
+                c.Id,
+                c.Title,
+                new ParticipantDto(
+                    c.CharacterId,
+                    c.Character!.Name,
+                    AvatarHttp.CharacterUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.UpdatedAt)),
+                c.Branches
+                    .OrderByDescending(b => b.UpdatedAt)
+                    .Select(b => new BranchListItem(b.Id, b.Name, b.HeadMessage == null ? 0 : b.HeadMessage.Position))
+                    .ToList(),
+                c.UpdatedAt))
             .ToListAsync(ct);
 
     public async Task<Result<ChatDto>> GetAsync(int id, CancellationToken ct = default)
@@ -71,6 +82,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
         var macros = new Macros(character.Name, persona?.Name);
         chat.Messages.AddRange(character.Greetings.Select(greeting => new Message
         {
+            Position = 1,
             Role = MessageRole.Assistant,
             Content = macros.Expand(greeting),
         }));

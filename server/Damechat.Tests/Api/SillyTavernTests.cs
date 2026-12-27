@@ -22,7 +22,10 @@ public class SillyTavernTests : ApiTest
         Assert.Equal((true, 1), (summary.IsNewCharacter, summary.Chats));
         Assert.Equal(["bad.jsonl"], summary.UnreadableChats);
 
-        var chat = await GetChatAsync(Assert.Single(await GetAsync<List<ChatListItem>>("/chats")).Id);
+        var listed = Assert.Single(await GetAsync<List<ChatListItem>>("/chats"));
+        Assert.Equal([("Branch #1", 2), ("Main", 1)], listed.Branches.Select(branch => (branch.Name, branch.MessageCount)));
+
+        var chat = await GetChatAsync(listed.Id);
         Assert.Equal(("Mira", "Tom"), (chat.Character.Name, chat.Persona?.Name));
         Assert.Equal((chat.Branches[0].Id, 1), (chat.Branches[1].ParentBranchId!.Value, chat.Branches[1].ForkPosition));
 
@@ -51,7 +54,7 @@ public class SillyTavernTests : ApiTest
         Assert.True((await ImportAsync("Mira1.png", Card, ("a.jsonl", Chat))).IsNewCharacter);
 
         var chats = await GetAsync<List<ChatListItem>>("/chats");
-        Assert.Equal(2, chats.DistinctBy(chat => chat.CharacterId).Count());
+        Assert.Equal(2, chats.DistinctBy(chat => chat.Character.Id).Count());
     }
 
     [Theory]

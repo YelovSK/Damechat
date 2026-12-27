@@ -91,6 +91,7 @@ public static class ChatMerger
             var message = new Message
             {
                 Parent = parent,
+                Position = (parent?.Position ?? 0) + 1,
                 Role = role,
                 Content = content,
                 Generation = text.Generation,

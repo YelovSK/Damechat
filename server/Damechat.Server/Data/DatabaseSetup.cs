@@ -20,8 +20,10 @@ public static class DatabaseSetup
 
         var path = Path.GetFullPath(new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        await BackUpBeforeMigrationAsync(db, path);
-        await db.Database.MigrateAsync();
+        if (File.Exists(path) && (await db.Database.GetPendingMigrationsAsync()).Any())
+            await UpgradeAsync(db, path);
+        else
+            await db.Database.MigrateAsync();
 
         if (!await db.Settings.AnyAsync())
         {
@@ -32,13 +34,15 @@ public static class DatabaseSetup
         await FailInterruptedRepliesAsync(db);
     }
 
-    private static async Task BackUpBeforeMigrationAsync(DamechatDbContext db, string path)
+    private static async Task UpgradeAsync(DamechatDbContext db, string path)
     {
-        if (!File.Exists(path) || !(await db.Database.GetPendingMigrationsAsync()).Any())
-            return;
-
         var backupPath = $"{path}.{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
         await db.Database.ExecuteSqlAsync($"VACUUM INTO {backupPath}");
+        await db.Database.MigrateAsync();
+
+        // Migrations that move data leave its old place in the file empty.
+        await db.Database.ExecuteSqlAsync($"VACUUM");
+        await db.Database.ExecuteSqlAsync($"PRAGMA wal_checkpoint(TRUNCATE)");
     }
 
     private static async Task FailInterruptedRepliesAsync(DamechatDbContext db)

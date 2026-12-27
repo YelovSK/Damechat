@@ -1,19 +1,33 @@
-<div class="page">
+<div class="page max-w-7xl">
   <div class="flex flex-wrap gap-2">
+    <input class="input min-w-48 flex-1" type="search" placeholder="Search" aria-label="Search characters" [value]="query()" (input)="query.set(search.value)" #search />
     <button type="button" class="button-primary" (click)="create()">New character</button>
     <app-file-button label="Import cards" look="button" accept=".png,.json" [multiple]="true" (picked)="import($event)" />
     <app-silly-tavern-import (finished)="load()" />
   </div>
 
-  <ul class="grid gap-2">
-    @for (character of characters(); track character.id) {
-      <li class="flex items-center gap-3 border border-line bg-surface p-2">
-        <app-avatar class="size-16 text-2xl" [name]="character.name" [url]="character.avatarUrl" />
-        <a class="link min-w-0 flex-1 truncate" [routerLink]="['/characters', character.id]">{{ character.name }}</a>
-        <button type="button" class="action" (click)="actions.start(character.id)">start chat</button>
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-2">
+    @for (character of found(); track character.id) {
+      <li class="flex border border-line bg-surface hover:border-line-strong">
+        <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
+          <app-avatar class="h-28 w-20 text-3xl" [name]="character.name" [url]="character.avatarUrl" />
+        </a>
+        <div class="flex min-w-0 flex-1 flex-col px-3 py-2">
+          <a class="link truncate font-bold" [routerLink]="['/characters', character.id]">{{ character.name }}</a>
+          <p class="line-clamp-2 text-xs wrap-anywhere text-dim">{{ character.description }}</p>
+          <div class="mt-auto flex items-baseline gap-3 text-xs">
+            @if (chatsOf().get(character.id); as chats) {
+              <a class="text-text hover:text-bright hover:underline" routerLink="/chats" [queryParams]="{ q: character.name }">
+                {{ chats.length }} {{ chats.length === 1 ? 'chat' : 'chats' }}
+              </a>
+              <span class="text-dim">{{ chats[0].updatedAt | date: 'yyyy-MM-dd' }}</span>
+            }
+            <button type="button" class="action ml-auto" (click)="actions.start(character.id)">start chat</button>
+          </div>
+        </div>
       </li>
     } @empty {
-      <li class="text-dim">No characters yet.</li>
+      <li class="text-dim">{{ query() ? 'Nothing found.' : 'No characters yet.' }}</li>
     }
   </ul>
 </div>

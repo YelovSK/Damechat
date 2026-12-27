@@ -3,7 +3,10 @@ using Damechat.Core.Chats;
 
 namespace Damechat.Server.Features.Chats;
 
-public sealed record ChatListItem(int Id, string? Title, int CharacterId, string CharacterName, int BranchCount, DateTime UpdatedAt);
+/// <param name="Branches">Most recently used first.</param>
+public sealed record ChatListItem(int Id, string? Title, ParticipantDto Character, List<BranchListItem> Branches, DateTime UpdatedAt);
+
+public sealed record BranchListItem(int Id, string? Name, int MessageCount);
 
 /// <param name="Cost">What all replies in the chat cost together, as far as providers reported it.</param>
 public sealed record ChatDto(

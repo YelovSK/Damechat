@@ -1,5 +1,6 @@
 using Damechat.Core.Avatars;
 using Damechat.Core.Characters;
+using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
@@ -9,10 +10,16 @@ namespace Damechat.Server.Features.Characters;
 
 public sealed class CharacterService(DamechatDbContext db)
 {
+    private const int ListedDescriptionLength = 250;
+
     public Task<List<CharacterListItem>> ListAsync(CancellationToken ct)
         => db.Characters
             .OrderBy(c => c.Name)
-            .Select(c => new CharacterListItem(c.Id, c.Name, AvatarHttp.CharacterUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
+            .Select(c => new CharacterListItem(
+                c.Id,
+                c.Name,
+                new Macros(c.Name, null).Expand(c.Description.Substring(0, ListedDescriptionLength)),
+                AvatarHttp.CharacterUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
             .ToListAsync(ct);
 
     public async Task<Result<CharacterDto>> GetAsync(int id)

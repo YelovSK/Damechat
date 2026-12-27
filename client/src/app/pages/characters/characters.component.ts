@@ -1,16 +1,19 @@
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { CharacterListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
+import { ChatList } from '@app/state/chat-list';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
 import { FileButtonComponent } from '@app/ui/file-button.component';
+import { matches } from '@app/ui/matches';
 import { SillyTavernImportComponent } from './silly-tavern-import.component';
 
 @Component({
   selector: 'app-characters',
-  imports: [AvatarComponent, FileButtonComponent, RouterLink, SillyTavernImportComponent],
+  imports: [AvatarComponent, DatePipe, FileButtonComponent, RouterLink, SillyTavernImportComponent],
   templateUrl: './characters.component.html',
 })
 export class CharactersComponent {
@@ -18,8 +21,23 @@ export class CharactersComponent {
   private readonly router = inject(Router);
   protected readonly actions = inject(ChatActions);
   private readonly api = inject(LibraryApi);
+  private readonly chats = inject(ChatList);
 
-  protected readonly characters = signal<CharacterListItem[]>([]);
+  private readonly characters = signal<CharacterListItem[]>([]);
+
+  protected readonly query = signal('');
+
+  /** By character id, the most recently used character first. */
+  protected readonly chatsOf = computed(() => new Map(this.chats.byCharacter().map((chats) => [chats[0].character.id, chats])));
+
+  /** Those with chats come first, in the same order as their chats. The rest stay sorted by name. */
+  protected readonly found = computed(() => {
+    const ranks = new Map([...this.chatsOf().keys()].map((id, rank) => [id, rank]));
+    const rankOf = (character: CharacterListItem) => ranks.get(character.id) ?? ranks.size;
+    return this.characters()
+      .filter((character) => matches(this.query(), [character.name, character.description]))
+      .sort((a, b) => rankOf(a) - rankOf(b));
+  });
 
   constructor() {
     void this.load();

@@ -94,7 +94,7 @@
 }
 
 @utility page {
-  @apply mx-auto grid w-full max-w-4xl gap-4 p-4;
+  @apply mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 p-4;
 }
 
 @utility link {

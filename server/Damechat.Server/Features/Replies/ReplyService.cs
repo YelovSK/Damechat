@@ -25,6 +25,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         {
             ChatId = branch.ChatId,
             Parent = branch.HeadMessage,
+            Position = (branch.HeadMessage?.Position ?? 0) + 1,
             Role = MessageRole.User,
             Content = input.Content.Trim(),
         };
@@ -100,6 +101,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
             {
                 ChatId = branch.ChatId,
                 Parent = target,
+                Position = target.Position + 1,
                 Role = MessageRole.Assistant,
                 Status = MessageStatus.Generating,
                 Generation = GenerationInfo.From(profile),

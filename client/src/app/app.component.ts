@@ -5,6 +5,7 @@ import { RouterOutlet } from '@angular/router';
 import { Layout } from './frame/layout';
 import { SidebarComponent } from './frame/sidebar.component';
 import { StatusBarComponent } from './frame/status-bar.component';
+import { ChatList } from './state/chat-list';
 import { ToastsComponent } from './ui/toasts';
 
 @Component({
@@ -15,4 +16,8 @@ import { ToastsComponent } from './ui/toasts';
 })
 export class AppComponent {
   protected readonly layout = inject(Layout);
+
+  constructor() {
+    void inject(ChatList).load();
+  }
 }

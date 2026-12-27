@@ -1,28 +1,55 @@
-<div class="page">
-  @for (chats of list.byCharacter(); track chats[0].characterId) {
-    <section>
-      <h2 class="mb-1">{{ chats[0].characterName }}</h2>
-      <ul class="border-t border-line">
-        @for (chat of chats; track chat.id) {
-          <li class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1.5">
-            <a class="link min-w-0 flex-1 truncate" [routerLink]="['/chats', chat.id]">{{ chat.title ?? 'New chat' }}</a>
-            <span class="text-xs text-dim">
-              @if (chat.branchCount > 1) {
-                {{ chat.branchCount }} branches ·
-              }
-              {{ chat.updatedAt | date: 'yyyy-MM-dd HH:mm' }}
-            </span>
-            <span class="flex gap-2 text-xs">
-              <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
-              <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
-            </span>
-          </li>
-        }
-      </ul>
-    </section>
-  } @empty {
-    @if (list.isLoaded()) {
-      <p class="text-dim">No chats yet. Pick a <a class="link" routerLink="/characters">character</a> to start one.</p>
+<div class="page max-w-5xl">
+  <input class="input" type="search" placeholder="Search" aria-label="Search chats" [value]="query()" (input)="query.set(search.value)" #search />
+
+  <div class="grid grid-cols-1 gap-2">
+    @for (chats of found(); track chats[0].character.id) {
+      @let character = chats[0].character;
+      <section class="flex border border-line bg-surface">
+        <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
+          <app-avatar class="h-20 w-16 text-2xl" [name]="character.name" [url]="character.avatarUrl" />
+        </a>
+        <div class="min-w-0 flex-1 px-3 py-1.5">
+          <div class="flex items-baseline gap-3">
+            <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
+            <button type="button" class="action ml-auto shrink-0 text-xs" (click)="actions.start(character.id)">start chat</button>
+          </div>
+          <ul>
+            @for (chat of chats; track chat.id) {
+              <li class="group border-t border-line py-1">
+                <div class="flex flex-wrap items-baseline gap-x-3">
+                  <a class="link min-w-0 flex-1 truncate" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
+                  <span class="flex gap-2 text-xs group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:opacity-0">
+                    <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
+                    <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
+                  </span>
+                  <span class="text-right text-xs text-dim">
+                    @if (chat.branches.length === 1) {
+                      {{ chat.branches[0].messageCount }} {{ chat.branches[0].messageCount === 1 ? 'message' : 'messages' }} ·
+                    }
+                    <span [title]="chat.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ chat.updatedAt | date: 'yyyy-MM-dd' }}</span>
+                  </span>
+                </div>
+                @if (chat.branches.length > 1) {
+                  <ul class="flex flex-wrap gap-x-4 text-xs" aria-label="Branches">
+                    @for (branch of chat.branches; track branch.id) {
+                      <li class="flex max-w-full gap-1.5">
+                        <a class="truncate text-text hover:text-bright hover:underline" [routerLink]="['/chats', chat.id, branch.id]">{{ branch.name ?? 'New branch' }}</a>
+                        <span class="text-dim" title="Messages">{{ branch.messageCount }}</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    } @empty {
+      @if (query()) {
+        <p class="text-dim">Nothing found.</p>
+      } @else if (list.isLoaded()) {
+        <p class="text-dim">No chats yet. Pick a <a class="link" routerLink="/characters">character</a> to start one.</p>
+      }
     }
-  }
+  </div>
 </div>

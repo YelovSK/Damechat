@@ -2,7 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Damechat.Server.Features.Characters;
 
-public sealed record CharacterListItem(int Id, string Name, string? AvatarUrl);
+/// <param name="Description">Only the beginning.</param>
+public sealed record CharacterListItem(int Id, string Name, string Description, string? AvatarUrl);
 
 public sealed record CharacterDto(
     int Id,

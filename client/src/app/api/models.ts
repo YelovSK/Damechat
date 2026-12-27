@@ -1,6 +1,8 @@
 export interface CharacterListItem {
   id: number;
   name: string;
+  /** Only the beginning. */
+  description: string;
   avatarUrl: string | null;
 }
 
@@ -104,10 +106,16 @@ export interface Settings {
 export interface ChatListItem {
   id: number;
   title: string | null;
-  characterId: number;
-  characterName: string;
-  branchCount: number;
+  character: Participant;
+  /** Most recently used first. */
+  branches: BranchListItem[];
   updatedAt: string;
+}
+
+export interface BranchListItem {
+  id: number;
+  name: string | null;
+  messageCount: number;
 }
 
 export interface Chat {

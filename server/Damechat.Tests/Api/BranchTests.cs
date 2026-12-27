@@ -119,7 +119,7 @@ public class BranchTests : ApiTest
             var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
             Message? last = null;
             for (var i = 0; i < length; i++)
-                db.Messages.Add(last = new Message { ChatId = chat.Id, Role = MessageRole.User, Content = $"{i}", Parent = last });
+                db.Messages.Add(last = new Message { ChatId = chat.Id, Role = MessageRole.User, Content = $"{i}", Parent = last, Position = i + 1 });
 
             (await db.Branches.SingleAsync()).HeadMessage = last;
             await db.SaveChangesAsync();

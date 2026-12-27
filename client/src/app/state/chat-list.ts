@@ -10,7 +10,7 @@ export class ChatList {
   readonly isLoaded = signal(false);
 
   /** The chats of each character, both starting with the most recently used. */
-  readonly byCharacter = computed(() => [...Map.groupBy(this.chats(), (chat) => chat.characterId).values()]);
+  readonly byCharacter = computed(() => [...Map.groupBy(this.chats(), (chat) => chat.character.id).values()]);
 
   async load(): Promise<void> {
     this.chats.set(await this.api.list());
