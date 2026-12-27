@@ -2,4 +2,10 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
 
+// Otherwise the browser waits until there is text to show, which then jumps when its font arrives.
+// The letter picks the file with the Latin alphabet.
+for (const style of ['normal', 'italic']) {
+  void document.fonts.load(`${style} 1em "Literata Variable"`, 'a');
+}
+
 bootstrapApplication(AppComponent, appConfig).catch((error) => console.error(error));

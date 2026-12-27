@@ -43,7 +43,7 @@ import { SummariesComponent } from './summaries.component';
           </app-panel>
           <app-panel heading="Preset">
             <select class="input" aria-label="Preset" [ngModel]="chat().presetId" (ngModelChange)="session.setPreset($event)">
-              <option [ngValue]="null">Default ({{ defaultPreset()?.name }})</option>
+              <option [ngValue]="null">Default@if (defaultPreset(); as preset) { ({{ preset.name }})}</option>
               @for (preset of presets(); track preset.id) {
                 <option [ngValue]="preset.id">{{ preset.name }}</option>
               }
