@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227192829_Thumbnails";
+    public override string LastMigrationId => "20261227193506_AvatarFiles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -43,19 +43,13 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("CharacterId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ContentType")
+                b.Property<string>("FileName")
                     .IsRequired()
                     .HasColumnType("TEXT");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("BLOB");
 
                 b.Property<byte[]>("Thumbnail")
+                    .IsRequired()
                     .HasColumnType("BLOB");
-
-                b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
 
                 b.HasKey("CharacterId");
 
@@ -67,19 +61,13 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("PersonaId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ContentType")
+                b.Property<string>("FileName")
                     .IsRequired()
                     .HasColumnType("TEXT");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("BLOB");
 
                 b.Property<byte[]>("Thumbnail")
+                    .IsRequired()
                     .HasColumnType("BLOB");
-
-                b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
 
                 b.HasKey("PersonaId");
 

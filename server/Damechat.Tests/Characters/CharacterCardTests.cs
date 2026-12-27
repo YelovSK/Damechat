@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Text;
 using Damechat.Core.Characters;
 
@@ -29,7 +28,6 @@ public class CharacterCardTests
 
         Assert.Equal("Mira", character.Name);
         Assert.Equal(["Hello.", "Hey."], character.Greetings);
-        Assert.Null(character.Avatar);
 
         var entry = Assert.Single(Assert.Single(character.Lorebooks).Entries);
         Assert.Equal(("Bar", "A bar.", 5, true), (entry.Title, entry.Content, entry.SortOrder, entry.IsEnabled));
@@ -39,17 +37,8 @@ public class CharacterCardTests
     public void ReadsV1Json() => Assert.Equal("Mira", Read("""{ "name": "Mira" }"""u8).Name);
 
     [Fact]
-    public void ReadsPngAndKeepsItAsTheAvatar()
-    {
-        const int headerEnd = 33;
-        var text = Chunk("tEXt", Encoding.ASCII.GetBytes("chara\0" + Convert.ToBase64String(Encoding.UTF8.GetBytes(V2))));
-        byte[] png = [.. TestImages.Png[..headerEnd], .. text, .. TestImages.Png[headerEnd..]];
-
-        var character = Read(png);
-
-        Assert.Equal("Mira", character.Name);
-        Assert.Equal(png, character.Avatar!.Data);
-    }
+    public void ReadsPng()
+        => Assert.Equal("Mira", Read(TestImages.PngWithText("chara", Convert.ToBase64String(Encoding.UTF8.GetBytes(V2)))).Name);
 
     [Fact]
     public void RejectsAnythingElse()
@@ -68,11 +57,4 @@ public class CharacterCardTests
 
     private static byte[] Png(params byte[][] chunks)
         => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, .. chunks.SelectMany(chunk => chunk)];
-
-    private static byte[] Chunk(string type, byte[] data)
-    {
-        var length = new byte[4];
-        BinaryPrimitives.WriteInt32BigEndian(length, data.Length);
-        return [.. length, .. Encoding.ASCII.GetBytes(type), .. data, 0, 0, 0, 0];
-    }
 }

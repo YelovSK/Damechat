@@ -42,6 +42,32 @@ public class LibraryTests : ApiTest
     }
 
     [Fact]
+    public async Task AvatarFilesGoAwayWithTheirAvatars()
+    {
+        var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
+        using var first = await Http.PutAsync($"/api/personas/{persona.Id}/avatar", new ByteArrayContent(TestImages.Png));
+        var firstFile = Assert.Single(AvatarFiles);
+
+        using var second = await Http.PutAsync($"/api/personas/{persona.Id}/avatar", new ByteArrayContent(TestImages.Png));
+        Assert.NotEqual(firstFile, Assert.Single(AvatarFiles));
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/personas/{persona.Id}");
+        Assert.Empty(AvatarFiles);
+    }
+
+    [Fact]
+    public async Task ImportsCardImageAsTheAvatar()
+    {
+        var card = TestImages.PngWithText("chara", Convert.ToBase64String("""{ "name": "Mira" }"""u8));
+        using var response = await Http.PostAsync("/api/characters/import", new ByteArrayContent(card));
+        var character = (await response.Content.ReadFromJsonAsync<CharacterDto>(Json))!;
+
+        Assert.Equal(card, await Http.GetByteArrayAsync(character.AvatarUrl));
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/characters/{character.Id}");
+        Assert.Empty(AvatarFiles);
+    }
+
+    [Fact]
     public async Task ChatsShowWhoIsTalking()
     {
         var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
@@ -56,7 +82,7 @@ public class LibraryTests : ApiTest
         Assert.Equal(("Mira", null), (chat.Character.Name, chat.Character.ThumbnailUrl));
         Assert.Equal("Tom", chat.Persona!.Name);
         using var thumbnail = await Http.GetAsync(chat.Persona.ThumbnailUrl);
-        Assert.Equal("image/webp", ImageFormat.Detect(await thumbnail.Content.ReadAsByteArrayAsync()));
+        Assert.Equal("webp", ImageFormat.Detect(await thumbnail.Content.ReadAsByteArrayAsync()));
     }
 
     [Fact]

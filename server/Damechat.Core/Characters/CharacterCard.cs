@@ -12,9 +12,8 @@ public static class CharacterCard
 {
     public static Result<Character> Read(ReadOnlySpan<byte> file)
     {
-        var isImage = ImageFormat.Detect(file) is not null;
         var json = file;
-        if (isImage)
+        if (ImageFormat.Detect(file) is not null)
         {
             var embedded = PngText.Find(file, "ccv3");
             if (embedded.IsEmpty)
@@ -30,18 +29,7 @@ public static class CharacterCard
             json = decoded.AsSpan(0, written);
         }
 
-        if (Parse(json) is not { } character)
-            return Error.Invalid("This isn't a character card.");
-
-        if (isImage)
-        {
-            // The character is worth having even if its image is damaged.
-            var avatar = new CharacterAvatar();
-            if (avatar.Replace(file.ToArray()) is Ok)
-                character.Avatar = avatar;
-        }
-
-        return character;
+        return Parse(json) is { } character ? character : Error.Invalid("This isn't a character card.");
     }
 
     private static Character? Parse(ReadOnlySpan<byte> json)

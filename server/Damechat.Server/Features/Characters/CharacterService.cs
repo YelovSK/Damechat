@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Characters;
 
-public sealed class CharacterService(DamechatDbContext db)
+public sealed class CharacterService(DamechatDbContext db, AvatarFiles avatarFiles)
 {
     private const int ListedDescriptionLength = 250;
 
@@ -19,7 +19,7 @@ public sealed class CharacterService(DamechatDbContext db)
                 c.Id,
                 c.Name,
                 new Macros(c.Name, null).Expand(c.Description.Substring(0, ListedDescriptionLength)),
-                AvatarHttp.CharacterThumbnailUrl(c.Id, c.Avatar == null ? null : c.Avatar.UpdatedAt)))
+                AvatarHttp.CharacterThumbnailUrl(c.Id, c.Avatar == null ? null : c.Avatar.FileName)))
             .ToListAsync(ct);
 
     public async Task<Result<CharacterDto>> GetAsync(int id)
@@ -40,6 +40,7 @@ public sealed class CharacterService(DamechatDbContext db)
         if (!CharacterCard.Read(card).IsSuccess(out var character, out var error))
             return error;
 
+        character.Avatar = avatarFiles.FromCard(card);
         db.Characters.Add(character);
         await db.SaveChangesAsync();
         return await ToDtoAsync(character);
@@ -51,7 +52,12 @@ public sealed class CharacterService(DamechatDbContext db)
         if (chats > 0)
             return Error.Conflict($"This character still has {chats} chat(s). Delete those first.");
 
-        return await db.Characters.Where(c => c.Id == id).ExecuteDeleteAsync() > 0 ? new Ok() : NotFound;
+        var image = await db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.FileName).SingleOrDefaultAsync();
+        if (await db.Characters.Where(c => c.Id == id).ExecuteDeleteAsync() == 0)
+            return NotFound;
+
+        avatarFiles.Delete(image);
+        return new Ok();
     }
 
     public async Task<Result> SetAvatarAsync(int id, byte[] image)
@@ -60,10 +66,14 @@ public sealed class CharacterService(DamechatDbContext db)
         if (character is null)
             return NotFound;
 
+        var oldImage = character.Avatar?.FileName;
         character.Avatar ??= new CharacterAvatar();
-        var result = character.Avatar.Replace(image);
+        var result = avatarFiles.Replace(character.Avatar, image);
         if (result is Ok)
+        {
             await db.SaveChangesAsync();
+            avatarFiles.Delete(oldImage);
+        }
 
         return result;
     }
@@ -104,6 +114,6 @@ public sealed class CharacterService(DamechatDbContext db)
         [.. character.Lorebooks.Select(b => b.Id)],
         AvatarHttp.CharacterUrl(character.Id, await db.CharacterAvatars
             .Where(a => a.CharacterId == character.Id)
-            .Select(a => (DateTime?)a.UpdatedAt)
+            .Select(a => a.FileName)
             .SingleOrDefaultAsync()));
 }

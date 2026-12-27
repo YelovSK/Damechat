@@ -23,8 +23,8 @@ public static class CharacterEndpoints
         characters.MapPut("/{id:int}/avatar", async (int id, Stream body, CharacterService service, CancellationToken ct) =>
             (await service.SetAvatarAsync(id, await body.ReadFileAsync(ct))).ToHttp());
 
-        characters.MapGet("/{id:int}/avatar", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
-            context.SendAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).SingleOrDefaultAsync(ct)));
+        characters.MapGet("/{id:int}/avatar", (int id, HttpContext context, AvatarFiles files, DamechatDbContext db, CancellationToken ct) =>
+            context.SendAvatarAsync(files, db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.FileName).SingleOrDefaultAsync(ct)));
 
         characters.MapGet("/{id:int}/thumbnail", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
             context.SendThumbnailAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));

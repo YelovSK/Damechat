@@ -12,11 +12,12 @@ namespace Damechat.Server.Features.SillyTavern;
 /// <param name="UnreadableChats">Names of files that were skipped.</param>
 public sealed record ImportSummary(bool IsNewCharacter, int Chats, List<string> UnreadableChats);
 
-public sealed class SillyTavernImporter(DamechatDbContext db)
+public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatarFiles)
 {
     public async Task<Result<ImportSummary>> ImportAsync(IFormFile card, IReadOnlyList<IFormFile> chatFiles, CancellationToken ct)
     {
-        if (!CharacterCard.Read(await ReadAsync(card, ct)).IsSuccess(out var imported, out var error))
+        var cardFile = await ReadAsync(card, ct);
+        if (!CharacterCard.Read(cardFile).IsSuccess(out var imported, out var error))
             return Error.Invalid($"{card.FileName}: {error.Message}");
 
         var cardName = Path.GetFileNameWithoutExtension(card.FileName);
@@ -24,7 +25,10 @@ public sealed class SillyTavernImporter(DamechatDbContext db)
         var character = existing ?? imported;
         character.SillyTavernFile = cardName;
         if (existing is null)
+        {
+            character.Avatar = avatarFiles.FromCard(cardFile);
             db.Characters.Add(character);
+        }
 
         var files = new List<SillyTavernChat>();
         var unreadable = new List<string>();

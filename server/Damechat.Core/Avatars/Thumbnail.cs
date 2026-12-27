@@ -21,7 +21,7 @@ public static class Thumbnail
     });
 
     /// <summary>A small WebP version of the image, or null if the image can't be read.</summary>
-    public static byte[]? Create(byte[] image, string contentType)
+    public static byte[]? Create(byte[] image)
     {
         var firstFrame = 0..1;
         var settings = new ProcessImageSettings
@@ -29,10 +29,10 @@ public static class Thumbnail
             Width = MaxWidth,
             Height = MaxHeight,
             ResizeMode = CropScaleMode.Max,
-            DecoderOptions = contentType switch
+            DecoderOptions = ImageFormat.Detect(image) switch
             {
-                "image/png" => new PngDecoderOptions(firstFrame),
-                "image/webp" => new WebpDecoderOptions(firstFrame, true, true),
+                "png" => new PngDecoderOptions(firstFrame),
+                "webp" => new WebpDecoderOptions(firstFrame, true, true),
                 _ => null,
             },
         };

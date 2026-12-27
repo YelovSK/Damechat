@@ -32,19 +32,30 @@ public static class PersonaEndpoints
                 ? Results.Ok(await SaveAsync(db, persona, input))
                 : NotFound.ToHttp());
 
-        personas.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
-            await db.Personas.Where(p => p.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
+        personas.MapDelete("/{id:int}", async (int id, DamechatDbContext db, AvatarFiles avatarFiles) =>
+        {
+            var image = await db.PersonaAvatars.Where(a => a.PersonaId == id).Select(a => a.FileName).SingleOrDefaultAsync();
+            if (await db.Personas.Where(p => p.Id == id).ExecuteDeleteAsync() == 0)
+                return NotFound.ToHttp();
+
+            avatarFiles.Delete(image);
+            return Results.NoContent();
+        });
 
         // The image is sent as the raw request body.
-        personas.MapPut("/{id:int}/avatar", async (int id, Stream body, DamechatDbContext db, CancellationToken ct) =>
+        personas.MapPut("/{id:int}/avatar", async (int id, Stream body, DamechatDbContext db, AvatarFiles avatarFiles, CancellationToken ct) =>
         {
             if (await db.Personas.Include(p => p.Avatar).SingleOrDefaultAsync(p => p.Id == id, ct) is not { } persona)
                 return NotFound.ToHttp();
 
+            var oldImage = persona.Avatar?.FileName;
             persona.Avatar ??= new PersonaAvatar();
-            var result = persona.Avatar.Replace(await body.ReadFileAsync(ct));
+            var result = avatarFiles.Replace(persona.Avatar, await body.ReadFileAsync(ct));
             if (result is Ok)
+            {
                 await db.SaveChangesAsync(ct);
+                avatarFiles.Delete(oldImage);
+            }
 
             return result.ToHttp();
         });
@@ -68,5 +79,5 @@ public static class PersonaEndpoints
             p.Id,
             p.Name,
             p.Description,
-            AvatarHttp.PersonaThumbnailUrl(p.Id, p.Avatar == null ? null : p.Avatar.UpdatedAt)));
+            AvatarHttp.PersonaThumbnailUrl(p.Id, p.Avatar == null ? null : p.Avatar.FileName)));
 }

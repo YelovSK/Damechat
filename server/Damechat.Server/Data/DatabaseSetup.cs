@@ -10,6 +10,9 @@ public static class DatabaseSetup
 {
     public static IServiceCollection AddDatabase(this IServiceCollection services, string path)
     {
+        var avatars = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "avatars");
+        services.AddSingleton(new AvatarFiles(avatars));
+
         var connectionString = new SqliteConnectionStringBuilder { DataSource = path }.ToString();
         return services.AddDbContext<DamechatDbContext>(options => options.UseSqlite(connectionString));
     }
@@ -21,6 +24,7 @@ public static class DatabaseSetup
 
         var path = Path.GetFullPath(new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        AddMigrationFunctions(db, scope.ServiceProvider.GetRequiredService<AvatarFiles>());
         if (File.Exists(path) && (await db.Database.GetPendingMigrationsAsync()).Any())
             await UpgradeAsync(db, path);
         else
@@ -35,30 +39,23 @@ public static class DatabaseSetup
         await FailInterruptedRepliesAsync(db);
     }
 
+    /// <summary>What the AvatarFiles migration needs to move images out of the database.</summary>
+    private static void AddMigrationFunctions(DamechatDbContext db, AvatarFiles files)
+    {
+        var connection = (SqliteConnection)db.Database.GetDbConnection();
+        connection.CreateFunction("write_avatar", (byte[] image) => files.Write(image));
+        connection.CreateFunction("create_thumbnail", (byte[] image) => Thumbnail.Create(image));
+    }
+
     private static async Task UpgradeAsync(DamechatDbContext db, string path)
     {
         var backupPath = $"{path}.{DateTime.UtcNow:yyyyMMddHHmmss}.bak";
         await db.Database.ExecuteSqlAsync($"VACUUM INTO {backupPath}");
         await db.Database.MigrateAsync();
-        await RecreateThumbnailsAsync(db, db.CharacterAvatars);
-        await RecreateThumbnailsAsync(db, db.PersonaAvatars);
 
         // Migrations that move data leave its old place in the file empty.
         await db.Database.ExecuteSqlAsync($"VACUUM");
         await db.Database.ExecuteSqlAsync($"PRAGMA wal_checkpoint(TRUNCATE)");
-    }
-
-    /// <summary>Migrations can't make images. They clear the thumbnails that have to be made again.</summary>
-    private static async Task RecreateThumbnailsAsync<T>(DamechatDbContext db, IQueryable<T> avatars) where T : Avatar
-    {
-        await foreach (var avatar in avatars.Where(a => a.Thumbnail == null).AsAsyncEnumerable())
-        {
-            avatar.RecreateThumbnail();
-            await db.SaveChangesAsync();
-
-            // Lets go of the original, which can be large.
-            db.ChangeTracker.Clear();
-        }
     }
 
     private static async Task FailInterruptedRepliesAsync(DamechatDbContext db)

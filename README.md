@@ -20,7 +20,7 @@ Then open port 8080, add a connection and a model under Settings, and set a defa
 
 **There is no login.** Anyone who can reach the port can read the chats and spend your API credits, so keep it on your LAN or behind a VPN. API keys are stored unencrypted in the database.
 
-Everything is in one SQLite file in `/data`. It is backed up next to itself before a new version changes its schema.
+Everything is in `/data`: a SQLite file, and the original avatar images in `avatars`. The database is backed up next to itself before a new version changes its schema.
 
 ## Development
 

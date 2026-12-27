@@ -22,13 +22,13 @@ public abstract class ApiTest : IAsyncLifetime
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
-    private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"damechat-{Guid.NewGuid():N}.db");
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"damechat-{Guid.NewGuid():N}");
     private readonly WebApplicationFactory<Program> _factory;
 
     protected ApiTest()
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
-            .UseSetting("DatabasePath", _databasePath)
+            .UseSetting("DatabasePath", DatabasePath)
             .ConfigureTestServices(services => services.AddSingleton<ICompletionClient>(Model)));
         Http = _factory.CreateClient();
     }
@@ -36,16 +36,19 @@ public abstract class ApiTest : IAsyncLifetime
     protected FakeCompletionClient Model { get; } = new();
     protected HttpClient Http { get; }
     protected IServiceProvider Services => _factory.Services;
+    protected string[] AvatarFiles => Directory.GetFiles(Path.Combine(_folder, "avatars"));
+
+    private string DatabasePath => Path.Combine(_folder, "damechat.db");
 
     public virtual Task InitializeAsync() => Task.CompletedTask;
 
     public async Task DisposeAsync()
     {
         await _factory.DisposeAsync();
-        using (var connection = new SqliteConnection($"Data Source={_databasePath}"))
+        using (var connection = new SqliteConnection($"Data Source={DatabasePath}"))
             SqliteConnection.ClearPool(connection);
 
-        File.Delete(_databasePath);
+        Directory.Delete(_folder, recursive: true);
     }
 
     protected async Task<T> GetAsync<T>(string path) => (await Http.GetFromJsonAsync<T>($"/api{path}", Json))!;

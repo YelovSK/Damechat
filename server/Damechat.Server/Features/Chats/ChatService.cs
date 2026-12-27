@@ -21,7 +21,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
                 new ParticipantDto(
                     c.CharacterId,
                     c.Character!.Name,
-                    AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.UpdatedAt)),
+                    AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.FileName)),
                 c.Branches
                     .OrderByDescending(b => b.UpdatedAt)
                     .Select(b => new BranchListItem(b.Id, b.Name, b.HeadMessage == null ? 0 : b.HeadMessage.Position))
@@ -46,13 +46,13 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
                 Character = new ParticipantDto(
                     c.CharacterId,
                     c.Character!.Name,
-                    AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.UpdatedAt)),
+                    AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.FileName)),
                 Persona = c.Persona == null
                     ? null
                     : new ParticipantDto(
                         c.Persona.Id,
                         c.Persona.Name,
-                        AvatarHttp.PersonaThumbnailUrl(c.Persona.Id, c.Persona.Avatar == null ? null : c.Persona.Avatar.UpdatedAt)),
+                        AvatarHttp.PersonaThumbnailUrl(c.Persona.Id, c.Persona.Avatar == null ? null : c.Persona.Avatar.FileName)),
             })
             .SingleAsync(ct);
 

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Damechat.Server.Data.Migrations;
 
 [DbContext(typeof(DamechatDbContext))]
-[Migration("20261227192829_Thumbnails")]
-partial class _20261227192829_Thumbnails
+[Migration("20261227193506_AvatarFiles")]
+partial class _20261227193506_AvatarFiles
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -41,19 +41,13 @@ partial class _20261227192829_Thumbnails
                 b.Property<int>("CharacterId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ContentType")
+                b.Property<string>("FileName")
                     .IsRequired()
                     .HasColumnType("TEXT");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("BLOB");
 
                 b.Property<byte[]>("Thumbnail")
+                    .IsRequired()
                     .HasColumnType("BLOB");
-
-                b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
 
                 b.HasKey("CharacterId");
 
@@ -65,19 +59,13 @@ partial class _20261227192829_Thumbnails
                 b.Property<int>("PersonaId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ContentType")
+                b.Property<string>("FileName")
                     .IsRequired()
                     .HasColumnType("TEXT");
-
-                b.Property<byte[]>("Data")
-                    .IsRequired()
-                    .HasColumnType("BLOB");
 
                 b.Property<byte[]>("Thumbnail")
+                    .IsRequired()
                     .HasColumnType("BLOB");
-
-                b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
 
                 b.HasKey("PersonaId");
 
