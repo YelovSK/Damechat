@@ -1,5 +1,4 @@
-import { CdkScrollable } from '@angular/cdk/scrolling';
-import { Component, computed, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, DestroyRef, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import { ModelSelection } from '@app/state/model-selection';
@@ -11,13 +10,14 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [CdkScrollable, FormsModule, MessageComponent],
+  imports: [FormsModule, MessageComponent],
   host: { class: '@container flex h-full flex-col', '(document:keydown)': 'onKey($event)' },
   templateUrl: './chat-view.component.html',
 })
 export class ChatViewComponent {
   protected readonly models = inject(ModelSelection);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly messageComponents = viewChildren(MessageComponent);
 
@@ -44,8 +44,54 @@ export class ChatViewComponent {
 
   protected readonly isGenerating = computed(() => this.messages().at(-1)?.status === 'generating');
 
+  private isAtEnd = true;
+  private lastTop = 0;
+
   constructor() {
     void this.models.load();
+
+    afterRenderEffect(() => {
+      this.messages();
+      this.stayAtEnd();
+    });
+
+    // The message box takes space from the messages as it grows. When only the messages grow, something was unfolded, and the view stays put.
+    const observer = new ResizeObserver((entries) => {
+      if (entries.some((entry) => entry.target === this.scroller().nativeElement)) {
+        this.stayAtEnd();
+      }
+      this.isAtEnd = this.reachesEnd();
+    });
+    afterNextRender(async () => {
+      observer.observe(this.scroller().nativeElement);
+
+      // Text changes its size when its font arrives.
+      await document.fonts.ready;
+      this.stayAtEnd();
+      observer.observe(this.content().nativeElement);
+    });
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
+
+  /** Only scrolling up leaves the end. The event comes late, so by then the end itself may have moved down. */
+  protected onScroll(): void {
+    const { scrollTop } = this.scroller().nativeElement;
+    this.isAtEnd = this.reachesEnd() || (this.isAtEnd && scrollTop >= this.lastTop);
+    this.lastTop = scrollTop;
+  }
+
+  private reachesEnd(): boolean {
+    const { scrollTop, scrollHeight, clientHeight } = this.scroller().nativeElement;
+    // Both heights are rounded, the position isn't.
+    return scrollHeight - clientHeight - scrollTop < 2;
+  }
+
+  /** Follows new text while the user is at the end. A new chat is read from the top. */
+  private stayAtEnd(): void {
+    if (this.isAtEnd && this.isSaved()) {
+      const scroller = this.scroller().nativeElement;
+      scroller.scrollTop = scroller.scrollHeight;
+    }
   }
 
   protected onSwipe(id: number): void {
