@@ -19,6 +19,7 @@ public sealed class Branch
 
     /// <summary>The branch this one was split off, or null for the original one.</summary>
     public int? ParentBranchId { get; set; }
+    public Branch? ParentBranch { get; set; }
 
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

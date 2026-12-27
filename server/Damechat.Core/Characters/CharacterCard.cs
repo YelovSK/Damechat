@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Text.Json;
 using Damechat.Core.Avatars;
+using Damechat.Core.Json;
 using Damechat.Core.Lore;
 using Damechat.Core.Results;
 
@@ -60,21 +61,21 @@ public static class CharacterCard
         if (card.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object)
             card = data;
 
-        var name = Text(card, "name").Trim();
+        var name = card.Text("name").Trim();
         if (name.Length == 0)
             return null;
 
         return new Character
         {
             Name = name,
-            Description = Text(card, "description"),
-            Personality = Text(card, "personality"),
-            Scenario = Text(card, "scenario"),
-            ExampleDialogue = Text(card, "mes_example"),
-            Instructions = Text(card, "system_prompt"),
-            PostHistoryInstructions = Text(card, "post_history_instructions"),
-            CreatorNotes = Text(card, "creator_notes"),
-            Greetings = [.. Texts(card, "alternate_greetings").Prepend(Text(card, "first_mes")).Where(g => !string.IsNullOrWhiteSpace(g))],
+            Description = card.Text("description"),
+            Personality = card.Text("personality"),
+            Scenario = card.Text("scenario"),
+            ExampleDialogue = card.Text("mes_example"),
+            Instructions = card.Text("system_prompt"),
+            PostHistoryInstructions = card.Text("post_history_instructions"),
+            CreatorNotes = card.Text("creator_notes"),
+            Greetings = [.. card.Texts("alternate_greetings").Prepend(card.Text("first_mes")).Where(g => !string.IsNullOrWhiteSpace(g))],
             Lorebooks = ReadLorebook(card, name) is { } lorebook ? [lorebook] : [],
         };
     }
@@ -84,43 +85,23 @@ public static class CharacterCard
         if (!card.TryGetProperty("character_book", out var book) || book.ValueKind != JsonValueKind.Object)
             return null;
 
-        var entries = Items(book, "entries")
+        var entries = book.Items("entries")
             .Where(entry => entry.ValueKind == JsonValueKind.Object)
             .Select(entry => new LoreEntry
             {
-                Title = Text(entry, "name") is { Length: > 0 } title ? title : Text(entry, "comment"),
-                Content = Text(entry, "content"),
-                Keys = [.. Texts(entry, "keys")],
-                IsConstant = Flag(entry, "constant", fallback: false),
-                IsEnabled = Flag(entry, "enabled", fallback: true),
-                SortOrder = Number(entry, "insertion_order"),
+                Title = entry.Text("name") is { Length: > 0 } title ? title : entry.Text("comment"),
+                Content = entry.Text("content"),
+                Keys = [.. entry.Texts("keys")],
+                IsConstant = entry.Flag("constant", fallback: false),
+                IsEnabled = entry.Flag("enabled", fallback: true),
+                SortOrder = entry.Number("insertion_order") ?? 0,
             })
             .ToList();
 
         if (entries.Count == 0)
             return null;
 
-        var name = Text(book, "name");
+        var name = book.Text("name");
         return new Lorebook { Name = name.Length > 0 ? name : $"{characterName}'s lore", Entries = entries };
     }
-
-    // Cards come from all kinds of editors, so a field of the wrong type counts as missing.
-    private static string Text(JsonElement parent, string name)
-        => parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
-
-    private static bool Flag(JsonElement parent, string name, bool fallback)
-        => parent.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False
-            ? value.GetBoolean()
-            : fallback;
-
-    private static int Number(JsonElement parent, string name)
-        => parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number)
-            ? number
-            : 0;
-
-    private static IEnumerable<JsonElement> Items(JsonElement parent, string name)
-        => parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array ? value.EnumerateArray() : [];
-
-    private static IEnumerable<string> Texts(JsonElement parent, string name)
-        => Items(parent, name).Where(item => item.ValueKind == JsonValueKind.String).Select(item => item.GetString()!);
 }

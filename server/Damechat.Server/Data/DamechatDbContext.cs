@@ -75,7 +75,7 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
         model.Entity<Branch>(branch =>
         {
             branch.HasOne(b => b.HeadMessage).WithMany().HasForeignKey(b => b.HeadMessageId).OnDelete(DeleteBehavior.NoAction);
-            branch.HasOne<Branch>().WithMany().HasForeignKey(b => b.ParentBranchId).OnDelete(DeleteBehavior.NoAction);
+            branch.HasOne(b => b.ParentBranch).WithMany().HasForeignKey(b => b.ParentBranchId).OnDelete(DeleteBehavior.NoAction);
         });
 
         model.Entity<Summary>()

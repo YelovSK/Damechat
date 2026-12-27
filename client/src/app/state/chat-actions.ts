@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ChatApi } from '@app/api/chat.api';
 import type { Branch } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
+import { Toasts } from '@app/ui/toasts';
 import { ChatList } from './chat-list';
 import { ChatSession } from './chat-session';
 
@@ -19,10 +20,17 @@ export class ChatActions {
   private readonly list = inject(ChatList);
   private readonly router = inject(Router);
   private readonly session = inject(ChatSession);
+  private readonly toasts = inject(Toasts);
 
   async start(characterId: number): Promise<void> {
     const chat = await this.api.create(characterId);
     await Promise.all([this.list.load(), this.router.navigate(['/chats', chat.id])]);
+  }
+
+  async import(characterId: number, files: File[]): Promise<void> {
+    const { chats, branches, known } = await this.api.import(characterId, files);
+    await this.list.load();
+    this.toasts.info(`Imported chats: ${chats}, with branches: ${branches}` + (known > 0 ? `\nAlready here: ${known}` : ''));
   }
 
   async rename(chat: ChatRef): Promise<void> {

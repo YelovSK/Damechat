@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Http } from './http';
-import type { BranchHistory, Chat, ChatListItem, Prompt, StartedReplies } from './models';
+import type { BranchHistory, Chat, ChatListItem, ImportedChats, Prompt, StartedReplies } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
@@ -16,6 +16,12 @@ export class ChatApi {
 
   create(characterId: number): Promise<Chat> {
     return this.http.post('/chats', { characterId });
+  }
+
+  import(characterId: number, files: File[]): Promise<ImportedChats> {
+    const form = new FormData();
+    files.forEach((file) => form.append('files', file));
+    return this.http.post(`/characters/${characterId}/chats/import`, form);
   }
 
   rename(id: number, name: string): Promise<void> {

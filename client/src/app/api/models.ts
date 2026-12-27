@@ -122,6 +122,13 @@ export interface Chat {
   branches: Branch[];
 }
 
+export interface ImportedChats {
+  chats: number;
+  branches: number;
+  /** Chats that were left alone because they had been imported before. */
+  known: number;
+}
+
 export interface Participant {
   id: number;
   name: string;

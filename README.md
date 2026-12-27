@@ -8,6 +8,7 @@ A small self-hosted chat app for role play with language models. One user, any O
 - Old messages are summarized automatically. Summaries can be edited, and only apply to branches that contain what they cover.
 - The exact prompt can be inspected at any time.
 - Reads SillyTavern character cards (PNG or JSON), including their lorebooks.
+- Imports SillyTavern chats with their swipes, and merges branches back into one chat.
 
 ## Running
 

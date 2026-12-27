@@ -32,6 +32,7 @@ services.AddHttpClient<ICompletionClient, OpenAiClient>(client => client.Timeout
 
 services.AddScoped<CharacterService>();
 services.AddScoped<ChatService>();
+services.AddScoped<ChatImportService>();
 services.AddScoped<BranchService>();
 services.AddScoped<MessageService>();
 
