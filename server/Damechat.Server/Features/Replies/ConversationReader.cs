@@ -14,6 +14,7 @@ public sealed class ConversationReader(DamechatDbContext db)
         var settings = await db.Settings.AsNoTracking().SingleAsync(ct);
         var chat = await db.Chats
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(c => c.Persona)
             .Include(c => c.Character!.Lorebooks).ThenInclude(b => b.Entries)
             .SingleAsync(c => c.Id == chatId, ct);
