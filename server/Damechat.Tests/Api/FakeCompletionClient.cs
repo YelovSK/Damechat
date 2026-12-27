@@ -27,7 +27,7 @@ public sealed class FakeCompletionClient : ICompletionClient
         if (Failure is not null)
             throw new CompletionException(Failure);
 
-        yield return new CompletionChunk($" from {profile.Model}", FinishReason: "stop", Usage: new CompletionUsage(10, 5, 0.01));
+        yield return new CompletionChunk($" from {profile.Model}", FinishReason: "stop", Usage: new CompletionUsage(10, 5, 0.01, CachedTokens: 8, ReasoningTokens: 2), Provider: "Host");
     }
 
     public Task<Result<List<ModelInfo>>> ListModelsAsync(Connection connection, CancellationToken ct)

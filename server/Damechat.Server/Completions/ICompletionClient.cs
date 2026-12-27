@@ -17,9 +17,15 @@ public sealed record CompletionChunk(
     string Content = "",
     string Reasoning = "",
     string? FinishReason = null,
-    CompletionUsage? Usage = null);
+    CompletionUsage? Usage = null,
+    string? Provider = null);
 
-public sealed record CompletionUsage(int PromptTokens, int CompletionTokens, double? Cost);
+public sealed record CompletionUsage(
+    int PromptTokens,
+    int CompletionTokens,
+    double? Cost = null,
+    int? CachedTokens = null,
+    int? ReasoningTokens = null);
 
 public sealed record ModelInfo(string Id, string? Name, int? ContextLength);
 

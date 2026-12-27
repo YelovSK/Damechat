@@ -69,10 +69,13 @@ public sealed class ReplyWriter(
                 }
 
                 generation.FinishReason = chunk.FinishReason ?? generation.FinishReason;
+                generation.Provider = chunk.Provider ?? generation.Provider;
                 if (chunk.Usage is { } usage)
                 {
                     generation.PromptTokens = usage.PromptTokens;
+                    generation.CachedTokens = usage.CachedTokens;
                     generation.CompletionTokens = usage.CompletionTokens;
+                    generation.ReasoningTokens = usage.ReasoningTokens;
                     generation.Cost = usage.Cost;
                 }
             }

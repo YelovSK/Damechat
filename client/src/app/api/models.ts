@@ -164,8 +164,14 @@ export interface Generation {
   reasoning: string | null;
   error: string | null;
   finishReason: string | null;
+  /** The host that a router like OpenRouter picked. */
+  provider: string | null;
   promptTokens: number | null;
+  /** Part of the prompt tokens. */
+  cachedTokens: number | null;
   completionTokens: number | null;
+  /** Part of the completion tokens. */
+  reasoningTokens: number | null;
   cost: number | null;
   firstTokenMs: number | null;
   totalMs: number | null;

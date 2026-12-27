@@ -30,7 +30,7 @@ public class OpenAiClientTests
 
             data: {"choices":[{"delta":{"content":"y"},"finish_reason":"stop"}]}
 
-            data: {"choices":[],"usage":{"prompt_tokens":7,"completion_tokens":2,"cost":0.001}}
+            data: {"provider":"DeepInfra","choices":[],"usage":{"prompt_tokens":7,"completion_tokens":2,"cost":0.001,"prompt_tokens_details":{"cached_tokens":5},"completion_tokens_details":{"reasoning_tokens":1}}}
 
             data: [DONE]
 
@@ -39,7 +39,18 @@ public class OpenAiClientTests
         Assert.Equal("Héy", string.Concat(chunks.Select(c => c.Content)));
         Assert.Equal("Hm", string.Concat(chunks.Select(c => c.Reasoning)));
         Assert.Contains(chunks, c => c.FinishReason == "stop");
-        Assert.Equal(new CompletionUsage(7, 2, 0.001), chunks[^1].Usage);
+        Assert.Equal(new CompletionUsage(7, 2, 0.001, CachedTokens: 5, ReasoningTokens: 1), chunks[^1].Usage);
+        Assert.Equal("DeepInfra", chunks[^1].Provider);
+    }
+
+    [Theory]
+    [InlineData("""{"prompt_tokens":7,"completion_tokens":2}""")]
+    [InlineData("""{"prompt_tokens":7,"completion_tokens":2,"prompt_tokens_details":null,"completion_tokens_details":{}}""")]
+    public async Task DetailsOfTheUsageAreOptional(string usage)
+    {
+        var chunks = await StreamAsync(HttpStatusCode.OK, $$"""data: {"choices":[],"usage":{{usage}}}""" + "\n\n");
+
+        Assert.Equal(new CompletionUsage(7, 2), chunks[^1].Usage);
     }
 
     [Fact]

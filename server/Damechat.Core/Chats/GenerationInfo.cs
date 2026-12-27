@@ -15,8 +15,20 @@ public sealed class GenerationInfo
     public string? Reasoning { get; set; }
     public string? Error { get; set; }
     public string? FinishReason { get; set; }
+
+    /// <summary>The host that a router like OpenRouter picked. Null when talking to a model directly.</summary>
+    public string? Provider { get; set; }
+
     public int? PromptTokens { get; set; }
+
+    /// <summary>The part of the prompt tokens that the provider had cached.</summary>
+    public int? CachedTokens { get; set; }
+
     public int? CompletionTokens { get; set; }
+
+    /// <summary>The part of the completion tokens spent on reasoning.</summary>
+    public int? ReasoningTokens { get; set; }
+
     public double? Cost { get; set; }
 
     /// <summary>From sending the request to the first text or visible reasoning. Null if none arrived.</summary>

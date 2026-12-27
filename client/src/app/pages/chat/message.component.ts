@@ -2,12 +2,12 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import type { Message, Participant } from '@app/api/models';
 import { AvatarComponent } from '@app/ui/avatar.component';
-import { DurationPipe } from '@app/ui/duration.pipe';
 import { ProseComponent } from './prose.component';
+import { ReplyTimeComponent } from './reply-time.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, DecimalPipe, DurationPipe, ProseComponent],
+  imports: [AvatarComponent, DecimalPipe, ProseComponent, ReplyTimeComponent],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
@@ -28,12 +28,6 @@ export class MessageComponent {
 
   protected readonly isEditing = signal(false);
   protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.message().id));
-
-  /** Over the whole time, because hidden reasoning counts as tokens but comes before the first visible one. */
-  protected readonly tokensPerSecond = computed(() => {
-    const generation = this.message().generation;
-    return generation?.completionTokens && generation.totalMs ? (generation.completionTokens * 1000) / generation.totalMs : null;
-  });
 
   protected swipeBy(step: number): void {
     this.swipe.emit(this.message().alternates[this.alternateIndex() + step]);

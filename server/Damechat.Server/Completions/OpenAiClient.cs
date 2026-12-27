@@ -124,7 +124,15 @@ public sealed class OpenAiClient(HttpClient http) : ICompletionClient
             choice?.Delta?.Content ?? "",
             choice?.Delta?.Reasoning ?? choice?.Delta?.ReasoningContent ?? "",
             choice?.FinishReason,
-            chunk?.Usage is { } usage ? new CompletionUsage(usage.PromptTokens, usage.CompletionTokens, usage.Cost) : null);
+            chunk?.Usage is { } usage
+                ? new CompletionUsage(
+                    usage.PromptTokens,
+                    usage.CompletionTokens,
+                    usage.Cost,
+                    usage.PromptTokensDetails?.CachedTokens,
+                    usage.CompletionTokensDetails?.ReasoningTokens)
+                : null,
+            chunk?.Provider);
     }
 
     private static string ErrorMessage(string body)
