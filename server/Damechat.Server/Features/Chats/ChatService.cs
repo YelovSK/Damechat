@@ -14,22 +14,46 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
 {
     private const string FirstBranchName = "Main";
 
-    public Task<List<ChatListItem>> ListAsync(CancellationToken ct)
-        => db.Chats
+    public async Task<List<ChatListItem>> ListAsync(CancellationToken ct)
+    {
+        var chats = await db.Chats
+            .AsNoTracking()
             .OrderByDescending(c => c.UpdatedAt)
-            .Select(c => new ChatListItem(
+            .Select(c => new
+            {
                 c.Id,
                 c.Title,
-                new ParticipantDto(
+                Character = new ParticipantDto(
                     c.CharacterId,
                     c.Character!.Name,
                     AvatarHttp.CharacterThumbnailUrl(c.CharacterId, c.Character.Avatar == null ? null : c.Character.Avatar.FileName)),
-                c.Branches
-                    .OrderByDescending(b => b.UpdatedAt)
-                    .Select(b => new BranchListItem(b.Id, b.Name, b.HeadMessage == null ? 0 : b.HeadMessage.Position))
+                Branches = c.Branches
+                    .OrderBy(b => b.Id)
+                    .Select(b => new { Branch = b, MessageCount = b.HeadMessage == null ? 0 : b.HeadMessage.Position })
                     .ToList(),
-                c.UpdatedAt))
+                c.UpdatedAt,
+            })
             .ToListAsync(ct);
+
+        // One tree for all chats, since paths never leave their chat.
+        var tree = await db.Messages.Where(m => db.Branches.Any(b => b.ChatId == m.ChatId && b.ParentBranchId != null)).ToTreeAsync(ct);
+        var branches = chats.SelectMany(c => c.Branches).ToDictionary(b => b.Branch.Id, b => b.Branch);
+        return
+        [
+            .. chats.Select(c => new ChatListItem(
+                c.Id,
+                c.Title,
+                c.Character,
+                [
+                    .. c.Branches.Select(b =>
+                    {
+                        var fork = BranchFork.Of(b.Branch, branches, tree);
+                        return new BranchListItem(b.Branch.Id, b.Branch.Name, fork.ParentBranchId, fork.Position, b.MessageCount, b.Branch.UpdatedAt);
+                    }),
+                ],
+                c.UpdatedAt)),
+        ];
+    }
 
     public async Task<Result<ChatDto>> GetAsync(int id, CancellationToken ct = default)
     {
@@ -60,7 +84,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
 
         var cost = await db.Messages.Where(m => m.ChatId == id).SumAsync(m => m.Generation!.Cost, ct);
         var tree = await db.LoadTreeAsync(id, ct);
-        var heads = chat.Branches.ToDictionary(b => b.Id, b => b.HeadMessageId);
+        var branches = chat.Branches.ToDictionary(b => b.Id);
         return new ChatDto(
             chat.Id,
             chat.Title,
@@ -70,7 +94,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             cost ?? 0,
             chat.CreatedAt,
             chat.UpdatedAt,
-            [.. chat.Branches.Select(branch => ToDto(branch, heads, tree))]);
+            [.. chat.Branches.Select(branch => ToDto(branch, branches, tree))]);
     }
 
     public async Task<Result<NewChatDto>> GetNewAsync(int characterId, int? personaId, CancellationToken ct)
@@ -141,15 +165,15 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     private static IEnumerable<string> ExpandGreetings(Character character, Persona? persona)
         => character.Greetings.Select(new Macros(character.Name, persona?.Name).Expand);
 
-    private static BranchDto ToDto(Branch branch, Dictionary<int, int?> heads, MessageTree tree)
+    private static BranchDto ToDto(Branch branch, Dictionary<int, Branch> branches, MessageTree tree)
     {
-        int? fork = branch.ParentBranchId is { } parent ? tree.CommonAncestor(branch.HeadMessageId, heads[parent]) : null;
+        var fork = BranchFork.Of(branch, branches, tree);
         return new BranchDto(
             branch.Id,
             branch.Name,
-            branch.ParentBranchId,
-            fork,
-            tree.PathTo(fork).Count,
+            fork.ParentBranchId,
+            fork.MessageId,
+            fork.Position,
             branch.HeadMessageId,
             tree.PathTo(branch.HeadMessageId).Count,
             branch.CreatedAt,

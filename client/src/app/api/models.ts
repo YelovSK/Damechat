@@ -119,7 +119,6 @@ export interface ChatListItem {
   id: number;
   title: string | null;
   character: Participant;
-  /** Most recently used first. */
   branches: BranchListItem[];
   updatedAt: string;
 }
@@ -127,7 +126,11 @@ export interface ChatListItem {
 export interface BranchListItem {
   id: number;
   name: string | null;
+  parentBranchId: number | null;
+  /** How many messages are shared with the parent branch. */
+  forkPosition: number;
   messageCount: number;
+  updatedAt: string;
 }
 
 export interface Chat {

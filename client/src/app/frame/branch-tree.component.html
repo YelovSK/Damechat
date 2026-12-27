@@ -1,7 +1,7 @@
 <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: childrenByParent().get(null) }" />
 
 <ng-template #level let-branches>
-  <ul class="ml-1 border-l border-line pl-3">
+  <ul class="ml-0.5 border-l border-line pl-2">
     @for (branch of branches; track branch.id) {
       <li>
         <div class="flex items-baseline gap-2">
@@ -9,13 +9,10 @@
             class="min-w-0 flex-1 truncate hover:text-bright"
             [class]="branch.id === current() ? 'text-bright' : 'text-dim'"
             [routerLink]="['/chats', chat().id, branch.id]"
-            [title]="branch.name ?? 'New branch'"
+            [title]="(branch.name ?? 'New branch') + (branch.parentBranchId ? ', splits off after message ' + branch.forkPosition : '')"
             [attr.aria-current]="branch.id === current() ? 'page' : null"
             >{{ branch.name ?? 'New branch' }}</a
           >
-          @if (branch.parentBranchId) {
-            <span class="text-xs text-dim" [title]="'Splits off after message ' + branch.forkPosition">#{{ branch.forkPosition }}</span>
-          }
           <button type="button" class="text-dim hover:text-bright" [attr.aria-label]="'Options for ' + (branch.name ?? 'New branch')" [cdkMenuTriggerFor]="menu">⋯</button>
           <ng-template #menu>
             <div class="menu" cdkMenu>

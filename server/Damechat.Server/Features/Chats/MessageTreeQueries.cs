@@ -6,11 +6,11 @@ namespace Damechat.Server.Features.Chats;
 
 public static class MessageTreeQueries
 {
-    public static async Task<MessageTree> LoadTreeAsync(this DamechatDbContext db, int chatId, CancellationToken ct = default)
-        => new(await db.Messages
-            .Where(m => m.ChatId == chatId)
-            .Select(m => new MessageNode(m.Id, m.ParentId, m.Role))
-            .ToListAsync(ct));
+    public static Task<MessageTree> LoadTreeAsync(this DamechatDbContext db, int chatId, CancellationToken ct = default)
+        => db.Messages.Where(m => m.ChatId == chatId).ToTreeAsync(ct);
+
+    public static async Task<MessageTree> ToTreeAsync(this IQueryable<Message> messages, CancellationToken ct)
+        => new(await messages.Select(m => new MessageNode(m.Id, m.ParentId, m.Role)).ToListAsync(ct));
 
     // EF.Parameter sends the ids as one JSON parameter. A path can have more messages than SQLite allows parameters.
     public static IQueryable<Message> WithIds(this IQueryable<Message> messages, IEnumerable<int> ids)

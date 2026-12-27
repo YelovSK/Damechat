@@ -24,7 +24,7 @@ public class SillyTavernTests : ApiTest
         Assert.Equal(["bad.jsonl"], summary.UnreadableChats);
 
         var listed = Assert.Single(await GetAsync<List<ChatListItem>>("/chats"));
-        Assert.Equal([("Branch #1", 2), ("Main", 1)], listed.Branches.Select(branch => (branch.Name, branch.MessageCount)));
+        Assert.Equal([("Main", 1, 0), ("Branch #1", 2, 1)], listed.Branches.Select(branch => (branch.Name, branch.MessageCount, branch.ForkPosition)));
 
         var chat = await GetChatAsync(listed.Id);
         Assert.Equal(("Mira", "Tom"), (chat.Character.Name, chat.Persona?.Name));

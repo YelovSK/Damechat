@@ -5,10 +5,11 @@ import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { matches } from '@app/ui/matches';
+import { ChatBranchesComponent } from './chat-branches.component';
 
 @Component({
   selector: 'app-chats',
-  imports: [AvatarComponent, DatePipe, RouterLink],
+  imports: [AvatarComponent, ChatBranchesComponent, DatePipe, RouterLink],
   templateUrl: './chats.component.html',
 })
 export class ChatsComponent {
