@@ -16,6 +16,7 @@ interface Range {
 }
 
 const RANGES: Range[] = [
+  { label: 'Today', unit: 'day', start: (today) => today },
   { label: 'Last 7 days', unit: 'day', start: (today) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6) },
   { label: 'Last 30 days', unit: 'day', start: (today) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29) },
   { label: 'Last 12 months', unit: 'month', start: (today) => new Date(today.getFullYear(), today.getMonth() - 11, 1) },
@@ -42,7 +43,7 @@ export class StatsComponent {
 
   protected readonly ranges = RANGES;
   protected readonly metrics = METRICS;
-  protected readonly range = signal(RANGES[1]);
+  protected readonly range = signal(RANGES[2]);
   protected readonly metric = signal(METRICS[0]);
 
   /** Null until loaded. */
@@ -80,6 +81,9 @@ export class StatsComponent {
       })),
     };
   });
+
+  /** A single bar would only repeat the totals. */
+  protected readonly hasChart = computed(() => this.chart().bars.length > 1);
 
   protected readonly activeBar = computed(() => this.chart().bars.find((bar) => bar.period === this.activePeriod()));
 
