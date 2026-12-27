@@ -20,6 +20,7 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "assets": [{ "glob": "**/*", "input": "public" }],
             "styles": [
               "node_modules/@fontsource-variable/jetbrains-mono/wght.css",
               "node_modules/@fontsource-variable/noto-sans/wght.css",
