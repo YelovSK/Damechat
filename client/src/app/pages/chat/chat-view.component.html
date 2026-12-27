@@ -1,5 +1,5 @@
 <!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. A new chat is read from the top. -->
-<div #scroller class="flex min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" [class]="isSaved() ? 'flex-col-reverse' : 'flex-col'">
+<div #scroller cdkScrollable class="flex min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" [class]="isSaved() ? 'flex-col-reverse' : 'flex-col'">
   <div class="mx-auto mb-auto w-full max-w-chat">
     @for (message of messages(); track message.id; let index = $index, isLast = $last) {
       <app-message

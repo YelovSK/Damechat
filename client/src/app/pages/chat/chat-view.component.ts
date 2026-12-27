@@ -1,3 +1,4 @@
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, computed, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
@@ -10,7 +11,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [FormsModule, MessageComponent],
+  imports: [CdkScrollable, FormsModule, MessageComponent],
   host: { class: '@container flex h-full flex-col', '(document:keydown)': 'onKey($event)' },
   templateUrl: './chat-view.component.html',
 })
