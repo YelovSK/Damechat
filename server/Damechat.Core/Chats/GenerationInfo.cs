@@ -19,6 +19,12 @@ public sealed class GenerationInfo
     public int? CompletionTokens { get; set; }
     public double? Cost { get; set; }
 
+    /// <summary>From sending the request to the first text or visible reasoning. Null if none arrived.</summary>
+    public int? FirstTokenMs { get; set; }
+
+    /// <summary>From sending the request to its end, whether the reply was completed, stopped or failed.</summary>
+    public int? TotalMs { get; set; }
+
     public static GenerationInfo From(ModelProfile profile) => new()
     {
         ProfileName = profile.Name,

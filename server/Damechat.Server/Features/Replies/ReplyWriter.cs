@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Damechat.Core.Chats;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
@@ -53,19 +54,32 @@ public sealed class ReplyWriter(
         var profile = await db.ModelProfiles.AsNoTracking().Include(p => p.Connection).SingleAsync(p => p.Id == reply.ProfileId, reply.Stopping);
         var conversation = await conversations.ReadAsync(message.ChatId, message.ParentId, reply.Stopping);
 
-        var generation = message.Generation!;
-        await foreach (var chunk in client.StreamAsync(profile, conversation.BuildPrompt(profile).Messages, reply.Stopping))
-        {
-            if (chunk.Content.Length > 0 || chunk.Reasoning.Length > 0)
-                reply.Append(chunk.Content, chunk.Reasoning);
+        var prompt = conversation.BuildPrompt(profile);
 
-            generation.FinishReason = chunk.FinishReason ?? generation.FinishReason;
-            if (chunk.Usage is { } usage)
+        var generation = message.Generation!;
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await foreach (var chunk in client.StreamAsync(profile, prompt.Messages, reply.Stopping))
             {
-                generation.PromptTokens = usage.PromptTokens;
-                generation.CompletionTokens = usage.CompletionTokens;
-                generation.Cost = usage.Cost;
+                if (chunk.Content.Length > 0 || chunk.Reasoning.Length > 0)
+                {
+                    generation.FirstTokenMs ??= (int)stopwatch.ElapsedMilliseconds;
+                    reply.Append(chunk.Content, chunk.Reasoning);
+                }
+
+                generation.FinishReason = chunk.FinishReason ?? generation.FinishReason;
+                if (chunk.Usage is { } usage)
+                {
+                    generation.PromptTokens = usage.PromptTokens;
+                    generation.CompletionTokens = usage.CompletionTokens;
+                    generation.Cost = usage.Cost;
+                }
             }
+        }
+        finally
+        {
+            generation.TotalMs = (int)stopwatch.ElapsedMilliseconds;
         }
     }
 

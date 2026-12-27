@@ -167,6 +167,8 @@ export interface Generation {
   promptTokens: number | null;
   completionTokens: number | null;
   cost: number | null;
+  firstTokenMs: number | null;
+  totalMs: number | null;
 }
 
 export interface Summary {

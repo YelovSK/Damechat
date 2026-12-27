@@ -78,6 +78,22 @@ public class ReplyTests : ApiTest
     }
 
     [Fact]
+    public async Task TimesTheFirstTokenAndTheWholeReply()
+    {
+        var gate = new TaskCompletionSource();
+        Model.Gate = gate.Task;
+        var started = await StartAsync();
+        await UntilAsync(() => Task.FromResult(!Model.Requests.IsEmpty));
+
+        await Task.Delay(100);
+        gate.SetResult();
+        await WaitForRepliesAsync(started);
+
+        var generation = (await GetMessagesAsync(_branch))[^1].Generation!;
+        Assert.True(generation.FirstTokenMs < generation.TotalMs, $"{generation.FirstTokenMs} < {generation.TotalMs}");
+    }
+
+    [Fact]
     public async Task ReplyBeingWrittenCanBeDeleted()
     {
         Model.Gate = new TaskCompletionSource().Task;
@@ -97,6 +113,7 @@ public class ReplyTests : ApiTest
 
         var reply = (await GetMessagesAsync(_branch))[^1];
         Assert.Equal((MessageStatus.Failed, "Out of credits.", "Hello"), (reply.Status, reply.Generation!.Error, reply.Content));
+        Assert.NotNull(reply.Generation.TotalMs);
     }
 
     [Fact]
@@ -111,24 +128,24 @@ public class ReplyTests : ApiTest
     {
         var profile = await CreateProfileAsync("a");
         var settings = await GetAsync<SettingsDto>("/settings");
-        await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = null, DefaultModelProfileId = profile });
+        await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = 1_000, DefaultModelProfileId = profile });
         var longText = new string('x', 6_000);
         await SendMessageAsync(_branch, longText);
-
-        await SendAsync<SettingsDto>(HttpMethod.Put, "/settings", settings with { SummaryThresholdTokens = 1_000, DefaultModelProfileId = profile });
         await SendMessageAsync(_branch, "Two");
-        await UntilAsync(async () => (await GetHistoryAsync()).Summaries.Count > 0);
+        await UntilAsync(async () => (await GetPromptAsync()).Messages.All(message => message.Content != longText));
 
-        var prompt = await GetAsync<Prompt>($"/branches/{_branch}/prompt");
+        var prompt = await GetPromptAsync();
         Assert.Contains(prompt.Blocks, block => block is { Name: "Summary", Content: "# The story so far\nHello from a" });
-        Assert.DoesNotContain(prompt.Messages, message => message.Content == longText);
         Assert.Contains(prompt.Messages, message => message.Content == "Two");
         Assert.Contains(await GetMessagesAsync(_branch), message => message.Content == longText);
 
-        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/summaries/{(await GetHistoryAsync()).Summaries[0].Id}");
-        prompt = await GetAsync<Prompt>($"/branches/{_branch}/prompt");
-        Assert.Contains(prompt.Messages, message => message.Content == longText);
+        foreach (var summary in (await GetHistoryAsync()).Summaries)
+            await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/summaries/{summary.Id}");
+
+        Assert.Contains((await GetPromptAsync()).Messages, message => message.Content == longText);
     }
+
+    private Task<Prompt> GetPromptAsync() => GetAsync<Prompt>($"/branches/{_branch}/prompt");
 
     private Task<BranchHistory> GetHistoryAsync() => GetAsync<BranchHistory>($"/branches/{_branch}/messages");
 

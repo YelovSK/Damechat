@@ -19,6 +19,21 @@
       @if (generation.completionTokens) {
         <span class="max-sm:hidden">{{ generation.promptTokens }} → {{ generation.completionTokens }} tokens</span>
       }
+      @if (generation.totalMs !== null) {
+        <span class="group/time relative max-sm:hidden" tabindex="0">
+          {{ generation.totalMs | duration }}
+          <span class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden border border-line bg-raised px-2 py-1 whitespace-nowrap group-hover/time:block group-focus/time:block">
+            @if (generation.firstTokenMs !== null) {
+              <span class="block">first token after {{ generation.firstTokenMs | duration }}</span>
+            } @else {
+              <span class="block">nothing arrived</span>
+            }
+            @if (tokensPerSecond(); as speed) {
+              <span class="block">{{ speed | number: '1.0-1' }} tokens/s</span>
+            }
+          </span>
+        </span>
+      }
       @if (generation.cost) {
         <span class="max-sm:hidden">${{ generation.cost | number: '1.0-5' }}</span>
       }
