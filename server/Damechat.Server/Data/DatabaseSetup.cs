@@ -44,8 +44,8 @@ public static class DatabaseSetup
     private static void AddMigrationFunctions(DamechatDbContext db, AvatarFiles files)
     {
         var connection = (SqliteConnection)db.Database.GetDbConnection();
-        connection.CreateFunction("write_avatar", (byte[] image) => files.Write(image));
-        connection.CreateFunction("create_thumbnail", (byte[] image) => Thumbnail.Create(image));
+        connection.CreateFunction("write_avatar", (byte[] image) => files.Write(image, AvatarImage.DetectFormat(image)));
+        connection.CreateFunction("create_thumbnail", (byte[] image) => AvatarImage.CreateThumbnail(image, AvatarImage.DetectFormat(image)));
     }
 
     private static async Task UpgradeAsync(DamechatDbContext db, string path)

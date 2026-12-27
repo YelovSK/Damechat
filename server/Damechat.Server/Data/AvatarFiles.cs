@@ -12,13 +12,13 @@ public sealed class AvatarFiles(string folder)
     /// <summary>Gives the avatar a new image. The file of its old one is left for the caller to delete.</summary>
     public Result Replace(Avatar avatar, byte[] image)
     {
-        if (ImageFormat.Detect(image) is null)
+        if (AvatarImage.DetectFormat(image) is not { } format)
             return Error.Invalid("The avatar has to be a PNG, JPEG or WebP image.");
 
-        if (Thumbnail.Create(image) is not { } thumbnail)
+        if (AvatarImage.CreateThumbnail(image, format) is not { } thumbnail)
             return Error.Invalid("This image is damaged.");
 
-        avatar.FileName = Write(image);
+        avatar.FileName = Write(image, format);
         avatar.Thumbnail = thumbnail;
         return new Ok();
     }
@@ -30,9 +30,9 @@ public sealed class AvatarFiles(string folder)
         return Replace(avatar, card) is Ok ? avatar : null;
     }
 
-    public string Write(byte[] image)
+    public string Write(byte[] image, string? format)
     {
-        var name = $"{Guid.CreateVersion7():N}.{ImageFormat.Detect(image)}";
+        var name = $"{Guid.CreateVersion7():N}.{format}";
         Directory.CreateDirectory(folder);
         File.WriteAllBytes(PathOf(name), image);
         return name;

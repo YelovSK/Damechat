@@ -30,7 +30,7 @@ public static class AvatarHttp
             return NotFound;
 
         context.CacheForever();
-        return Results.Bytes(thumbnail, Thumbnail.ContentType);
+        return Results.Bytes(thumbnail, AvatarImage.ThumbnailContentType);
     }
 
     public static async Task<byte[]> ReadFileAsync(this Stream body, CancellationToken ct)

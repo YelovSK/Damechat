@@ -82,7 +82,7 @@ public class LibraryTests : ApiTest
         Assert.Equal(("Mira", null), (chat.Character.Name, chat.Character.ThumbnailUrl));
         Assert.Equal("Tom", chat.Persona!.Name);
         using var thumbnail = await Http.GetAsync(chat.Persona.ThumbnailUrl);
-        Assert.Equal("webp", ImageFormat.Detect(await thumbnail.Content.ReadAsByteArrayAsync()));
+        Assert.Equal("webp", AvatarImage.DetectFormat(await thumbnail.Content.ReadAsByteArrayAsync()));
     }
 
     [Fact]
