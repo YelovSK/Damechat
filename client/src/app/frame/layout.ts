@@ -38,6 +38,16 @@ export class Layout {
     this.drawer.set(drawer);
   }
 
+  /** Pulls in the drawer from the side the swipe came from, unless there is one to push back out. */
+  swipe(direction: 'left' | 'right'): void {
+    const [pushed, pulled]: Drawer[] = direction === 'left' ? ['sidebar', 'details'] : ['details', 'sidebar'];
+    if (this.drawer() === pushed) {
+      this.closeDrawer();
+    } else if (pulled === 'sidebar' || this.details() !== null) {
+      this.openDrawer(pulled);
+    }
+  }
+
   closeDrawer(): void {
     this.drawer.set(null);
   }

@@ -7,12 +7,14 @@ import { Layout } from './frame/layout';
 import { LoginComponent } from './frame/login.component';
 import { SidebarComponent } from './frame/sidebar.component';
 import { StatusBarComponent } from './frame/status-bar.component';
+import { SwipeDirective } from './frame/swipe.directive';
 import { ChatList } from './state/chat-list';
 import { ToastsComponent } from './ui/toasts';
 
 @Component({
   selector: 'app-root',
   imports: [CdkTrapFocus, LoginComponent, NgTemplateOutlet, RouterOutlet, SidebarComponent, StatusBarComponent, ToastsComponent],
+  hostDirectives: [SwipeDirective],
   host: { class: 'flex h-dvh flex-col', '(document:keydown.escape)': 'layout.closeDrawer()' },
   templateUrl: './app.component.html',
 })
