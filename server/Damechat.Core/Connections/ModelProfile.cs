@@ -15,4 +15,9 @@ public sealed class ModelProfile
 
     /// <summary>JSON object merged into the request body, for anything provider-specific.</summary>
     public string? ExtraBody { get; set; }
+
+    /// <summary>What is left of the context once the reply has its share.</summary>
+    public int PromptTokenBudget => ContextTokens - (MaxOutputTokens ?? UnlimitedReplyReserve);
+
+    private const int UnlimitedReplyReserve = 2_000;
 }

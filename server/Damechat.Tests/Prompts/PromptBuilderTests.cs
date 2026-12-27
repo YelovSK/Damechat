@@ -1,0 +1,88 @@
+using Damechat.Core.Characters;
+using Damechat.Core.Lore;
+using Damechat.Core.Personas;
+using Damechat.Core.Prompts;
+using Damechat.Core.Settings;
+
+namespace Damechat.Tests.Prompts;
+
+public class PromptBuilderTests
+{
+    private static readonly PromptInput Input = new()
+    {
+        Settings = new AppSettings { Instructions = "Play {{char}} for {{user}}.", PostHistoryInstructions = "" },
+        Character = new Character { Name = "Mira", Description = "A smuggler." },
+        Persona = new Persona { Name = "Tom", Description = "A cop." },
+        History = [new(PromptRole.Assistant, "Lost, officer?"), new(PromptRole.User, "Where is the Rusty Anchor?")],
+        TokenBudget = 10_000,
+    };
+
+    [Fact]
+    public void PutsBlocksInOneSystemMessageBeforeTheHistory()
+    {
+        var prompt = PromptBuilder.Build(Input);
+
+        Assert.Equal(["Instructions", "Character", "Persona"], prompt.Blocks.Select(b => b.Name));
+        Assert.Equal("Play Mira for Tom.\n\n# Mira\nA smuggler.\n\n# Tom\nA cop.", prompt.Messages[0].Content);
+        Assert.Equal(Input.History, prompt.Messages.Skip(1));
+    }
+
+    [Fact]
+    public void CharacterInstructionsReplaceTheGlobalOnesAndCanEmbedThem()
+    {
+        var character = new Character { Name = "Mira", Instructions = "Be brief. {{original}}" };
+
+        var prompt = PromptBuilder.Build(Input with { Character = character });
+
+        Assert.Equal("Be brief. Play Mira for Tom.", prompt.Blocks[0].Content);
+    }
+
+    [Fact]
+    public void PostHistoryInstructionsComeLast()
+    {
+        var settings = new AppSettings { PostHistoryInstructions = "Stay in character." };
+
+        var prompt = PromptBuilder.Build(Input with { Settings = settings });
+
+        Assert.Equal(new PromptMessage(PromptRole.System, "Stay in character."), prompt.Messages[^1]);
+    }
+
+    [Fact]
+    public void IncludesSummaryAndMentionedLore()
+    {
+        var prompt = PromptBuilder.Build(Input with
+        {
+            Summary = "They met at the docks.",
+            Lore =
+            [
+                new LoreEntry { Content = "A bar.", Keys = ["rusty anchor"] },
+                new LoreEntry { Content = "A dragon.", Keys = ["dragon"] },
+            ],
+        });
+
+        Assert.Contains("They met at the docks.", prompt.Messages[0].Content);
+        Assert.Contains("A bar.", prompt.Messages[0].Content);
+        Assert.DoesNotContain("A dragon.", prompt.Messages[0].Content);
+    }
+
+    [Fact]
+    public void DropsTheOldestMessagesWhenOverBudget()
+    {
+        var history = Enumerable.Range(0, 10).Select(i => new PromptMessage(PromptRole.User, $"{i}" + new string('x', 399))).ToList();
+
+        var prompt = PromptBuilder.Build(Input with { History = history, TokenBudget = 400 });
+
+        Assert.Equal(history.TakeLast(10 - prompt.DroppedMessages), prompt.Messages.Skip(1));
+        Assert.InRange(prompt.DroppedMessages, 1, 9);
+        Assert.InRange(prompt.Tokens, 1, 400);
+    }
+
+    [Fact]
+    public void KeepsTheNewestMessageEvenWhenNothingFits()
+    {
+        var prompt = PromptBuilder.Build(Input with { TokenBudget = 0 });
+
+        Assert.Equal(Input.History[^1], prompt.Messages[^1]);
+        Assert.Equal(1, prompt.DroppedMessages);
+    }
+}

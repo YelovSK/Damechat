@@ -33,7 +33,7 @@ public sealed class AppSettings
 
     public int? DefaultModelProfileId { get; set; }
 
-    /// <summary>Falls back to the default model profile.</summary>
+    /// <summary>Falls back to whichever profile wrote the latest reply.</summary>
     public int? SummaryModelProfileId { get; set; }
 
     public int? DefaultPersonaId { get; set; }
