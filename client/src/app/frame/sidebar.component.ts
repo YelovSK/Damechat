@@ -1,6 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import type { ChatListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
 import { ChatSession } from '@app/state/chat-session';
@@ -24,4 +25,16 @@ export class SidebarComponent {
     { path: '/stats', label: 'Stats' },
     { path: '/settings', label: 'Settings' },
   ];
+
+  /** Chats whose branches the user showed or hid, by id. */
+  private readonly toggled = signal<ReadonlyMap<number, boolean>>(new Map());
+
+  /** Only the open chat shows its branches by itself. */
+  protected isExpanded(chat: ChatListItem): boolean {
+    return this.toggled().get(chat.id) ?? chat.id === this.session.chat()?.id;
+  }
+
+  protected toggle(chat: ChatListItem): void {
+    this.toggled.update((toggled) => new Map(toggled).set(chat.id, !this.isExpanded(chat)));
+  }
 }

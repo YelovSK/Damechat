@@ -33,7 +33,16 @@
               >{{ chat.title ?? 'New chat' }}</a
             >
             @if (chat.branches.length > 1) {
-              <span class="text-xs text-dim" [title]="chat.branches.length + ' branches'">{{ chat.branches.length }}</span>
+              <button
+                type="button"
+                class="-mx-1 px-1 text-xs text-dim hover:text-bright"
+                [title]="isExpanded(chat) ? 'Hide branches' : 'Show branches'"
+                [attr.aria-label]="chat.branches.length + ' branches'"
+                [attr.aria-expanded]="isExpanded(chat)"
+                (click)="toggle(chat)"
+              >
+                {{ chat.branches.length }}
+              </button>
             }
             <button type="button" class="text-dim hover:text-bright" [attr.aria-label]="'Options for ' + (chat.title ?? 'New chat')" [cdkMenuTriggerFor]="menu">⋯</button>
             <ng-template #menu>
@@ -43,10 +52,8 @@
               </div>
             </ng-template>
           </div>
-          @if (session.chat(); as open) {
-            @if (open.id === chat.id && open.branches.length > 1) {
-              <app-branch-tree [chat]="open" [current]="session.branchId()" />
-            }
+          @if (chat.branches.length > 1 && isExpanded(chat)) {
+            <app-branch-tree [chat]="chat" [current]="session.branchId()" />
           }
         </li>
       }

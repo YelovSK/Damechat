@@ -2,7 +2,7 @@ import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Chat } from '@app/api/models';
+import type { ChatListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
 
 @Component({
@@ -14,7 +14,7 @@ import { ChatActions } from '@app/state/chat-actions';
 export class BranchTreeComponent {
   protected readonly actions = inject(ChatActions);
 
-  readonly chat = input.required<Chat>();
+  readonly chat = input.required<ChatListItem>();
   /** The id of the open branch. */
   readonly current = input.required<number | null>();
 

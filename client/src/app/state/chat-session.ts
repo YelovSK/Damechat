@@ -108,7 +108,7 @@ export class ChatSession {
   async deleteMessage(id: number): Promise<void> {
     const before = idBefore(this.history(), id);
     await this.api.deleteMessage(this.branchId()!, id);
-    await this.reload(before);
+    await Promise.all([this.reload(before), this.list.load()]);
   }
 
   async editSummary(id: number, content: string): Promise<void> {
