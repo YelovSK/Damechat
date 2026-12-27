@@ -44,7 +44,6 @@
           } @empty {
             <span class="text-error">no model</span>
           }
-          <span class="max-w-full truncate">as {{ persona()?.name ?? 'nobody in particular' }}</span>
         </p>
         @if (isSaved()) {
           <button type="button" class="button" (click)="reroll.emit()">Reroll</button>
