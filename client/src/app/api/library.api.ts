@@ -51,6 +51,10 @@ export class LibraryApi {
     return this.http.put(`/personas/${id}/avatar`, image);
   }
 
+  makePresetDefault(id: number): Promise<void> {
+    return this.http.put(`/presets/${id}/default`);
+  }
+
   listModels(connectionId: number): Promise<ModelInfo[]> {
     return this.http.get(`/connections/${connectionId}/models`);
   }

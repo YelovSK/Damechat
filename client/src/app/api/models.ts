@@ -101,12 +101,13 @@ export interface PresetInput {
 
 export interface Preset extends PresetInput {
   id: number;
+  /** Used by chats that haven't picked a preset. There is always exactly one. */
+  isDefault: boolean;
 }
 
 export interface Settings {
   loreScanMessages: number;
   summaryThresholdTokens: number | null;
-  defaultPresetId: number;
   defaultModelProfileId: number | null;
   summaryModelProfileId: number | null;
   defaultPersonaId: number | null;

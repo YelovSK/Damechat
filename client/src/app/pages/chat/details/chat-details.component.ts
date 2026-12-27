@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Chat, Persona, Preset } from '@app/api/models';
@@ -43,7 +43,7 @@ import { SummariesComponent } from './summaries.component';
           </app-panel>
           <app-panel heading="Preset">
             <select class="input" aria-label="Preset" [ngModel]="chat().presetId" (ngModelChange)="session.setPreset($event)">
-              <option [ngValue]="null">The default</option>
+              <option [ngValue]="null">Default ({{ defaultPreset()?.name }})</option>
               @for (preset of presets(); track preset.id) {
                 <option [ngValue]="preset.id">{{ preset.name }}</option>
               }
@@ -64,6 +64,7 @@ export class ChatDetailsComponent {
   readonly chat = input.required<Chat>();
   protected readonly personas = signal<Persona[]>([]);
   protected readonly presets = signal<Preset[]>([]);
+  protected readonly defaultPreset = computed(() => this.presets().find((preset) => preset.isDefault));
 
   constructor() {
     const api = inject(LibraryApi);

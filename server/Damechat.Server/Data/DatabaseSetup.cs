@@ -33,7 +33,7 @@ public static class DatabaseSetup
 
         if (!await db.Settings.AnyAsync())
         {
-            db.Settings.Add(new AppSettings { DefaultPreset = new Preset { Name = "Default" } });
+            db.Settings.Add(new AppSettings { DefaultPreset = new Preset { Name = "Standard" } });
             await db.SaveChangesAsync();
         }
 

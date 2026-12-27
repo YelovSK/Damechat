@@ -1,8 +1,8 @@
 using System.Net;
 using Damechat.Core.Chats;
-using Damechat.Core.Presets;
 using Damechat.Core.Prompts;
 using Damechat.Server.Features.Chats;
+using Damechat.Server.Features.Presets;
 using Damechat.Server.Features.Replies;
 using Damechat.Server.Features.Settings;
 
@@ -159,7 +159,7 @@ public class ReplyTests : ApiTest
     {
         await SendAsync(HttpMethod.Put, "/settings", (await GetAsync<SettingsDto>("/settings")) with { DefaultModelProfileId = await CreateProfileAsync("a") });
         var byDefault = (await GetPromptAsync()).Blocks[0].Content;
-        var preset = await PostAsync<Preset>("/presets", new { name = "Pirate", instructions = "Talk like a pirate." });
+        var preset = await PostAsync<PresetDto>("/presets", new { name = "Pirate", instructions = "Talk like a pirate." });
 
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/chats/{_chat}/preset", new { presetId = preset.Id });
         Assert.Equal("Talk like a pirate.", (await GetPromptAsync()).Blocks[0].Content);
@@ -167,8 +167,21 @@ public class ReplyTests : ApiTest
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/presets/{preset.Id}");
         Assert.Equal(byDefault, (await GetPromptAsync()).Blocks[0].Content);
 
-        var defaultId = (await GetAsync<SettingsDto>("/settings")).DefaultPresetId;
-        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/presets/{defaultId}");
+    }
+
+    [Fact]
+    public async Task OnlyPresetsThatArentTheDefaultCanBeDeleted()
+    {
+        var first = Assert.Single(await GetAsync<List<PresetDto>>("/presets"));
+        var second = await PostAsync<PresetDto>("/presets", new { name = "Pirate" });
+        Assert.Equal((true, false), (first.IsDefault, second.IsDefault));
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/presets/{first.Id}");
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/presets/{second.Id}/default");
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/presets/{first.Id}");
+        Assert.True(Assert.Single(await GetAsync<List<PresetDto>>("/presets")).IsDefault);
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Put, $"/presets/{first.Id}/default");
     }
 
     private Task<Prompt> GetPromptAsync() => GetAsync<Prompt>($"/branches/{_branch}/prompt");

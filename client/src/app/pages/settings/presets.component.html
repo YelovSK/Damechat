@@ -1,10 +1,16 @@
 @for (preset of store.presets(); track preset.id) {
   <div class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1">
     <span class="text-bright">{{ preset.name }}</span>
+    @if (preset.isDefault) {
+      <span class="category" title="Used by chats that haven't picked a preset">default</span>
+    }
     <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ preset.instructions }}</span>
     <button type="button" class="action" (click)="edit(preset)">edit</button>
     <button type="button" class="action" (click)="copy(preset)">copy</button>
-    <button type="button" class="action" (click)="delete(preset)">delete</button>
+    @if (!preset.isDefault) {
+      <button type="button" class="action" (click)="makeDefault(preset)">make default</button>
+      <button type="button" class="action" (click)="delete(preset)">delete</button>
+    }
   </div>
 }
 

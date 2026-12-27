@@ -1,14 +1,6 @@
 @if (settings(); as settings) {
   <form class="grid gap-3" (ngSubmit)="save(settings)">
     <label class="field">
-      Default preset
-      <select class="input" name="defaultPreset" [(ngModel)]="settings.defaultPresetId">
-        @for (preset of store.presets(); track preset.id) {
-          <option [ngValue]="preset.id">{{ preset.name }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
       Default model
       <select class="input" name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
         <option [ngValue]="null">None</option>
