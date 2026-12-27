@@ -1,0 +1,68 @@
+# Damechat
+
+A small self-hosted chat app for role play with language models. One user, any OpenAI-compatible API, no plugins.
+
+- Chats are trees. Rerolls and branches share their history, and every branch knows where it split off.
+- Several models can answer the same message at once, as alternates to swipe through.
+- The server writes the replies, so closing the browser doesn't interrupt them.
+- Old messages are summarized automatically. Summaries can be edited, and only apply to branches that contain what they cover.
+- The exact prompt can be inspected at any time.
+- Reads SillyTavern character cards (PNG or JSON), including their lorebooks.
+
+## Running
+
+```
+docker compose up -d --build
+```
+
+Then open port 8080, add a connection and a model under Settings, and set a default model.
+
+**There is no login.** Anyone who can reach the port can read the chats and spend your API credits, so keep it on your LAN or behind a VPN. API keys are stored unencrypted in the database.
+
+Everything is in one SQLite file in `/data`. It is backed up next to itself before a new version changes its schema.
+
+## Development
+
+Needs the .NET 11 SDK, Node 22 and pnpm.
+
+```
+cd server && dotnet run --project Damechat.Server
+cd client && pnpm install && pnpm start
+```
+
+The client runs on port 4200 and forwards `/api` to the server. Run the tests with `dotnet test` in `server/`.
+
+After changing an entity, add a migration from `server/` (the server applies it on start):
+
+```
+dotnet tool restore
+dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
+```
+
+## Architecture
+
+- `server/Damechat.Core`: entities and all logic that needs no database or network: the message tree, prompt building, lore matching, summary planning, card reading. References nothing.
+- `server/Damechat.Server`: everything that touches the outside.
+  - `Features/`: one folder per feature, with its endpoints, DTOs and services. Plain create/read/update/delete talks to the database right in the endpoints; anything with rules has a service.
+  - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`.
+  - `Data/`: EF Core context and migrations.
+- `server/Damechat.Tests`: unit tests for Core, and API tests that run the real server with only the model faked.
+- `client/src/app`: `api/` talks to the server, `pages/` has one folder per page.
+
+### Messages and branches
+
+A `Message` points to its parent. A `Branch` is a named pointer to its latest message (the head), and its history is the path from there to the root. Where two branches split is computed from the tree, never stored.
+
+- Assistant messages with the same parent are alternates. Only the head can be swiped; continuing from anything earlier takes a new branch.
+- Editing changes the message in place, for every branch that contains it.
+- Deleting a branch deletes the messages no other branch needs. Deleting a message is refused while another branch needs it.
+- A `Summary` belongs to a message and stands in for everything up to it, so branches inherit summaries the same way they inherit messages.
+
+### How a reply is written
+
+1. `ReplyService` saves the user's message and one empty reply per model, then hands each reply to `ReplyRunner`.
+2. `ReplyRunner` runs a `ReplyWriter` in the background. `ConversationReader` loads the path, `PromptBuilder` turns it into a prompt, and the text is streamed into a `LiveReply`.
+3. Clients follow any number of live replies through `GET /api/replies/stream?id=1&id=2`. Every connection starts with the text so far, so reconnecting needs no bookkeeping.
+4. The finished message is saved, then `SummaryWorker` checks whether the history has outgrown its summary.
+
+To add something to the prompt, add a block to `PromptBuilder.SystemBlocks`.
