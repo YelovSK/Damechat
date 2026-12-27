@@ -12,6 +12,7 @@ public class SillyTavernTests : ApiTest
     private const string Greeting = """{"mes":"Hi","send_date":"2026-06-12T10:00:00.123Z","swipes":["Hi","Yo","Hey"],"swipe_id":0}""";
     private const string Message = """{"name":"Tom","is_user":true,"mes":"One","send_date":"2026-06-12T10:01:00Z"}""";
     private const string Chat = """{"chat_metadata":{}}""" + "\n" + Greeting;
+    private const string Answered = Chat + "\n" + Message;
     private const string Branch = """{"chat_metadata":{"main_chat":"a"}}""" + "\n" + Greeting + "\n" + Message;
 
     [Fact]
@@ -37,9 +38,9 @@ public class SillyTavernTests : ApiTest
     [Fact]
     public async Task ImportingAgainOnlyAddsWhatIsMissing()
     {
-        await ImportAsync("Mira.png", Card, ("a.jsonl", Chat));
+        await ImportAsync("Mira.png", Card, ("a.jsonl", Answered));
 
-        var summary = await ImportAsync("Mira.png", Card, ("a.jsonl", Chat), ("b.jsonl", Branch.Replace("10:00", "11:00")));
+        var summary = await ImportAsync("Mira.png", Card, ("a.jsonl", Answered), ("b.jsonl", Answered.Replace("10:00", "11:00")));
 
         Assert.Equal((false, 1), (summary.IsNewCharacter, summary.Chats));
         Assert.Single(await GetAsync<List<CharacterListItem>>("/characters"));
@@ -47,11 +48,18 @@ public class SillyTavernTests : ApiTest
     }
 
     [Fact]
+    public async Task LeavesOutChatsTheUserNeverWroteIn()
+    {
+        Assert.Equal(0, (await ImportAsync("Mira.png", Card, ("a.jsonl", Chat))).Chats);
+        Assert.Empty(await GetAsync<List<ChatListItem>>("/chats"));
+    }
+
+    [Fact]
     public async Task NamesakesStayApart()
     {
-        await ImportAsync("Mira.png", Card, ("a.jsonl", Chat));
+        await ImportAsync("Mira.png", Card, ("a.jsonl", Answered));
 
-        Assert.True((await ImportAsync("Mira1.png", Card, ("a.jsonl", Chat))).IsNewCharacter);
+        Assert.True((await ImportAsync("Mira1.png", Card, ("a.jsonl", Answered))).IsNewCharacter);
 
         var chats = await GetAsync<List<ChatListItem>>("/chats");
         Assert.Equal(2, chats.DistinctBy(chat => chat.Character.Id).Count());

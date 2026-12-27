@@ -9,7 +9,7 @@ A small self-hosted chat app for role play with language models. One user, any O
 - The exact prompt can be inspected at any time.
 - Shows what every model costs over time. Deleting a chat doesn't change that.
 - Reads SillyTavern character cards (PNG or JSON), including their lorebooks.
-- Imports whole SillyTavern folders: characters with their chats and swipes. Branches are merged back into one chat.
+- Imports whole SillyTavern folders: characters with their chats and swipes. Branches are merged back into one chat, and chats you never wrote in are left out.
 
 ## Running
 

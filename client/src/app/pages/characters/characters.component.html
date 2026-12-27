@@ -22,7 +22,7 @@
               </a>
               <span class="text-dim">{{ chats[0].updatedAt | date: 'yyyy-MM-dd' }}</span>
             }
-            <button type="button" class="action ml-auto" (click)="actions.start(character.id)">start chat</button>
+            <a class="action ml-auto" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
           </div>
         </div>
       </li>

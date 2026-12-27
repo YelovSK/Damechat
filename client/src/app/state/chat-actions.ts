@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ChatApi } from '@app/api/chat.api';
-import type { Branch } from '@app/api/models';
+import type { Branch, StartChatInput } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
 import { ChatList } from './chat-list';
 import { ChatSession } from './chat-session';
@@ -20,9 +20,10 @@ export class ChatActions {
   private readonly router = inject(Router);
   private readonly session = inject(ChatSession);
 
-  async start(characterId: number): Promise<void> {
-    const chat = await this.api.create(characterId);
-    await Promise.all([this.list.load(), this.router.navigate(['/chats', chat.id])]);
+  /** Creates a chat and opens it in place of the page it was started from. */
+  async start(input: StartChatInput): Promise<void> {
+    const id = await this.api.start(input);
+    await Promise.all([this.list.load(), this.router.navigate(['/chats', id], { replaceUrl: true })]);
   }
 
   async rename(chat: ChatRef): Promise<void> {

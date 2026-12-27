@@ -1,9 +1,8 @@
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { Character, LorebookListItem } from '@app/api/models';
-import { ChatActions } from '@app/state/chat-actions';
 import { Dialogs } from '@app/ui/dialogs';
 import { FileButtonComponent } from '@app/ui/file-button.component';
 import { PanelComponent } from '@app/ui/panel.component';
@@ -13,12 +12,11 @@ type TextField = 'description' | 'personality' | 'scenario' | 'exampleDialogue' 
 
 @Component({
   selector: 'app-character-editor',
-  imports: [FileButtonComponent, FormsModule, PanelComponent],
+  imports: [FileButtonComponent, FormsModule, PanelComponent, RouterLink],
   templateUrl: './character-editor.component.html',
 })
 export class CharacterEditorComponent {
   private readonly api = inject(LibraryApi);
-  protected readonly actions = inject(ChatActions);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);

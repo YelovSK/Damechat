@@ -1,3 +1,4 @@
+using Damechat.Server.Features.Replies;
 using Damechat.Server.Http;
 
 namespace Damechat.Server.Features.Chats;
@@ -9,7 +10,9 @@ public static class ChatEndpoints
         var chats = api.MapGroup("/chats");
         chats.MapGet("/", (ChatService service, CancellationToken ct) => service.ListAsync(ct));
         chats.MapGet("/{id:int}", (int id, ChatService service, CancellationToken ct) => service.GetAsync(id, ct).ToHttp());
-        chats.MapPost("/", (CreateChatInput input, ChatService service) => service.CreateAsync(input).ToHttp());
+        chats.MapPost("/", (StartChatInput input, ReplyService service) => service.StartChatAsync(input).ToHttp());
+        api.MapGet("/characters/{id:int}/new-chat", (int id, int? personaId, ChatService service, CancellationToken ct) =>
+            service.GetNewAsync(id, personaId, ct).ToHttp());
         chats.MapPut("/{id:int}/name", (int id, RenameInput input, ChatService service) => service.RenameAsync(id, input.Name).ToHttp());
         chats.MapPut("/{id:int}/persona", (int id, SetPersonaInput input, ChatService service) => service.SetPersonaAsync(id, input.PersonaId).ToHttp());
         chats.MapPut("/{id:int}/preset", (int id, SetPresetInput input, ChatService service) => service.SetPresetAsync(id, input.PresetId).ToHttp());

@@ -3,7 +3,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { CharacterListItem } from '@app/api/models';
-import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
@@ -19,7 +18,6 @@ import { SillyTavernImportComponent } from './silly-tavern-import.component';
 export class CharactersComponent {
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
-  protected readonly actions = inject(ChatActions);
   private readonly api = inject(LibraryApi);
   private readonly chats = inject(ChatList);
 

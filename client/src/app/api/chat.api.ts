@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Http } from './http';
-import type { BranchHistory, Chat, ChatListItem, Prompt, StartedReplies } from './models';
+import type { BranchHistory, Chat, ChatListItem, NewChat, Prompt, StartChatInput, StartedReplies } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
@@ -14,8 +14,14 @@ export class ChatApi {
     return this.http.get(`/chats/${id}`);
   }
 
-  create(characterId: number): Promise<Chat> {
-    return this.http.post('/chats', { characterId });
+  /** Saves nothing. A chat only exists once its first message is sent. */
+  getNew(characterId: number, personaId: number | null): Promise<NewChat> {
+    return this.http.get(`/characters/${characterId}/new-chat` + (personaId === null ? '' : `?personaId=${personaId}`));
+  }
+
+  /** Creates a chat with its first message and returns its id. */
+  start(input: StartChatInput): Promise<number> {
+    return this.http.post('/chats', input);
   }
 
   rename(id: number, name: string): Promise<void> {

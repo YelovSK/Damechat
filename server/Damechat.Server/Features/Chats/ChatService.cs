@@ -1,4 +1,6 @@
+using Damechat.Core.Characters;
 using Damechat.Core.Chats;
+using Damechat.Core.Personas;
 using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
@@ -71,30 +73,46 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             [.. chat.Branches.Select(branch => ToDto(branch, heads, tree))]);
     }
 
-    public async Task<Result<ChatDto>> CreateAsync(CreateChatInput input)
+    public async Task<Result<NewChatDto>> GetNewAsync(int characterId, int? personaId, CancellationToken ct)
     {
-        if (await db.Characters.FindAsync(input.CharacterId) is not { } character)
+        if (await db.Characters.AsNoTracking().Include(c => c.Avatar).SingleOrDefaultAsync(c => c.Id == characterId, ct) is not { } character)
             return Error.NotFound("Character");
 
-        var personaId = input.PersonaId ?? await db.Settings.Select(s => s.DefaultPersonaId).SingleAsync();
-        var persona = personaId is null ? null : await db.Personas.FindAsync(personaId);
+        var persona = await db.Personas.AsNoTracking().SingleOrDefaultAsync(p => p.Id == personaId, ct);
+        return new NewChatDto(
+            new ParticipantDto(character.Id, character.Name, AvatarHttp.CharacterThumbnailUrl(character.Id, character.Avatar?.FileName)),
+            [.. ExpandGreetings(character, persona)]);
+    }
 
-        var chat = new Chat { Character = character, Persona = persona };
-        var macros = new Macros(character.Name, persona?.Name);
-        chat.Messages.AddRange(character.Greetings.Select(greeting => new Message
+    /// <summary>Saves a chat that has only its greetings. Returns its branch, for the first message to go into.</summary>
+    public async Task<Result<Branch>> CreateAsync(int characterId, int greeting, int? personaId, int? presetId)
+    {
+        if (await db.Characters.FindAsync(characterId) is not { } character)
+            return Error.NotFound("Character");
+
+        var persona = await db.Personas.FindAsync(personaId);
+        if (persona is null && personaId is not null)
+            return Error.NotFound("Persona");
+
+        var chat = new Chat { Character = character, Persona = persona, PresetId = presetId };
+        chat.Messages.AddRange(ExpandGreetings(character, persona).Select(text => new Message
         {
             Position = 1,
             Role = MessageRole.Assistant,
-            Content = macros.Expand(greeting),
+            Content = text,
         }));
+
+        if (chat.Messages.Count > 0 && (greeting < 0 || greeting >= chat.Messages.Count))
+            return Error.NotFound("Greeting");
 
         // Saved before the branch so that message ids, which alternates are ordered by, follow the greetings' order.
         db.Chats.Add(chat);
         await db.SaveChangesAsync();
-        chat.Branches.Add(new Branch { Name = FirstBranchName, HeadMessage = chat.Messages.MinBy(m => m.Id) });
-        await db.SaveChangesAsync();
 
-        return await GetAsync(chat.Id);
+        var branch = new Branch { Name = FirstBranchName, HeadMessage = chat.Messages.OrderBy(m => m.Id).ElementAtOrDefault(greeting) };
+        chat.Branches.Add(branch);
+        await db.SaveChangesAsync();
+        return branch;
     }
 
     public async Task<Result> RenameAsync(int id, string title)
@@ -119,6 +137,9 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     }
 
     private static Error NotFound => Error.NotFound("Chat");
+
+    private static IEnumerable<string> ExpandGreetings(Character character, Persona? persona)
+        => character.Greetings.Select(new Macros(character.Name, persona?.Name).Expand);
 
     private static BranchDto ToDto(Branch branch, Dictionary<int, int?> heads, MessageTree tree)
     {

@@ -54,7 +54,7 @@
 
     <div class="flex items-center gap-3">
       <button type="submit" class="button-primary">Save</button>
-      <button type="button" class="button" (click)="actions.start(character.id)">Start chat</button>
+      <a class="button" [routerLink]="['/characters', character.id, 'chat']">Start chat</a>
       <button type="button" class="action ml-auto" (click)="delete(character)">delete character</button>
     </div>
   </form>

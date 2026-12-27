@@ -6,7 +6,6 @@ using Damechat.Server.Features.Characters;
 using Damechat.Server.Features.Chats;
 using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Replies;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -78,10 +77,13 @@ public abstract class ApiTest : IAsyncLifetime
         return profile.Id;
     }
 
+    /// <summary>A chat without a first message yet, which the API itself never leaves behind.</summary>
     protected async Task<ChatDto> CreateChatAsync(params string[] greetings)
     {
         var character = await PostAsync<CharacterDto>("/characters", new { name = "Mira", greetings, lorebookIds = Array.Empty<int>() });
-        return await PostAsync<ChatDto>("/chats", new { characterId = character.Id });
+        await using var scope = Services.CreateAsyncScope();
+        Assert.True((await scope.ServiceProvider.GetRequiredService<ChatService>().CreateAsync(character.Id, 0, null, null)).IsSuccess(out var branch, out _));
+        return await GetChatAsync(branch.ChatId);
     }
 
     protected Task<ChatDto> GetChatAsync(int id) => GetAsync<ChatDto>($"/chats/{id}");

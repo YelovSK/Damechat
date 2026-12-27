@@ -187,14 +187,14 @@ public class ReplyTests : ApiTest
     }
 
     [Fact]
-    public async Task NewChatsUseTheDefaultPersona()
+    public async Task ThereDoesntHaveToBeADefaultPersona()
     {
         var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
         await MakeDefaultAsync("personas", persona.Id);
-        Assert.Equal("Tom", (await CreateChatAsync()).Persona!.Name);
+        Assert.True(Assert.Single(await GetAsync<List<PersonaDto>>("/personas")).IsDefault);
 
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/personas/{persona.Id}/default");
-        Assert.Null((await CreateChatAsync()).Persona);
+        Assert.False(Assert.Single(await GetAsync<List<PersonaDto>>("/personas")).IsDefault);
     }
 
     [Fact]

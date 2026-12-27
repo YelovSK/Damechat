@@ -144,6 +144,23 @@ export interface Chat {
   branches: Branch[];
 }
 
+/** What a chat would begin with. */
+export interface NewChat {
+  character: Participant;
+  greetings: string[];
+}
+
+export interface StartChatInput {
+  characterId: number;
+  /** The index of the greeting to answer. */
+  greeting: number;
+  personaId: number | null;
+  /** Null for the default. */
+  presetId: number | null;
+  content: string;
+  modelProfileIds: number[];
+}
+
 /** What an import added. */
 export interface ImportSummary {
   isNewCharacter: boolean;

@@ -11,7 +11,7 @@
         <div class="min-w-0 flex-1 px-3 py-1.5">
           <div class="flex items-baseline gap-3">
             <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
-            <button type="button" class="action ml-auto shrink-0 text-xs" (click)="actions.start(character.id)">start chat</button>
+            <a class="action ml-auto shrink-0 text-xs" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
           </div>
           <ul>
             @for (chat of chats; track chat.id) {

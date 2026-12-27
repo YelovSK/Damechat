@@ -85,7 +85,19 @@ public sealed record GenerationDto(
 /// <param name="MessageId">The last message the summary covers.</param>
 public sealed record SummaryDto(int Id, int MessageId, string Content);
 
-public sealed record CreateChatInput(int CharacterId, int? PersonaId = null);
+/// <summary>What a chat would begin with.</summary>
+public sealed record NewChatDto(ParticipantDto Character, List<string> Greetings);
+
+/// <param name="Greeting">The index of the greeting to answer. Ignored if the character has none.</param>
+/// <param name="PresetId">Null for the default.</param>
+/// <param name="ModelProfileIds">Empty for the default.</param>
+public sealed record StartChatInput(
+    int CharacterId,
+    int Greeting,
+    int? PersonaId,
+    int? PresetId,
+    [Required] string Content,
+    List<int> ModelProfileIds);
 
 public sealed record RenameInput([Required] string Name);
 

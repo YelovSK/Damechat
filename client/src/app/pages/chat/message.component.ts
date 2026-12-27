@@ -16,6 +16,7 @@ export class MessageComponent {
   readonly author = input.required<Pick<Participant, 'name' | 'thumbnailUrl'>>();
   readonly position = input.required<number>();
   readonly canSwipe = input.required<boolean>();
+  readonly canChange = input.required<boolean>();
   /** The color of the model that wrote it. */
   readonly color = input.required<string | null>();
 

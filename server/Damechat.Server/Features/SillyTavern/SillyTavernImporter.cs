@@ -1,4 +1,5 @@
 using Damechat.Core.Characters;
+using Damechat.Core.Chats;
 using Damechat.Core.Chats.Import;
 using Damechat.Core.Personas;
 using Damechat.Core.Results;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.SillyTavern;
 
-/// <summary>What an import added. Anything that was there before is left alone.</summary>
+/// <summary>What an import added. Anything that was there before is left alone, and chats the user never wrote in are left out.</summary>
 /// <param name="UnreadableChats">Names of files that were skipped.</param>
 public sealed record ImportSummary(bool IsNewCharacter, int Chats, List<string> UnreadableChats);
 
@@ -42,7 +43,7 @@ public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatar
 
         var known = await db.Chats.Where(c => c.CharacterId == character.Id).Select(c => c.CreatedAt).ToHashSetAsync(ct);
         var chats = ChatMerger.Merge(files, character, await PersonasForAsync(files, ct))
-            .Where(chat => !known.Contains(chat.CreatedAt))
+            .Where(chat => !known.Contains(chat.CreatedAt) && chat.Messages.Exists(message => message.Role == MessageRole.User))
             .ToList();
 
         db.Chats.AddRange(chats);

@@ -3,12 +3,29 @@ using Damechat.Core.Connections;
 using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
+using Damechat.Server.Features.Chats;
 using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Replies;
 
-public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, ConversationReader conversations)
+public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, ConversationReader conversations, ChatService chats)
 {
+    /// <summary>Creates a chat together with its first message. Returns its id.</summary>
+    public async Task<Result<int>> StartChatAsync(StartChatInput input)
+    {
+        if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
+            return error;
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        if (!(await chats.CreateAsync(input.CharacterId, input.Greeting, input.PersonaId, input.PresetId)).IsSuccess(out var branch, out error))
+            return error;
+
+        var replies = await SaveRepliesAsync(branch, NewUserMessage(branch, input.Content), profiles);
+        await transaction.CommitAsync();
+        Run(replies, profiles);
+        return branch.ChatId;
+    }
+
     /// <summary>Adds the user's message to the branch and starts one reply per profile.</summary>
     public async Task<Result<StartedReplies>> SendAsync(int branchId, SendInput input)
     {
@@ -21,19 +38,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
-        var message = new Message
-        {
-            ChatId = branch.ChatId,
-            Parent = branch.HeadMessage,
-            Position = (branch.HeadMessage?.Position ?? 0) + 1,
-            Role = MessageRole.User,
-            Content = input.Content.Trim(),
-        };
-
-        var title = ChatTitle.FromMessage(message.Content);
-        branch.Name ??= title;
-        branch.Chat!.Title ??= title;
-        return await StartAsync(branch, message, profiles);
+        return Run(await SaveRepliesAsync(branch, NewUserMessage(branch, input.Content), profiles), profiles);
     }
 
     /// <summary>Starts one more reply per profile to the user's latest message.</summary>
@@ -52,7 +57,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
-        return await StartAsync(branch, target, profiles);
+        return Run(await SaveRepliesAsync(branch, target, profiles), profiles);
     }
 
     public async Task<Result> StopAsync(int messageId)
@@ -94,7 +99,26 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         return ids.All(found.ContainsKey) ? ids.Select(id => found[id]).ToList() : Error.NotFound("Model profile");
     }
 
-    private async Task<StartedReplies> StartAsync(Branch branch, Message target, List<ModelProfile> profiles)
+    /// <summary>The user's next message in the branch, which it also names if it has no name yet.</summary>
+    private static Message NewUserMessage(Branch branch, string content)
+    {
+        var message = new Message
+        {
+            ChatId = branch.ChatId,
+            Parent = branch.HeadMessage,
+            Position = (branch.HeadMessage?.Position ?? 0) + 1,
+            Role = MessageRole.User,
+            Content = content.Trim(),
+        };
+
+        var title = ChatTitle.FromMessage(message.Content);
+        branch.Name ??= title;
+        branch.Chat!.Title ??= title;
+        return message;
+    }
+
+    /// <summary>Saves one empty reply per profile.</summary>
+    private async Task<List<Message>> SaveRepliesAsync(Branch branch, Message target, List<ModelProfile> profiles)
     {
         var replies = profiles
             .Select(profile => new Message
@@ -112,7 +136,11 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         branch.HeadMessage = replies[0];
         branch.UpdatedAt = branch.Chat!.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
+        return replies;
+    }
 
+    private StartedReplies Run(List<Message> replies, List<ModelProfile> profiles)
+    {
         foreach (var (reply, profile) in replies.Zip(profiles))
             runner.Start(reply.Id, profile.Id);
 

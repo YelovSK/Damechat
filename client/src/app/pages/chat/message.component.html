@@ -16,7 +16,7 @@
     }
 
     <span class="relative ml-auto flex shrink-0 gap-2 bg-inherit">
-      @if (message().status !== 'generating') {
+      @if (canChange() && message().status !== 'generating') {
         <!-- With a mouse they only show on hover, so they lie over the row instead of taking up space in it. -->
         <span class="flex gap-2 bg-inherit group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:absolute pointer-fine:right-full pointer-fine:px-2 pointer-fine:opacity-0">
           <button type="button" class="action" (click)="isEditing.set(true)">edit</button>

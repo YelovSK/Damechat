@@ -1,0 +1,48 @@
+<!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. -->
+<div class="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-4 scrollbar-gutter-stable">
+  <div class="mx-auto w-full max-w-chat">
+    @for (message of messages(); track message.id; let index = $index, isLast = $last) {
+      <app-message
+        [message]="message"
+        [author]="message.role === 'user' ? (persona() ?? nobody) : character()"
+        [position]="index + 1"
+        [canSwipe]="isLast"
+        [canChange]="isSaved()"
+        [color]="colorOf(message)"
+        (swipe)="swipe.emit($event)"
+        (edit)="edit.emit({ id: message.id, content: $event })"
+        (branch)="branch.emit(message.id)"
+        (delete)="delete.emit(message.id)"
+      />
+      @if (summarizedIds().has(message.id)) {
+        <p class="border-b border-line py-1 text-center text-xs text-dim">summarized up to here</p>
+      }
+    }
+  </div>
+</div>
+
+<!-- Reserves the same gutter as the messages so that both columns line up. -->
+<form class="shrink-0 overflow-hidden border-t border-line bg-surface px-4 py-2 scrollbar-gutter-stable" (ngSubmit)="submit()">
+  <!-- Indented by what a message has to the left of its text. -->
+  <div class="mx-auto grid max-w-chat gap-2 px-3.5 @2xl:pl-18.5">
+    <textarea
+      #draftBox
+      class="input field-sizing-content max-h-[40dvh] min-h-16 resize-none font-prose text-prose"
+      name="draft"
+      aria-label="Your message"
+      placeholder="Enter to send, Shift+Enter for a new line"
+      [(ngModel)]="draft"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <div class="flex items-center gap-3">
+      @if (isGenerating()) {
+        <button type="button" class="button" title="Esc" (click)="stop.emit()">Stop</button>
+      } @else {
+        <button type="submit" class="button-primary" [disabled]="!draft().trim()">Send</button>
+      }
+      @if (isSaved()) {
+        <button type="button" class="button" (click)="reroll.emit()">Reroll</button>
+      }
+    </div>
+  </div>
+</form>
