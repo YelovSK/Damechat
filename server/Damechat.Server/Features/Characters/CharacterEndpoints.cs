@@ -26,7 +26,7 @@ public static class CharacterEndpoints
         characters.MapGet("/{id:int}/avatar", (int id, HttpContext context, AvatarFiles files, DamechatDbContext db, CancellationToken ct) =>
             context.SendAvatarAsync(files, db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.FileName).SingleOrDefaultAsync(ct)));
 
-        characters.MapGet("/{id:int}/thumbnail", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
-            context.SendThumbnailAsync(db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
+        characters.MapGet("/{id:int}/thumbnail", (int id, int? width, int? height, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendThumbnailAsync(width, height, db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
     }
 }

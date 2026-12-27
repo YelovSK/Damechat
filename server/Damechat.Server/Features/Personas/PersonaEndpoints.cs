@@ -74,8 +74,8 @@ public static class PersonaEndpoints
             return result.ToHttp();
         });
 
-        personas.MapGet("/{id:int}/thumbnail", (int id, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
-            context.SendThumbnailAsync(db.PersonaAvatars.Where(a => a.PersonaId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
+        personas.MapGet("/{id:int}/thumbnail", (int id, int? width, int? height, HttpContext context, DamechatDbContext db, CancellationToken ct) =>
+            context.SendThumbnailAsync(width, height, db.PersonaAvatars.Where(a => a.PersonaId == id).Select(a => a.Thumbnail).SingleOrDefaultAsync(ct)));
     }
 
     private static Result NotFound => Error.NotFound("Persona");

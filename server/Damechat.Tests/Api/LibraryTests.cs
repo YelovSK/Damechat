@@ -5,6 +5,7 @@ using Damechat.Server.Features.Characters;
 using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Lorebooks;
 using Damechat.Server.Features.Personas;
+using PhotoSauce.MagicScaler;
 
 namespace Damechat.Tests.Api;
 
@@ -83,6 +84,18 @@ public class LibraryTests : ApiTest
         Assert.Equal("Tom", chat.Persona!.Name);
         using var thumbnail = await Http.GetAsync(chat.Persona.ThumbnailUrl);
         Assert.Equal("webp", AvatarImage.DetectFormat(await thumbnail.Content.ReadAsByteArrayAsync()));
+    }
+
+    [Fact]
+    public async Task ThumbnailsComeInTheRequestedSize()
+    {
+        var persona = await PostAsync<PersonaDto>("/personas", new { name = "Tom" });
+        using var upload = await Http.PutAsync($"/api/personas/{persona.Id}/avatar", new ByteArrayContent(TestImages.Png));
+
+        var thumbnail = await Http.GetByteArrayAsync($"/api/personas/{persona.Id}/thumbnail?width=31&height=45");
+
+        var frame = Assert.Single(ImageFileInfo.Load(thumbnail).Frames);
+        Assert.Equal((31, 45), (frame.Width, frame.Height));
     }
 
     [Fact]

@@ -24,10 +24,13 @@ public static class AvatarHttp
         return Results.File(path, $"image/{Path.GetExtension(fileName)[1..]}");
     }
 
-    public static async Task<IResult> SendThumbnailAsync(this HttpContext context, Task<byte[]?> loading)
+    public static async Task<IResult> SendThumbnailAsync(this HttpContext context, int? width, int? height, Task<byte[]?> loading)
     {
         if (await loading is not { } thumbnail)
             return NotFound;
+
+        if (width is not null && height is not null)
+            thumbnail = AvatarImage.FitThumbnail(thumbnail, width.Value, height.Value);
 
         context.CacheForever();
         return Results.Bytes(thumbnail, AvatarImage.ThumbnailContentType);

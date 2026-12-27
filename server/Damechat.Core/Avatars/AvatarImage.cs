@@ -40,6 +40,28 @@ public static class AvatarImage
         }
     }
 
+    /// <summary>The thumbnail cropped to exactly this size, or as it is if it would have to be larger than thumbnails get.</summary>
+    public static byte[] FitThumbnail(byte[] thumbnail, int width, int height)
+    {
+        if (width is < 1 or > MaxWidth || height is < 1 or > MaxHeight)
+            return thumbnail;
+
+        var settings = new ProcessImageSettings
+        {
+            Width = width,
+            Height = height,
+            ResizeMode = CropScaleMode.Crop,
+            Anchor = CropAnchor.Top,
+            // Above the default, as the thumbnail has already lost some quality.
+            EncoderOptions = new WebpLossyEncoderOptions(90),
+        };
+        settings.TrySetEncoderFormat(ThumbnailContentType);
+
+        using var output = new MemoryStream();
+        MagicImageProcessor.ProcessImage(thumbnail, output, settings);
+        return output.ToArray();
+    }
+
     /// <summary>A small WebP version of the image, or null if the image can't be read.</summary>
     public static byte[]? CreateThumbnail(byte[] image, string? format)
     {
