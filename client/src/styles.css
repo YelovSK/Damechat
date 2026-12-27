@@ -43,6 +43,10 @@
 
   /* The chat column: 60rem of text, plus the avatar next to it. */
   --container-chat: 65rem;
+
+  /* The sides share what a full-width chat leaves over. */
+  --container-sidebar: clamp(18rem, (100vw - 69rem) * 0.4, 28rem);
+  --container-details: clamp(22rem, (100vw - 69rem) * 0.5, 32rem);
 }
 
 /* Handed out to models in this order. Static because they are only used from code. */
