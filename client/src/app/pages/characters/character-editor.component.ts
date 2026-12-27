@@ -3,17 +3,24 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { Character, LorebookListItem } from '@app/api/models';
+import { ChatActions } from '@app/state/chat-actions';
+import { Dialogs } from '@app/ui/dialogs';
+import { PanelComponent } from '@app/ui/panel.component';
+import { Toasts } from '@app/ui/toasts';
 
 type TextField = 'description' | 'personality' | 'scenario' | 'exampleDialogue' | 'instructions' | 'postHistoryInstructions' | 'creatorNotes';
 
 @Component({
   selector: 'app-character-editor',
-  imports: [FormsModule],
+  imports: [FormsModule, PanelComponent],
   templateUrl: './character-editor.component.html',
 })
 export class CharacterEditorComponent {
   protected readonly api = inject(LibraryApi);
+  protected readonly actions = inject(ChatActions);
+  private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
+  private readonly toasts = inject(Toasts);
 
   readonly id = input.required<string>();
   protected readonly character = signal<Character | null>(null);
@@ -44,6 +51,7 @@ export class CharacterEditorComponent {
 
   protected async save(character: Character): Promise<void> {
     this.character.set(await this.api.characters.update(character.id, character));
+    this.toasts.info('Character saved');
   }
 
   protected async setAvatar(character: Character, input: HTMLInputElement): Promise<void> {
@@ -56,7 +64,7 @@ export class CharacterEditorComponent {
   }
 
   protected async delete(character: Character): Promise<void> {
-    if (confirm(`Delete ${character.name}?`)) {
+    if (await this.dialogs.confirm(`Delete ${character.name}?`, 'Delete')) {
       await this.api.characters.delete(character.id);
       await this.router.navigate(['/characters']);
     }

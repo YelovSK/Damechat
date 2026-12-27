@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ErrorService } from '@app/api/error.service';
 import { LibraryApi } from '@app/api/library.api';
 import type { ModelInfo, ModelProfile, ModelProfileInput } from '@app/api/models';
+import { Dialogs } from '@app/ui/dialogs';
+import { Toasts } from '@app/ui/toasts';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
@@ -17,7 +18,8 @@ interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
 })
 export class ModelProfilesComponent {
   private readonly api = inject(LibraryApi);
-  private readonly errors = inject(ErrorService);
+  private readonly dialogs = inject(Dialogs);
+  private readonly toasts = inject(Toasts);
   protected readonly store = inject(SettingsStore);
   protected readonly draft = signal<Draft | null>(null);
   protected readonly models = signal<ModelInfo[]>([]);
@@ -58,7 +60,7 @@ export class ModelProfilesComponent {
     try {
       extraBody = draft.extraBody.trim() ? JSON.parse(draft.extraBody) : null;
     } catch {
-      this.errors.show("The extra body isn't valid JSON.");
+      this.toasts.error("The extra body isn't valid JSON.");
       return;
     }
 
@@ -69,7 +71,7 @@ export class ModelProfilesComponent {
   }
 
   protected async delete(profile: ModelProfile): Promise<void> {
-    if (confirm(`Delete ${profile.name}?`)) {
+    if (await this.dialogs.confirm(`Delete ${profile.name}?`, 'Delete')) {
       await this.api.modelProfiles.delete(profile.id);
       await this.store.load();
     }

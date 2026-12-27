@@ -18,8 +18,12 @@ export class ChatApi {
     return this.http.post('/chats', { characterId });
   }
 
-  update(id: number, title: string, personaId: number | null): Promise<void> {
-    return this.http.put(`/chats/${id}`, { title, personaId });
+  rename(id: number, name: string): Promise<void> {
+    return this.http.put(`/chats/${id}/name`, { name });
+  }
+
+  setPersona(id: number, personaId: number | null): Promise<void> {
+    return this.http.put(`/chats/${id}/persona`, { personaId });
   }
 
   delete(id: number): Promise<void> {

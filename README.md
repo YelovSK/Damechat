@@ -30,7 +30,7 @@ cd server && dotnet run --project Damechat.Server
 cd client && pnpm install && pnpm start
 ```
 
-The client runs on port 4200 and forwards `/api` to the server. Run the tests with `dotnet test` in `server/`.
+The client runs on port 4200 and forwards `/api` to the server. Run the tests with `dotnet test` in `server/` and `pnpm test` in `client/`.
 
 After changing an entity, add a migration from `server/` (the server applies it on start):
 
@@ -47,7 +47,13 @@ dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
   - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`.
   - `Data/`: EF Core context and migrations.
 - `server/Damechat.Tests`: unit tests for Core, and API tests that run the real server with only the model faked.
-- `client/src/app`: `api/` talks to the server, `pages/` has one folder per page.
+- `client/src/app`:
+  - `api/`: talks to the server.
+  - `state/`: what more than one part of the screen needs, such as the open chat and the picked models.
+  - `ui/`: building blocks that know nothing about chats: panels, tabs, dialogs, toasts.
+  - `frame/`: what surrounds every page: sidebar, details panel, status bar. A page fills the details panel with `<ng-template appDetails>`.
+  - `pages/`: one folder per page.
+- `client/src/styles.css`: the whole look. Tailwind's own colors are turned off, so templates can only use the ones defined there. Buttons, inputs and the like are utilities in the same file.
 
 ### Messages and branches
 

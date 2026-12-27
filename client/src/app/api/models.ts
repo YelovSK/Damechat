@@ -117,6 +117,8 @@ export interface Chat {
   characterId: number;
   characterName: string;
   personaId: number | null;
+  /** What all replies in the chat cost together, in dollars. */
+  cost: number;
   createdAt: string;
   updatedAt: string;
   branches: Branch[];

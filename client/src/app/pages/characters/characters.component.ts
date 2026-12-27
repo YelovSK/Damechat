@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ChatApi } from '@app/api/chat.api';
 import { LibraryApi } from '@app/api/library.api';
 import type { CharacterListItem } from '@app/api/models';
+import { ChatActions } from '@app/state/chat-actions';
+import { Dialogs } from '@app/ui/dialogs';
 
 @Component({
   selector: 'app-characters',
@@ -10,9 +11,10 @@ import type { CharacterListItem } from '@app/api/models';
   templateUrl: './characters.component.html',
 })
 export class CharactersComponent {
-  protected readonly api = inject(LibraryApi);
-  private readonly chats = inject(ChatApi);
+  private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
+  protected readonly actions = inject(ChatActions);
+  protected readonly api = inject(LibraryApi);
 
   protected readonly characters = signal<CharacterListItem[]>([]);
 
@@ -21,7 +23,7 @@ export class CharactersComponent {
   }
 
   protected async create(): Promise<void> {
-    const name = prompt('Character name');
+    const name = await this.dialogs.prompt('Character name', 'Create');
     if (!name) {
       return;
     }
@@ -51,11 +53,6 @@ export class CharactersComponent {
     } finally {
       await this.load();
     }
-  }
-
-  protected async startChat(characterId: number): Promise<void> {
-    const chat = await this.chats.create(characterId);
-    await this.router.navigate(['/chats', chat.id]);
   }
 
   private async load(): Promise<void> {

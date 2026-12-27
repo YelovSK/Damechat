@@ -1,0 +1,48 @@
+<div class="border-b border-line px-3 pt-3 pb-2">
+  <a routerLink="/chats" class="text-lg font-bold text-bright">dame<span class="text-accent">chat</span></a>
+  <nav class="mt-1 flex flex-wrap gap-x-2 text-xs">
+    @for (page of pages; track page.path) {
+      <a class="text-dim hover:text-bright" [routerLink]="page.path" routerLinkActive="text-accent!" ariaCurrentWhenActive="page">{{ page.label }}</a>
+    }
+  </nav>
+</div>
+
+<nav class="min-h-0 flex-1 overflow-auto px-3 py-2" aria-label="Chats">
+  @for (chats of list.byCharacter(); track chats[0].characterId) {
+    <h2 class="category mt-2 mb-1 font-normal">{{ chats[0].characterName }}</h2>
+    <ul>
+      @for (chat of chats; track chat.id) {
+        <li>
+          <div class="group flex items-baseline gap-2">
+            <a
+              class="min-w-0 flex-1 truncate hover:text-bright"
+              [class.text-accent]="chat.id === session.chat()?.id"
+              [routerLink]="['/chats', chat.id]"
+              [title]="chat.title ?? 'New chat'"
+              >{{ chat.title ?? 'New chat' }}</a
+            >
+            @if (chat.branchCount > 1) {
+              <span class="text-xs text-dim" [title]="chat.branchCount + ' branches'">{{ chat.branchCount }}</span>
+            }
+            <button type="button" class="text-dim hover:text-bright" [attr.aria-label]="'Options for ' + (chat.title ?? 'New chat')" [cdkMenuTriggerFor]="menu">⋯</button>
+            <ng-template #menu>
+              <div class="menu" cdkMenu>
+                <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="actions.rename(chat)">Rename</button>
+                <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="actions.delete(chat)">Delete</button>
+              </div>
+            </ng-template>
+          </div>
+          @if (session.chat(); as open) {
+            @if (open.id === chat.id && open.branches.length > 1) {
+              <app-branch-tree [chat]="open" [current]="session.branchId()" />
+            }
+          }
+        </li>
+      }
+    </ul>
+  } @empty {
+    @if (list.isLoaded()) {
+      <p class="text-dim">No chats yet. Start one from a <a class="link" routerLink="/characters">character</a>.</p>
+    }
+  }
+</nav>

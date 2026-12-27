@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Persona, PersonaInput } from '@app/api/models';
+import { Dialogs } from '@app/ui/dialogs';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends PersonaInput {
@@ -11,31 +12,11 @@ interface Draft extends PersonaInput {
 @Component({
   selector: 'app-personas',
   imports: [FormsModule],
-  template: `
-    @for (persona of store.personas(); track persona.id) {
-      <div class="row">
-        {{ persona.name }}
-        <button type="button" (click)="draft.set({ id: persona.id, name: persona.name, description: persona.description })">Edit</button>
-        <button type="button" (click)="delete(persona)">Delete</button>
-      </div>
-    }
-
-    @if (draft(); as draft) {
-      <form class="panel form" (ngSubmit)="save(draft)">
-        <label>Name <input name="name" required [(ngModel)]="draft.name" /></label>
-        <label>Description <textarea name="description" [(ngModel)]="draft.description"></textarea></label>
-        <div class="row">
-          <button type="submit">Save</button>
-          <button type="button" (click)="this.draft.set(null)">Cancel</button>
-        </div>
-      </form>
-    } @else {
-      <button type="button" (click)="draft.set({ id: null, name: '', description: '' })">Add persona</button>
-    }
-  `,
+  templateUrl: './personas.component.html',
 })
 export class PersonasComponent {
   private readonly api = inject(LibraryApi);
+  private readonly dialogs = inject(Dialogs);
   protected readonly store = inject(SettingsStore);
   protected readonly draft = signal<Draft | null>(null);
 
@@ -46,7 +27,7 @@ export class PersonasComponent {
   }
 
   protected async delete(persona: Persona): Promise<void> {
-    if (confirm(`Delete ${persona.name}?`)) {
+    if (await this.dialogs.confirm(`Delete ${persona.name}?`, 'Delete')) {
       await this.api.personas.delete(persona.id);
       await this.store.load();
     }

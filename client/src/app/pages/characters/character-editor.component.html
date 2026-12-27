@@ -1,49 +1,67 @@
 @if (character(); as character) {
-  <form class="page form" (ngSubmit)="save(character)">
-    @if (character.hasAvatar) {
-      <img [src]="api.avatarUrl(character)" alt="" width="200" />
-    }
-    <label>
-      Avatar
-      <input #avatar type="file" accept="image/png,image/jpeg,image/webp" (change)="setAvatar(character, avatar)" />
-    </label>
-
-    <label>
-      Name
-      <input name="name" required [(ngModel)]="character.name" />
-    </label>
+  <form class="page" (ngSubmit)="save(character)">
+    <div class="flex items-end gap-4">
+      @if (character.hasAvatar) {
+        <img class="w-40 border border-line" [src]="api.avatarUrl(character)" alt="" />
+      }
+      <div class="grid flex-1 gap-2">
+        <label class="field">
+          Name
+          <input class="input" name="name" required [(ngModel)]="character.name" />
+        </label>
+        <div>
+          <button type="button" class="action" (click)="avatar.click()">{{ character.hasAvatar ? 'change avatar' : 'add avatar' }}</button>
+          <input
+            #avatar
+            class="hidden"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            aria-label="Avatar"
+            (change)="setAvatar(character, avatar)"
+          />
+        </div>
+      </div>
+    </div>
 
     @for (field of textFields; track field.key) {
-      <label>
+      <label class="field">
         {{ field.label }}
-        <textarea [name]="field.key" [(ngModel)]="character[field.key]"></textarea>
+        <textarea class="input field-sizing-content min-h-20" [name]="field.key" [(ngModel)]="character[field.key]"></textarea>
       </label>
     }
 
-    <fieldset class="form">
-      <legend>Greetings</legend>
-      @for (greeting of character.greetings; track $index) {
-        <textarea [name]="'greeting' + $index" [attr.aria-label]="'Greeting ' + ($index + 1)" [(ngModel)]="character.greetings[$index]"></textarea>
-        <div><button type="button" (click)="character.greetings.splice($index, 1)">Remove</button></div>
-      }
-      <div><button type="button" (click)="character.greetings.push('')">Add greeting</button></div>
-    </fieldset>
+    <app-panel heading="Greetings" [note]="character.greetings.length + ''">
+      <div class="grid gap-3">
+        @for (greeting of character.greetings; track $index) {
+          <div>
+            <textarea
+              class="input field-sizing-content min-h-20"
+              [name]="'greeting' + $index"
+              [attr.aria-label]="'Greeting ' + ($index + 1)"
+              [(ngModel)]="character.greetings[$index]"
+            ></textarea>
+            <button type="button" class="action" (click)="character.greetings.splice($index, 1)">remove</button>
+          </div>
+        }
+        <div><button type="button" class="action" (click)="character.greetings.push('')">add greeting</button></div>
+      </div>
+    </app-panel>
 
-    <fieldset>
-      <legend>Lorebooks</legend>
+    <app-panel heading="Lorebooks" [note]="character.lorebookIds.length + ''">
       @for (lorebook of lorebooks(); track lorebook.id) {
-        <label class="row">
+        <label class="check">
           <input type="checkbox" [checked]="character.lorebookIds.includes(lorebook.id)" (change)="toggleLorebook(character, lorebook.id)" />
           {{ lorebook.name }}
         </label>
       } @empty {
-        <small>None yet.</small>
+        <p class="text-dim">None yet.</p>
       }
-    </fieldset>
+    </app-panel>
 
-    <div class="row">
-      <button type="submit">Save</button>
-      <button type="button" (click)="delete(character)">Delete</button>
+    <div class="flex items-center gap-3">
+      <button type="submit" class="button-primary">Save</button>
+      <button type="button" class="button" (click)="actions.start(character.id)">Start chat</button>
+      <button type="button" class="action ml-auto" (click)="delete(character)">delete character</button>
     </div>
   </form>
 }

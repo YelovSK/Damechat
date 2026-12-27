@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Connection, ConnectionInput } from '@app/api/models';
+import { Dialogs } from '@app/ui/dialogs';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends ConnectionInput {
@@ -15,6 +16,7 @@ interface Draft extends ConnectionInput {
 })
 export class ConnectionsComponent {
   private readonly api = inject(LibraryApi);
+  private readonly dialogs = inject(Dialogs);
   protected readonly store = inject(SettingsStore);
   protected readonly draft = signal<Draft | null>(null);
 
@@ -33,7 +35,7 @@ export class ConnectionsComponent {
   }
 
   protected async delete(connection: Connection): Promise<void> {
-    if (confirm(`Delete ${connection.name}?`)) {
+    if (await this.dialogs.confirm(`Delete ${connection.name}?`, 'Delete')) {
       await this.api.connections.delete(connection.id);
       await this.store.load();
     }

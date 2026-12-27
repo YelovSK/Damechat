@@ -1,21 +1,23 @@
 <div class="page">
-  <div class="row">
-    <button type="button" (click)="create()">New character</button>
-    <label>
-      Import cards
-      <input #files type="file" multiple accept=".png,.json" (change)="import(files)" />
-    </label>
+  <div class="flex gap-2">
+    <button type="button" class="button-primary" (click)="create()">New character</button>
+    <button type="button" class="button" (click)="files.click()">Import cards</button>
+    <input #files class="hidden" type="file" multiple accept=".png,.json" aria-label="Character cards" (change)="import(files)" />
   </div>
 
-  @for (character of characters(); track character.id) {
-    <div class="panel row">
-      @if (character.hasAvatar) {
-        <img [src]="api.avatarUrl(character)" alt="" width="64" loading="lazy" />
-      }
-      <a [routerLink]="['/characters', character.id]">{{ character.name }}</a>
-      <button type="button" (click)="startChat(character.id)">Start chat</button>
-    </div>
-  } @empty {
-    <p>No characters yet.</p>
-  }
+  <ul class="grid gap-2">
+    @for (character of characters(); track character.id) {
+      <li class="flex items-center gap-3 border border-line bg-surface p-2">
+        @if (character.hasAvatar) {
+          <img class="size-16 object-cover object-top" [src]="api.avatarUrl(character)" alt="" loading="lazy" />
+        } @else {
+          <span class="grid size-16 place-items-center bg-raised text-2xl text-dim" aria-hidden="true">{{ character.name[0] }}</span>
+        }
+        <a class="link min-w-0 flex-1 truncate" [routerLink]="['/characters', character.id]">{{ character.name }}</a>
+        <button type="button" class="action" (click)="actions.start(character.id)">start chat</button>
+      </li>
+    } @empty {
+      <li class="text-dim">No characters yet. SillyTavern cards can be imported as they are.</li>
+    }
+  </ul>
 </div>

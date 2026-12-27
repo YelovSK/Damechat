@@ -1,100 +1,48 @@
 @if (session.chat(); as chat) {
-  <aside>
-    <h2>{{ chat.title ?? 'New chat' }}</h2>
-    <div class="row">
-      <a [routerLink]="['/characters', chat.characterId]">{{ chat.characterName }}</a>
-      <button type="button" (click)="rename()">Rename</button>
+  <!-- Reversed so that the browser itself keeps the view at the bottom while text streams in. -->
+  <div class="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-4">
+    <div class="mx-auto w-full max-w-reading">
+      @for (message of session.messages(); track message.id; let index = $index, isLast = $last) {
+        <app-message
+          [message]="message"
+          [name]="message.role === 'user' ? 'You' : chat.characterName"
+          [position]="index + 1"
+          [canSwipe]="isLast"
+          [color]="colorOf(message)"
+          (swipe)="session.swipe($event)"
+          (edit)="session.editMessage(message.id, $event)"
+          (branch)="actions.branchFrom(message.id)"
+          (delete)="deleteMessage(message.id)"
+        />
+        @if (summarizedIds().has(message.id)) {
+          <p class="border-b border-line py-1 text-center text-xs text-dim">summarized up to here</p>
+        }
+      }
     </div>
+  </div>
 
-    <label>
-      Persona
-      <select [ngModel]="chat.personaId" (ngModelChange)="setPersona($event)">
-        <option [ngValue]="null">None</option>
-        @for (persona of personas(); track persona.id) {
-          <option [ngValue]="persona.id">{{ persona.name }}</option>
-        }
-      </select>
-    </label>
-
-    <h3>Branches</h3>
-    <app-branch-tree
-      [chatId]="chat.id"
-      [branches]="chat.branches"
-      [current]="session.branchId()"
-      (rename)="renameBranch($event.id, $event.name)"
-      (delete)="deleteBranch($event.id)"
-    />
-
-    <h3>Reply with</h3>
-    <app-model-picker [(selected)]="modelProfileIds" />
-  </aside>
-
-  <section>
-    <div class="messages">
-      <div>
-        @for (message of session.messages(); track message.id; let index = $index, isLast = $last) {
-          <app-message
-            [message]="message"
-            [name]="message.role === 'user' ? 'You' : chat.characterName"
-            [position]="index + 1"
-            [canSwipe]="isLast"
-            (swipe)="session.swipe($event)"
-            (edit)="session.editMessage(message.id, $event)"
-            (branch)="branchFrom(message.id)"
-            (delete)="deleteMessage(message.id)"
-          />
-
-          @if (summaryByMessage().get(message.id); as summary) {
-            <details class="panel">
-              <summary>Summary of everything above</summary>
-              <textarea #text rows="8" [value]="summary.content"></textarea>
-              <div class="row">
-                <button type="button" (click)="editSummary(summary, text.value)">Save</button>
-                <button type="button" (click)="session.deleteSummary(summary.id)">Delete</button>
-              </div>
-            </details>
-          }
-        }
-      </div>
-    </div>
-
-    @if (prompt(); as prompt) {
-      <div class="prompt">
-        <strong>Next prompt, about {{ prompt.tokens }} tokens</strong>
-        @if (prompt.droppedMessages > 0) {
-          <p>{{ prompt.droppedMessages }} old messages don't fit and are left out.</p>
-        }
-        @for (block of prompt.blocks; track block.name) {
-          <details>
-            <summary>{{ block.name }} <small>{{ block.tokens }} tokens</small></summary>
-            <div class="text">{{ block.content }}</div>
-          </details>
-        }
-        <details>
-          <summary>Exactly what is sent <small>{{ prompt.messages.length }} messages</small></summary>
-          @for (message of prompt.messages; track $index) {
-            <p class="text"><b>{{ message.role }}</b>: {{ message.content }}</p>
-          }
-        </details>
-      </div>
-    }
-
-    <form (ngSubmit)="send()">
+  <form class="border-t border-line bg-surface p-3" (ngSubmit)="send()">
+    <div class="mx-auto grid max-w-reading gap-2">
       <textarea
+        class="input field-sizing-content max-h-[40dvh] min-h-16 resize-none font-prose text-prose"
         name="draft"
+        aria-label="Your message"
         placeholder="Enter to send, Shift+Enter for a new line"
         [(ngModel)]="draft"
         (keydown.enter)="onEnter($event)"
       ></textarea>
-      <div class="row">
+      <div class="flex items-center gap-3">
         @if (session.isGenerating()) {
-          <button type="button" (click)="session.stop()">Stop</button>
+          <button type="button" class="button" (click)="session.stop()">Stop</button>
         } @else {
-          <button type="submit" [disabled]="!draft().trim()">Send</button>
+          <button type="submit" class="button-primary" [disabled]="!draft().trim()">Send</button>
         }
-        <button type="button" (click)="session.reroll(modelProfileIds())">Reroll</button>
-        <button type="button" (click)="togglePrompt()">{{ prompt() ? 'Hide prompt' : 'Show prompt' }}</button>
+        <button type="button" class="button" (click)="session.reroll(models.pickedIds())">Reroll</button>
       </div>
-    </form>
-  </section>
+    </div>
+  </form>
+
+  <ng-template appDetails>
+    <app-chat-details class="min-h-0 flex-1" [chat]="chat" />
+  </ng-template>
 }

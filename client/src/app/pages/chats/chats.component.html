@@ -1,23 +1,28 @@
 <div class="page">
-  @for (chats of characters(); track chats[0].characterId) {
-    <h2>{{ chats[0].characterName }}</h2>
-    <ul>
-      @for (chat of chats; track chat.id) {
-        <li>
-          <span class="row">
-            <a [routerLink]="['/chats', chat.id]">{{ chat.title ?? 'New chat' }}</a>
-            <small>
+  @for (chats of list.byCharacter(); track chats[0].characterId) {
+    <section>
+      <h2 class="mb-1">{{ chats[0].characterName }}</h2>
+      <ul class="border-t border-line">
+        @for (chat of chats; track chat.id) {
+          <li class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1.5">
+            <a class="link min-w-0 flex-1 truncate" [routerLink]="['/chats', chat.id]">{{ chat.title ?? 'New chat' }}</a>
+            <span class="text-xs text-dim">
               @if (chat.branchCount > 1) {
                 {{ chat.branchCount }} branches ·
               }
-              {{ chat.updatedAt | date: 'short' }}
-            </small>
-            <button type="button" (click)="delete(chat)">Delete</button>
-          </span>
-        </li>
-      }
-    </ul>
+              {{ chat.updatedAt | date: 'yyyy-MM-dd HH:mm' }}
+            </span>
+            <span class="flex gap-2 text-xs">
+              <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
+              <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
   } @empty {
-    <p>No chats yet. Pick a <a routerLink="/characters">character</a> to start one.</p>
+    @if (list.isLoaded()) {
+      <p class="text-dim">No chats yet. Pick a <a class="link" routerLink="/characters">character</a> to start one.</p>
+    }
   }
 </div>

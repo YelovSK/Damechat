@@ -1,69 +1,67 @@
-<article class="panel">
-  <header class="row">
-    <strong>{{ name() }}</strong>
-    <small>
-      #{{ position() }}
-      @if (message().generation; as generation) {
-        · {{ generation.profileName }}
-        @if (generation.completionTokens) {
-          · {{ generation.promptTokens }} → {{ generation.completionTokens }} tokens
-        }
-        @if (generation.cost) {
-          · ${{ generation.cost | number: '1.0-5' }}
-        }
+<article class="group border-b border-line py-4">
+  <header class="mb-2 flex flex-wrap items-baseline gap-x-3 text-xs text-dim">
+    <strong class="text-sm text-bright">{{ name() }}</strong>
+    <span>#{{ position() }}</span>
+    @if (message().generation; as generation) {
+      <span class="flex items-center gap-1.5" [title]="generation.model">
+        <span class="size-2 shrink-0" [style.background]="color()"></span>
+        {{ generation.profileName }}
+      </span>
+      @if (generation.completionTokens) {
+        <span class="max-sm:hidden">{{ generation.promptTokens }} → {{ generation.completionTokens }} tokens</span>
       }
-    </small>
+      @if (generation.cost) {
+        <span class="max-sm:hidden">${{ generation.cost | number: '1.0-5' }}</span>
+      }
+    }
+
+    <span class="ml-auto flex gap-2">
+      @if (message().status !== 'generating') {
+        <span class="flex gap-2 group-focus-within:opacity-100 group-hover:opacity-100 pointer-fine:opacity-0">
+          <button type="button" class="action" (click)="isEditing.set(true)">edit</button>
+          <button type="button" class="action" (click)="branch.emit()">branch</button>
+          <button type="button" class="action" (click)="delete.emit()">delete</button>
+        </span>
+      }
+      @if (message().alternates.length > 1) {
+        <span class="flex gap-1">
+          @if (canSwipe()) {
+            <button type="button" class="action" aria-label="Previous alternate" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+          }
+          <span title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
+          @if (canSwipe()) {
+            <button type="button" class="action" aria-label="Next alternate" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+          }
+        </span>
+      }
+    </span>
   </header>
 
   @if (message().generation?.reasoning; as reasoning) {
-    <details>
-      <summary class="muted">Reasoning</summary>
-      <div class="text muted">{{ reasoning }}</div>
+    <details class="mb-2 text-xs text-dim">
+      <summary class="hover:text-bright">reasoning</summary>
+      <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">{{ reasoning }}</div>
     </details>
   }
 
   @if (isEditing()) {
-    <textarea #text rows="10" [value]="message().content"></textarea>
-    <div class="row">
-      <button type="button" (click)="save(text.value)">Save</button>
-      <button type="button" (click)="isEditing.set(false)">Cancel</button>
+    <textarea #text class="input field-sizing-content min-h-32 font-prose text-prose" aria-label="Message text" [value]="message().content"></textarea>
+    <div class="mt-2 flex gap-2">
+      <button type="button" class="button-primary" (click)="save(text.value)">Save</button>
+      <button type="button" class="button" (click)="isEditing.set(false)">Cancel</button>
     </div>
   } @else {
-    <div class="text">{{ message().content }}</div>
+    <app-prose [text]="message().content" />
     @switch (message().status) {
       @case ('generating') {
-        <small>Writing…</small>
+        <p class="mt-1 text-xs text-live">● writing</p>
       }
       @case ('stopped') {
-        <small>Stopped</small>
+        <p class="mt-1 text-xs text-dim">stopped</p>
       }
       @case ('failed') {
-        <p role="alert">⚠ {{ message().generation?.error }}</p>
+        <p class="mt-2 border-l-2 border-error pl-3 text-error" role="alert">{{ message().generation?.error }}</p>
       }
     }
   }
-
-  <footer class="row">
-    @if (message().alternates.length > 1) {
-      @if (canSwipe()) {
-        <button type="button" aria-label="Previous alternate" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">◀</button>
-      }
-      <small>{{ alternateIndex() + 1 }} / {{ message().alternates.length }}</small>
-      @if (canSwipe()) {
-        <button
-          type="button"
-          aria-label="Next alternate"
-          [disabled]="alternateIndex() === message().alternates.length - 1"
-          (click)="swipeBy(1)"
-        >
-          ▶
-        </button>
-      }
-    }
-    @if (message().status !== 'generating') {
-      <button type="button" (click)="isEditing.set(true)">Edit</button>
-      <button type="button" (click)="branch.emit()">Branch from here</button>
-    }
-    <button type="button" (click)="delete.emit()">Delete</button>
-  </footer>
 </article>

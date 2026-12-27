@@ -1,13 +1,18 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { ErrorService } from './api/error.service';
+import { RouterOutlet } from '@angular/router';
+import { Layout } from './frame/layout';
+import { SidebarComponent } from './frame/sidebar.component';
+import { StatusBarComponent } from './frame/status-bar.component';
+import { ToastsComponent } from './ui/toasts';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet],
+  imports: [CdkTrapFocus, NgTemplateOutlet, RouterOutlet, SidebarComponent, StatusBarComponent, ToastsComponent],
+  host: { class: 'flex h-dvh flex-col', '(document:keydown.escape)': 'layout.closeDrawer()' },
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
 })
 export class AppComponent {
-  protected readonly errors = inject(ErrorService);
+  protected readonly layout = inject(Layout);
 }

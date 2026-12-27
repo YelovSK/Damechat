@@ -1,10 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import type { Message } from '@app/api/models';
+import { ProseComponent } from './prose.component';
 
 @Component({
   selector: 'app-message',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, ProseComponent],
+  host: { class: 'block' },
   templateUrl: './message.component.html',
 })
 export class MessageComponent {
@@ -12,6 +14,8 @@ export class MessageComponent {
   readonly name = input.required<string>();
   readonly position = input.required<number>();
   readonly canSwipe = input.required<boolean>();
+  /** The color of the model that wrote it. */
+  readonly color = input.required<string | null>();
 
   /** Emits the id of the alternate to switch to. */
   readonly swipe = output<number>();

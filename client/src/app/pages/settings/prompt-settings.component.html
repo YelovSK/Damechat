@@ -1,46 +1,46 @@
 @if (settings(); as settings) {
-  <form class="form" (ngSubmit)="save(settings)">
-    <label>
+  <form class="grid gap-3" (ngSubmit)="save(settings)">
+    <label class="field">
       Default model
-      <select name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
+      <select class="input" name="defaultModel" [(ngModel)]="settings.defaultModelProfileId">
         <option [ngValue]="null">None</option>
         @for (profile of store.modelProfiles(); track profile.id) {
           <option [ngValue]="profile.id">{{ profile.name }}</option>
         }
       </select>
     </label>
-    <label>
+    <label class="field">
       Model for summaries
-      <select name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
+      <select class="input" name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
         <option [ngValue]="null">Same as the reply</option>
         @for (profile of store.modelProfiles(); track profile.id) {
           <option [ngValue]="profile.id">{{ profile.name }}</option>
         }
       </select>
     </label>
-    <label>
+    <label class="field">
       Default persona
-      <select name="defaultPersona" [(ngModel)]="settings.defaultPersonaId">
+      <select class="input" name="defaultPersona" [(ngModel)]="settings.defaultPersonaId">
         <option [ngValue]="null">None</option>
         @for (persona of store.personas(); track persona.id) {
           <option [ngValue]="persona.id">{{ persona.name }}</option>
         }
       </select>
     </label>
-    <label>Instructions <textarea name="instructions" rows="6" [(ngModel)]="settings.instructions"></textarea></label>
-    <label>
+    <label class="field">Instructions <textarea class="input field-sizing-content min-h-20" name="instructions" [(ngModel)]="settings.instructions"></textarea></label>
+    <label class="field">
       Post-history instructions
-      <textarea name="postHistory" [(ngModel)]="settings.postHistoryInstructions"></textarea>
+      <textarea class="input field-sizing-content min-h-20" name="postHistory" [(ngModel)]="settings.postHistoryInstructions"></textarea>
     </label>
-    <label>Summary instructions <textarea name="summary" rows="6" [(ngModel)]="settings.summaryInstructions"></textarea></label>
-    <label>
+    <label class="field">Summary instructions <textarea class="input field-sizing-content min-h-20" name="summary" [(ngModel)]="settings.summaryInstructions"></textarea></label>
+    <label class="field">
       Summarize once this many tokens pile up (empty turns summaries off)
-      <input name="threshold" type="number" min="1000" [(ngModel)]="settings.summaryThresholdTokens" />
+      <input class="input" name="threshold" type="number" min="1000" [(ngModel)]="settings.summaryThresholdTokens" />
     </label>
-    <label>
+    <label class="field">
       Look for lore keys in this many latest messages
-      <input name="loreScan" type="number" required min="0" max="100" [(ngModel)]="settings.loreScanMessages" />
+      <input class="input" name="loreScan" type="number" required min="0" max="100" [(ngModel)]="settings.loreScanMessages" />
     </label>
-    <div><button type="submit">Save</button></div>
+    <div><button type="submit" class="button-primary">Save</button></div>
   </form>
 }

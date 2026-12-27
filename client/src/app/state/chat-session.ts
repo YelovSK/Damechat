@@ -1,19 +1,26 @@
-import { computed, inject, Injectable, type OnDestroy, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
 import type { BranchHistory, Chat, Message } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
+import { ChatList } from './chat-list';
+
+const EMPTY_HISTORY: BranchHistory = { messages: [], summaries: [] };
 
 /** The open branch, kept in step with the server. */
-@Injectable()
-export class ChatSession implements OnDestroy {
+@Injectable({ providedIn: 'root' })
+export class ChatSession {
   private readonly api = inject(ChatApi);
-  private readonly stream = new ReplyStream((messageId) => void this.onReplyFinished(messageId));
-  private readonly history = signal<BranchHistory>({ messages: [], summaries: [] });
+  private readonly list = inject(ChatList);
+  private readonly stream = new ReplyStream(() => void this.reload());
+
+  // Counts what was opened and closed, so that answers for something no longer open can be told apart.
+  private visit = 0;
 
   readonly chat = signal<Chat | null>(null);
   readonly branchId = signal<number | null>(null);
-  readonly branch = computed(() => this.chat()?.branches.find((branch) => branch.id === this.branchId()) ?? null);
-  readonly summaries = computed(() => this.history().summaries);
+
+  /** As last saved. Replaced whenever anything in the branch changes. */
+  readonly history = signal(EMPTY_HISTORY);
 
   /** The branch's messages, with the text of replies still being written filled in. */
   readonly messages = computed<Message[]>(() => {
@@ -24,30 +31,61 @@ export class ChatSession implements OnDestroy {
     });
   });
 
-  readonly head = computed(() => this.messages().at(-1) ?? null);
+  readonly head = computed(() => this.history().messages.at(-1) ?? null);
   readonly isGenerating = computed(() => this.head()?.status === 'generating');
 
-  ngOnDestroy(): void {
-    this.stream.close();
-  }
+  /** How many tokens the conversation took up in the latest reply that reported it. */
+  readonly contextTokens = computed(() => {
+    const generation = this.history().messages.findLast((message) => message.generation?.promptTokens)?.generation;
+    return generation ? generation.promptTokens! + (generation.completionTokens ?? 0) : 0;
+  });
 
   /** Opens a branch, or the one used last when none is given. */
   async open(chatId: number, branchId: number | null): Promise<void> {
-    if (this.chat()?.id !== chatId) {
-      this.stream.close();
-      this.chat.set(await this.api.get(chatId));
+    const visit = ++this.visit;
+    let chat = this.chat();
+    if (chat?.id !== chatId) {
+      this.clear();
+      chat = await this.api.get(chatId);
+      if (visit !== this.visit) {
+        return;
+      }
+
+      this.chat.set(chat);
     }
 
-    const branches = this.chat()!.branches;
-    const latest = branches.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a));
+    const latest = chat.branches.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a));
     this.branchId.set(branchId ?? latest.id);
     await this.reload();
+  }
+
+  close(): void {
+    this.visit++;
+    this.clear();
+  }
+
+  async reload(): Promise<void> {
+    const visit = this.visit;
+    const chat = this.chat();
+    const branchId = this.branchId();
+    if (chat === null || branchId === null) {
+      return;
+    }
+
+    const [newChat, history] = await Promise.all([this.api.get(chat.id), this.api.getHistory(branchId)]);
+    if (visit !== this.visit) {
+      return;
+    }
+
+    this.chat.set(newChat);
+    this.history.set(history);
+    this.stream.follow(history.messages.filter((message) => message.status === 'generating').map((message) => message.id));
   }
 
   async send(content: string, modelProfileIds: number[]): Promise<void> {
     const started = await this.api.send(this.branchId()!, content, modelProfileIds);
     this.stream.follow(started.messageIds);
-    await this.reload();
+    await Promise.all([this.reload(), this.list.load()]);
   }
 
   async reroll(modelProfileIds: number[]): Promise<void> {
@@ -86,23 +124,15 @@ export class ChatSession implements OnDestroy {
     await this.reload();
   }
 
-  async reload(): Promise<void> {
-    const [chatId, branchId] = [this.chat()!.id, this.branchId()!];
-    const [chat, history] = await Promise.all([this.api.get(chatId), this.api.getHistory(branchId)]);
-
-    // Another branch may have been opened in the meantime.
-    if (this.chat()?.id !== chatId || this.branchId() !== branchId) {
-      return;
-    }
-
-    this.chat.set(chat);
-    this.history.set(history);
-    this.stream.follow(history.messages.filter((message) => message.status === 'generating').map((message) => message.id));
+  async setPersona(personaId: number | null): Promise<void> {
+    await this.api.setPersona(this.chat()!.id, personaId);
+    await this.reload();
   }
 
-  private async onReplyFinished(messageId: number): Promise<void> {
-    if (this.history().messages.some((message) => message.id === messageId)) {
-      await this.reload();
-    }
+  private clear(): void {
+    this.stream.close();
+    this.chat.set(null);
+    this.branchId.set(null);
+    this.history.set(EMPTY_HISTORY);
   }
 }

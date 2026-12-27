@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { PanelComponent } from '@app/ui/panel.component';
 import { ConnectionsComponent } from './connections.component';
 import { ModelProfilesComponent } from './model-profiles.component';
 import { PersonasComponent } from './personas.component';
@@ -7,18 +8,14 @@ import { SettingsStore } from './settings.store';
 
 @Component({
   selector: 'app-settings',
-  imports: [ConnectionsComponent, ModelProfilesComponent, PersonasComponent, PromptSettingsComponent],
+  imports: [ConnectionsComponent, ModelProfilesComponent, PanelComponent, PersonasComponent, PromptSettingsComponent],
   providers: [SettingsStore],
   template: `
     <div class="page">
-      <h2>Connections</h2>
-      <app-connections />
-      <h2>Models</h2>
-      <app-model-profiles />
-      <h2>Personas</h2>
-      <app-personas />
-      <h2>Prompt and defaults</h2>
-      <app-prompt-settings />
+      <app-panel heading="Connections"><app-connections /></app-panel>
+      <app-panel heading="Models"><app-model-profiles /></app-panel>
+      <app-panel heading="Personas"><app-personas /></app-panel>
+      <app-panel heading="Prompt and defaults"><app-prompt-settings /></app-panel>
     </div>
   `,
 })
