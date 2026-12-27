@@ -2,7 +2,7 @@
   <div class="flex flex-wrap items-baseline gap-x-3 border-b border-line py-1">
     <span class="text-bright">{{ preset.name }}</span>
     @if (preset.isDefault) {
-      <span class="category" title="Used by chats that haven't picked a preset">default</span>
+      <span class="bg-line-strong px-1.5 text-xs text-bright" title="Used by chats that haven't picked a preset">default</span>
     }
     <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ preset.instructions }}</span>
     <button type="button" class="action" (click)="edit(preset)">edit</button>
