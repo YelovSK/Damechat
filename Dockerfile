@@ -14,6 +14,8 @@ COPY server/Damechat.Core/Damechat.Core.csproj Damechat.Core/
 COPY server/Damechat.Server/Damechat.Server.csproj Damechat.Server/
 RUN dotnet restore Damechat.Server -a $TARGETARCH
 COPY server/ ./
+# Before publishing, which compresses it.
+COPY --from=client /src/dist/damechat/browser Damechat.Server/wwwroot
 RUN dotnet publish Damechat.Server -c Release -a $TARGETARCH -o /app --no-restore -p:UseAppHost=false
 
 # Not Alpine: the image codecs need glibc.
@@ -22,7 +24,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled
 USER root
 WORKDIR /app
 COPY --from=server /app ./
-COPY --from=client /src/dist/damechat/browser ./wwwroot
 ENV ASPNETCORE_HTTP_PORTS=8080 DatabasePath=/data/damechat.db
 VOLUME /data
 EXPOSE 8080

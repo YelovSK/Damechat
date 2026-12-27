@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Damechat.Server.Completions;
@@ -14,6 +15,7 @@ using Damechat.Server.Features.SillyTavern;
 using Damechat.Server.Features.Summaries;
 using Damechat.Server.Features.Usage;
 using Damechat.Server.Http;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -51,13 +53,17 @@ services.AddHostedService(provider => provider.GetRequiredService<ReplyRunner>()
 services.AddSingleton<SummaryQueue>();
 services.AddHostedService<SummaryWorker>();
 
+// Doesn't touch reply streams, which would arrive in larger pieces.
+services.AddResponseCompression();
+services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+
 var app = builder.Build();
 
 await app.Services.InitializeDatabaseAsync();
 
 app.UseExceptionHandler();
-app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseResponseCompression();
 
 var api = app.MapGroup("/api");
 api.MapCharacters();
@@ -73,6 +79,8 @@ api.MapSillyTavern();
 api.MapUsage();
 api.MapFallback(() => Results.Problem("No such endpoint.", statusCode: StatusCodes.Status404NotFound));
 
+// The client's files, which publishing has already compressed.
+app.MapStaticAssets();
 app.MapFallbackToFile("index.html");
 
 app.Run();
