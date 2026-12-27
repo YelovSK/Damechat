@@ -46,6 +46,9 @@ public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatar
             .Where(chat => !known.Contains(chat.CreatedAt) && chat.Messages.Exists(message => message.Role == MessageRole.User))
             .ToList();
 
+        // New ids follow the order in which things are added, and alternates are ordered by id. Adding the chats alone would
+        // start with the messages that branches lead to.
+        db.Messages.AddRange(chats.SelectMany(chat => chat.Messages));
         db.Chats.AddRange(chats);
         await db.SaveChangesAsync(ct);
         return new ImportSummary(existing is null, chats.Count, unreadable);
