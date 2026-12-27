@@ -1,4 +1,5 @@
 import { Component, computed, effect, type ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Message, Participant } from '@app/api/models';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
@@ -7,13 +8,15 @@ import { ReplyStatsComponent } from './reply-stats.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, ProseComponent, ReasoningComponent, ReplyStatsComponent],
+  imports: [AvatarComponent, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
 export class MessageComponent {
   readonly message = input.required<Message>();
   readonly author = input.required<Pick<Participant, 'name' | 'thumbnailUrl'>>();
+  /** The author's own page, if there is one. */
+  readonly authorLink = input.required<string | null>();
   readonly position = input.required<number>();
   readonly canSwipe = input.required<boolean>();
   readonly canChange = input.required<boolean>();

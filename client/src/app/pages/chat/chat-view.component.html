@@ -5,6 +5,7 @@
       <app-message
         [message]="message"
         [author]="message.role === 'user' ? (persona() ?? nobody) : character()"
+        [authorLink]="message.role === 'user' ? null : '/characters/' + character().id"
         [position]="index + 1"
         [canSwipe]="isLast"
         [canChange]="isSaved()"

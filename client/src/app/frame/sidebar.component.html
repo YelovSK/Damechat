@@ -10,7 +10,9 @@
 <nav class="min-h-0 flex-1 overflow-auto px-3 py-2" aria-label="Chats">
   @for (chats of list.byCharacter(); track chats[0].character.id) {
     <div class="mt-2 mb-1 flex items-baseline gap-2">
-      <h2 class="category min-w-0 flex-1 truncate font-normal">{{ chats[0].character.name }}</h2>
+      <h2 class="category min-w-0 flex-1 truncate font-normal">
+        <a class="hover:text-bright" [routerLink]="['/characters', chats[0].character.id]">{{ chats[0].character.name }}</a>
+      </h2>
       <a
         class="text-dim hover:text-bright"
         title="New chat"

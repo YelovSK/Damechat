@@ -9,7 +9,13 @@
   />
 
   <header class="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-3 bg-inherit text-xs text-dim pointer-fine:flex-nowrap">
-    <strong class="max-w-1/2 shrink-0 truncate text-sm text-bright">{{ author().name }}</strong>
+    <strong class="max-w-1/2 shrink-0 truncate text-sm text-bright">
+      @if (authorLink(); as link) {
+        <a class="hover:underline" [routerLink]="link">{{ author().name }}</a>
+      } @else {
+        {{ author().name }}
+      }
+    </strong>
     <span>#{{ position() }}</span>
     @if (message().generation; as generation) {
       <app-reply-stats class="min-w-0" [generation]="generation" [color]="color()" />
