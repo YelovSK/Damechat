@@ -16,5 +16,5 @@
 }
 
 @if (layout.details()) {
-  <button type="button" class="action ml-auto max-lg:hidden" [attr.aria-pressed]="layout.showsDetails()" (click)="layout.toggleDetails()">details</button>
+  <button type="button" class="action ml-auto max-lg:hidden" (click)="layout.toggleDetails()">{{ layout.showsDetails() ? 'hide details' : 'show details' }}</button>
 }
