@@ -2,6 +2,10 @@
 
 A small self-hosted chat app for role play with language models. One user, any OpenAI-compatible API, no plugins.
 
+![A chat with its branches and settings next to it](docs/chat.png)
+
+<img src="docs/chats.png" width="77%" alt="All chats by character, with their branches as trees"> <img src="docs/phone.png" width="22%" alt="A chat on a phone">
+
 - Chats are trees. Rerolls and branches share their history, and every branch knows where it split off.
 - Several models can answer the same message at once, as alternates to swipe through.
 - The server writes the replies, so closing the browser doesn't interrupt them.
@@ -14,13 +18,7 @@ A small self-hosted chat app for role play with language models. One user, any O
 
 ## Running
 
-Copy `docker-compose.yml` to the machine it should run on. The image is private, so log in once with a GitHub token (classic) that has the `read:packages` scope:
-
-```
-docker login ghcr.io -u <GitHub user>
-```
-
-Then start it, and run the same again to update:
+Copy `docker-compose.yml` to the machine it should run on and start it. Run the same again to update:
 
 ```
 docker compose pull
@@ -95,3 +93,7 @@ A `Message` points to its parent. A `Branch` is a named pointer to its latest me
 4. The finished message is saved, then `SummaryWorker` checks whether the history has outgrown its summary.
 
 To add something to the prompt, add a block to `PromptBuilder.SystemBlocks`.
+
+## License
+
+[MIT](LICENSE)
