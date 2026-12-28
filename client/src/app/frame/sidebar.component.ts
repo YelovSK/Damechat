@@ -3,7 +3,6 @@ import { Component, inject } from '@angular/core';
 import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
-import { ChatSession } from '@app/state/chat-session';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,7 +12,6 @@ import { ChatSession } from '@app/state/chat-session';
 })
 export class SidebarComponent {
   protected readonly list = inject(ChatList);
-  protected readonly session = inject(ChatSession);
   protected readonly actions = inject(ChatActions);
 
   protected readonly pages = [

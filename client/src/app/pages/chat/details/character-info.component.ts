@@ -43,6 +43,14 @@ export class CharacterInfoComponent {
   });
 
   constructor() {
-    effect(() => void this.api.characters.get(this.characterId()).then((character) => this.character.set(character)));
+    effect((onCleanup) => {
+      let isOutdated = false;
+      onCleanup(() => (isOutdated = true));
+      void this.api.characters.get(this.characterId()).then((character) => {
+        if (!isOutdated) {
+          this.character.set(character);
+        }
+      });
+    });
   }
 }

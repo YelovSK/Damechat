@@ -1,9 +1,15 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
-import type { Branch, Chat, Message } from '@app/api/models';
+import type { Branch, BranchHistory, Chat, Message } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
 import { ChatList } from './chat-list';
 import { EMPTY_HISTORY, idBefore, join } from './history';
+
+interface OpenedChat {
+  chat: Chat;
+  branchId: number;
+  history: BranchHistory;
+}
 
 /** The open branch, kept in step with the server. */
 @Injectable({ providedIn: 'root' })
@@ -14,6 +20,10 @@ export class ChatSession {
 
   // Counts what was asked for, so that answers overtaken by something newer can be told apart.
   private request = 0;
+
+  /** The chat on its way. Until it's here, the one before it stays open. */
+  private readonly opening = signal<Promise<OpenedChat> | null>(null);
+  readonly isOpening = computed(() => this.opening() !== null);
 
   readonly chat = signal<Chat | null>(null);
   readonly branchId = signal<number | null>(null);
@@ -48,23 +58,35 @@ export class ChatSession {
   async open(chatId: number, branchId: number | null): Promise<void> {
     const current = this.chat();
     if (current?.id === chatId) {
+      this.opening.set(null);
       this.branchId.set(branchId ?? latestBranch(current).id);
       return this.reload();
     }
 
-    this.clear();
-    const request = ++this.request;
-    const chat = await this.api.get(chatId);
-    if (request === this.request) {
-      this.chat.set(chat);
-      this.branchId.set(branchId ?? latestBranch(chat).id);
-      await this.load(chat, null);
+    const opening = this.fetch(chatId, branchId);
+    this.opening.set(opening);
+    try {
+      const opened = await opening;
+      if (this.opening() === opening) {
+        this.close();
+        this.branchId.set(opened.branchId);
+        this.show(opened.chat, opened.history);
+      }
+    } catch (error) {
+      if (this.opening() === opening) {
+        this.close();
+      }
+      throw error;
     }
   }
 
   close(): void {
     this.request++;
-    this.clear();
+    this.stream.close();
+    this.opening.set(null);
+    this.chat.set(null);
+    this.branchId.set(null);
+    this.history.set(EMPTY_HISTORY);
   }
 
   /** Fetches the chat and the messages after the given one. Usually only the last message can have changed. */
@@ -134,6 +156,12 @@ export class ChatSession {
     await this.reload();
   }
 
+  private async fetch(chatId: number, branchId: number | null): Promise<OpenedChat> {
+    const chat = await this.api.get(chatId);
+    const id = branchId ?? latestBranch(chat).id;
+    return { chat, branchId: id, history: await this.api.getHistory(id, null) };
+  }
+
   private async load(loadingChat: Chat | Promise<Chat>, after: number | null): Promise<void> {
     const request = ++this.request;
     const [chat, history] = await Promise.all([loadingChat, this.api.getHistory(this.branchId()!, after)]);
@@ -146,16 +174,13 @@ export class ChatSession {
       return this.load(chat, null);
     }
 
-    this.chat.set(chat);
-    this.history.set(joined);
-    this.stream.follow(history.messages.filter((message) => message.status === 'generating').map((message) => message.id));
+    this.show(chat, joined);
   }
 
-  private clear(): void {
-    this.stream.close();
-    this.chat.set(null);
-    this.branchId.set(null);
-    this.history.set(EMPTY_HISTORY);
+  private show(chat: Chat, history: BranchHistory): void {
+    this.chat.set(chat);
+    this.history.set(history);
+    this.stream.follow(history.messages.filter((message) => message.status === 'generating').map((message) => message.id));
   }
 }
 

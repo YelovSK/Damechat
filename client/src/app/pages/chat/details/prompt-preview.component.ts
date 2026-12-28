@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, linkedSignal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
 import type { Prompt } from '@app/api/models';
 import { ChatSession } from '@app/state/chat-session';
@@ -37,7 +37,7 @@ export class PromptPreviewComponent {
   private readonly api = inject(ChatApi);
   private readonly session = inject(ChatSession);
   protected readonly models = inject(ModelSelection);
-  protected readonly prompt = signal<Prompt | null>(null);
+  protected readonly prompt = linkedSignal<number | null, Prompt | null>({ source: this.session.branchId, computation: () => null });
 
   constructor() {
     effect((onCleanup) => {
