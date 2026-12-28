@@ -18,13 +18,13 @@ public class SillyTavernTests : ApiTest
     [Fact]
     public async Task BringsACharacterWithItsChats()
     {
-        var summary = await ImportAsync("Mira.png", Card, ("a.jsonl", Chat), ("a - Branch #1.jsonl", Branch), ("bad.jsonl", "nope"));
+        var summary = await ImportAsync("Mira.png", Card, ("a.jsonl", Answered.Replace("One", "Zero")), ("a - Branch #1.jsonl", Branch), ("bad.jsonl", "nope"));
 
         Assert.Equal((true, 1), (summary.IsNewCharacter, summary.Chats));
         Assert.Equal(["bad.jsonl"], summary.UnreadableChats);
 
         var listed = Assert.Single(await GetAsync<List<ChatListItem>>("/chats"));
-        Assert.Equal([("Main", 1, 0), ("Branch #1", 2, 1)], listed.Branches.Select(branch => (branch.Name, branch.MessageCount, branch.ForkPosition)));
+        Assert.Equal([("Main", 2, 0), ("Branch #1", 2, 1)], listed.Branches.Select(branch => (branch.Name, branch.MessageCount, branch.ForkPosition)));
 
         var chat = await GetChatAsync(listed.Id);
         Assert.Equal(("Mira", "Tom"), (chat.Character.Name, chat.Persona?.Name));

@@ -31,10 +31,14 @@ public static class ChatMerger
 
         var tree = new TreeBuilder(chat, new Macros(character.Name, userName));
         var lines = new List<StoryLine>();
-        foreach (var file in files.OrderBy(file => file.BranchName is not null).ThenBy(file => file.EndedAt))
-        {
-            var path = tree.Add(file.Messages);
+        var paths = files
+            .OrderBy(file => file.BranchName is not null)
+            .ThenBy(file => file.EndedAt)
+            .Select(file => (File: file, Path: tree.Add(file.Messages)))
+            .ToList();
 
+        foreach (var (file, path) in paths.Where(line => !paths.Exists(other => EndsInSwipeOf(line.Path, other.Path))))
+        {
             // The files do name their parent, but SillyTavern reuses names, so those can even form a loop.
             // On a tie the newest wins, because people tend to branch off the branch they are in.
             var parent = lines.AsEnumerable().Reverse().MaxBy(line => line.SharedLength(path));
@@ -57,6 +61,20 @@ public static class ChatMerger
             : null;
 
         return chat;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="other"/> goes on from the last reply of <paramref name="path"/> or an alternate of it.
+    /// The reply can then be found among the swipes there, so it needs no branch.
+    /// </summary>
+    private static bool EndsInSwipeOf(List<Message> path, List<Message> other)
+    {
+        if (other.Count <= path.Count)
+            return false;
+
+        var last = path[^1];
+        var counterpart = other[path.Count - 1];
+        return last.Role == MessageRole.Assistant && counterpart.Role == MessageRole.Assistant && last.Parent == counterpart.Parent;
     }
 
     private sealed record StoryLine(Branch Branch, List<Message> Path)

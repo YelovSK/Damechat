@@ -18,14 +18,29 @@ public class ChatMergerTests
         var chat = Assert.Single(Merge(
             ("Mira - 1 - Branch #2.jsonl", [BranchHeader, Greeting, User("One", 1), Reply("A", 2), User("Three", 5)]),
             ("Mira - 1 - Branch #1.jsonl", [BranchHeader, Greeting, User("One", 1), Reply("A", 2), User("Two", 4)]),
-            ("Mira - 1.jsonl", [Header, Greeting, User("One", 1), Reply("B", 9)])));
+            ("Mira - 1.jsonl", [Header, Greeting, User("One", 1), Reply("B", 8), User("Zero", 9)])));
 
         Assert.Equal(["Main", "Branch #1", "Branch #2"], chat.Branches.Select(branch => branch.Name));
         Assert.Equal([null, chat.Branches[0], chat.Branches[1]], chat.Branches.Select(branch => branch.ParentBranch));
-        Assert.Equal(["Hi, Tom.", "Mira nods.", "One", "B", "A", "Two", "Three"], chat.Messages.Select(message => message.Content));
+        Assert.Equal(["Hi, Tom.", "Mira nods.", "One", "B", "Zero", "A", "Two", "Three"], chat.Messages.Select(message => message.Content));
         Assert.Equal(["Hi, Tom.", "One", "A", "Three"], PathTo(chat.Branches[2].HeadMessage));
         Assert.Equal(("One", "tom"), (chat.Title, chat.Persona?.Name));
         Assert.Equal(new DateTime(2026, 6, 12, 10, 9, 0, DateTimeKind.Utc), chat.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData("A", new[] { "A", "B" })]
+    [InlineData("B", new[] { "B" })]
+    public void AFileThatOnlyAddsASwipeIsNoBranch(string lastReply, string[] swipes)
+    {
+        var chat = Assert.Single(Merge(
+            ("Mira - 1.jsonl", [Header, Greeting, User("One", 1), Reply(lastReply, 2)]),
+            ("Mira - 1 - Branch #1.jsonl", [BranchHeader, Greeting, User("One", 1), Reply("B", 3), User("Two", 4)])));
+
+        var branch = Assert.Single(chat.Branches);
+        Assert.Equal(("Branch #1", null), (branch.Name, branch.ParentBranch));
+        Assert.Equal(["Hi, Tom.", "One", "B", "Two"], PathTo(branch.HeadMessage));
+        Assert.Equal(swipes, chat.Messages.Where(message => message.Parent?.Content == "One").Select(message => message.Content));
     }
 
     [Fact]
