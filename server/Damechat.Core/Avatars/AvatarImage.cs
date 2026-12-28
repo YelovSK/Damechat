@@ -52,6 +52,9 @@ public static class AvatarImage
             Height = height,
             ResizeMode = CropScaleMode.Crop,
             Anchor = CropAnchor.Top,
+            // The defaults draw dark outlines around bright shapes, which stand out at this size.
+            Interpolation = InterpolationSettings.Hermite,
+            Sharpen = false,
             // Above the default, as the thumbnail has already lost some quality.
             EncoderOptions = new WebpLossyEncoderOptions(90),
         };
