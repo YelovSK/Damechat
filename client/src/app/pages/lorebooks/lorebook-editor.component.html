@@ -1,9 +1,12 @@
 @if (lorebook(); as lorebook) {
   <form class="page" (ngSubmit)="save(lorebook)">
-    <label class="field">
-      Name
-      <input class="input" name="name" required [(ngModel)]="lorebook.name" />
-    </label>
+    <div class="flex items-end gap-3">
+      <label class="field min-w-0 flex-1">
+        Name
+        <input class="input" name="name" required [(ngModel)]="lorebook.name" />
+      </label>
+      <button type="button" class="action py-1 pointer-coarse:-mr-2" (click)="delete(lorebook)">delete</button>
+    </div>
 
     @for (entry of lorebook.entries; track entry) {
       <app-panel [heading]="entry.title || 'Entry ' + ($index + 1)" [note]="entry.isEnabled ? '' : 'disabled'">
@@ -29,10 +32,10 @@
       </app-panel>
     }
 
-    <div class="flex items-center gap-3">
+    <button type="button" class="button justify-self-start" (click)="addEntry(lorebook)">Add entry</button>
+
+    <div class="page-footer">
       <button type="submit" class="button-primary">Save</button>
-      <button type="button" class="button" (click)="addEntry(lorebook)">Add entry</button>
-      <button type="button" class="action ml-auto" (click)="delete(lorebook)">delete lorebook</button>
     </div>
   </form>
 }

@@ -102,6 +102,11 @@
   @apply mx-auto grid w-full max-w-4xl grid-cols-1 gap-4 p-4;
 }
 
+/* The end of a page that stays in view while the rest scrolls. Makes up for the page's padding. */
+@utility page-footer {
+  @apply sticky bottom-0 -mx-4 -mb-4 border-t border-line bg-background px-4 py-2;
+}
+
 @utility link {
   @apply text-accent hover:underline;
 }
