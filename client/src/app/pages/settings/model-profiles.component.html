@@ -1,31 +1,22 @@
 @for (profile of store.modelProfiles(); track profile.id) {
-  <div class="border-b border-line py-1">
-    <div class="flex flex-wrap items-baseline gap-x-3">
-      <span class="text-bright">{{ profile.name }}</span>
-      @if (profile.isDefault) {
-        <span class="tag" title="Replies when no model is picked">default</span>
-      }
-      <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ profile.model }}</span>
-      @if (draft()?.id === profile.id) {
-        <button type="button" class="action" (click)="draft.set(null)">close</button>
-      } @else {
-        <button type="button" class="action" (click)="edit(profile)">edit</button>
-        @if (!profile.isDefault) {
-          <button type="button" class="action" (click)="makeDefault(profile)">make default</button>
-        }
-        <button type="button" class="action" (click)="delete(profile)">delete</button>
-      }
-    </div>
+  <app-settings-row [name]="profile.name" [details]="profile.model" [defaultHint]="profile.isDefault ? 'Replies when no model is picked' : null">
     @if (draft()?.id === profile.id) {
+      <ng-template appRowAction="close" (run)="draft.set(null)" />
       <ng-container [ngTemplateOutlet]="editor" />
+    } @else {
+      <ng-template appRowAction="edit" (run)="edit(profile)" />
+      @if (!profile.isDefault) {
+        <ng-template appRowAction="make default" (run)="makeDefault(profile)" />
+      }
+      <ng-template appRowAction="delete" (run)="delete(profile)" />
     }
-  </div>
+  </app-settings-row>
 }
 
 @if (draft()?.id === null) {
   <ng-container [ngTemplateOutlet]="editor" />
 } @else if (!draft()) {
-  <button type="button" class="action mt-2" [disabled]="store.connections().length === 0" (click)="add()">add model</button>
+  <button type="button" class="action mt-2 pointer-coarse:-ml-2" [disabled]="store.connections().length === 0" (click)="add()">add model</button>
 }
 
 <ng-template #editor>

@@ -1,32 +1,23 @@
 @for (preset of store.presets(); track preset.id) {
-  <div class="border-b border-line py-1">
-    <div class="flex flex-wrap items-baseline gap-x-3">
-      <span class="text-bright">{{ preset.name }}</span>
-      @if (preset.isDefault) {
-        <span class="tag" title="Used by chats that haven't picked a preset">default</span>
-      }
-      <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ preset.instructions }}</span>
-      @if (draft()?.id === preset.id) {
-        <button type="button" class="action" (click)="draft.set(null)">close</button>
-      } @else {
-        <button type="button" class="action" (click)="edit(preset)">edit</button>
-        <button type="button" class="action" (click)="copy(preset)">copy</button>
-        @if (!preset.isDefault) {
-          <button type="button" class="action" (click)="makeDefault(preset)">make default</button>
-          <button type="button" class="action" (click)="delete(preset)">delete</button>
-        }
-      }
-    </div>
+  <app-settings-row [name]="preset.name" [details]="preset.instructions" [defaultHint]="preset.isDefault ? 'Used by chats that haven\'t picked a preset' : null">
     @if (draft()?.id === preset.id) {
+      <ng-template appRowAction="close" (run)="draft.set(null)" />
       <ng-container [ngTemplateOutlet]="editor" />
+    } @else {
+      <ng-template appRowAction="edit" (run)="edit(preset)" />
+      <ng-template appRowAction="copy" (run)="copy(preset)" />
+      @if (!preset.isDefault) {
+        <ng-template appRowAction="make default" (run)="makeDefault(preset)" />
+        <ng-template appRowAction="delete" (run)="delete(preset)" />
+      }
     }
-  </div>
+  </app-settings-row>
 }
 
 @if (draft()?.id === null) {
   <ng-container [ngTemplateOutlet]="editor" />
 } @else if (!draft()) {
-  <button type="button" class="action mt-2" (click)="add()">add preset</button>
+  <button type="button" class="action mt-2 pointer-coarse:-ml-2" (click)="add()">add preset</button>
 }
 
 <ng-template #editor>

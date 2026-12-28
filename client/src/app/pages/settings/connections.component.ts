@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Connection, ConnectionInput } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
+import { RowActionDirective, SettingsRowComponent } from './settings-row.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends ConnectionInput {
@@ -12,7 +13,7 @@ interface Draft extends ConnectionInput {
 
 @Component({
   selector: 'app-connections',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, RowActionDirective, SettingsRowComponent],
   templateUrl: './connections.component.html',
 })
 export class ConnectionsComponent {

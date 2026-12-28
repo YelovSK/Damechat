@@ -1,34 +1,25 @@
 @for (persona of store.personas(); track persona.id) {
-  <div class="border-b border-line py-1">
-    <div class="flex items-center gap-3">
-      <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
-      <span class="min-w-0 truncate text-bright">{{ persona.name }}</span>
-      @if (persona.isDefault) {
-        <span class="tag" title="Used for new chats">default</span>
-      }
-      <span class="flex-1"></span>
-      @if (draft()?.id === persona.id) {
-        <button type="button" class="action" (click)="draft.set(null)">close</button>
-      } @else {
-        <button type="button" class="action" (click)="edit(persona)">edit</button>
-        @if (persona.isDefault) {
-          <button type="button" class="action" (click)="removeDefault(persona)">remove default</button>
-        } @else {
-          <button type="button" class="action" (click)="makeDefault(persona)">make default</button>
-        }
-        <button type="button" class="action" (click)="delete(persona)">delete</button>
-      }
-    </div>
+  <app-settings-row [name]="persona.name" [defaultHint]="persona.isDefault ? 'Used for new chats' : null">
+    <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
     @if (draft()?.id === persona.id) {
+      <ng-template appRowAction="close" (run)="draft.set(null)" />
       <ng-container [ngTemplateOutlet]="editor" />
+    } @else {
+      <ng-template appRowAction="edit" (run)="edit(persona)" />
+      @if (persona.isDefault) {
+        <ng-template appRowAction="remove default" (run)="removeDefault(persona)" />
+      } @else {
+        <ng-template appRowAction="make default" (run)="makeDefault(persona)" />
+      }
+      <ng-template appRowAction="delete" (run)="delete(persona)" />
     }
-  </div>
+  </app-settings-row>
 }
 
 @if (draft()?.id === null) {
   <ng-container [ngTemplateOutlet]="editor" />
 } @else if (!draft()) {
-  <button type="button" class="action mt-2" (click)="add()">add persona</button>
+  <button type="button" class="action mt-2 pointer-coarse:-ml-2" (click)="add()">add persona</button>
 }
 
 <ng-template #editor>

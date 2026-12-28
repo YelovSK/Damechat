@@ -6,6 +6,7 @@ import type { ModelInfo, ModelProfile, ModelProfileInput } from '@app/api/models
 import { Dialogs } from '@app/ui/dialogs';
 import { Toasts } from '@app/ui/toasts';
 import { ModelFieldComponent } from './model-field.component';
+import { RowActionDirective, SettingsRowComponent } from './settings-row.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
@@ -15,7 +16,7 @@ interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
 
 @Component({
   selector: 'app-model-profiles',
-  imports: [FormsModule, ModelFieldComponent, NgTemplateOutlet],
+  imports: [FormsModule, ModelFieldComponent, NgTemplateOutlet, RowActionDirective, SettingsRowComponent],
   templateUrl: './model-profiles.component.html',
 })
 export class ModelProfilesComponent {

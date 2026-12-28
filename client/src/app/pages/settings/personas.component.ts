@@ -6,6 +6,7 @@ import type { Persona, PersonaInput } from '@app/api/models';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { Dialogs } from '@app/ui/dialogs';
 import { FileButtonComponent } from '@app/ui/file-button.component';
+import { RowActionDirective, SettingsRowComponent } from './settings-row.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends PersonaInput {
@@ -16,7 +17,7 @@ interface Draft extends PersonaInput {
 
 @Component({
   selector: 'app-personas',
-  imports: [AvatarComponent, FileButtonComponent, FormsModule, NgTemplateOutlet],
+  imports: [AvatarComponent, FileButtonComponent, FormsModule, NgTemplateOutlet, RowActionDirective, SettingsRowComponent],
   templateUrl: './personas.component.html',
 })
 export class PersonasComponent {

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Preset, PresetInput } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
+import { RowActionDirective, SettingsRowComponent } from './settings-row.component';
 import { SettingsStore } from './settings.store';
 
 interface Draft extends PresetInput {
@@ -12,7 +13,7 @@ interface Draft extends PresetInput {
 
 @Component({
   selector: 'app-presets',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, RowActionDirective, SettingsRowComponent],
   templateUrl: './presets.component.html',
 })
 export class PresetsComponent {

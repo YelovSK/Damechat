@@ -1,25 +1,19 @@
 @for (connection of store.connections(); track connection.id) {
-  <div class="border-b border-line py-1">
-    <div class="flex flex-wrap items-baseline gap-x-3">
-      <span class="text-bright">{{ connection.name }}</span>
-      <span class="min-w-0 flex-1 truncate text-xs text-dim">{{ connection.baseUrl }} · {{ connection.hasApiKey ? 'key saved' : 'no key' }}</span>
-      @if (draft()?.id === connection.id) {
-        <button type="button" class="action" (click)="draft.set(null)">close</button>
-      } @else {
-        <button type="button" class="action" (click)="edit(connection)">edit</button>
-        <button type="button" class="action" (click)="delete(connection)">delete</button>
-      }
-    </div>
+  <app-settings-row [name]="connection.name" [details]="connection.baseUrl + ' · ' + (connection.hasApiKey ? 'key saved' : 'no key')">
     @if (draft()?.id === connection.id) {
+      <ng-template appRowAction="close" (run)="draft.set(null)" />
       <ng-container [ngTemplateOutlet]="editor" />
+    } @else {
+      <ng-template appRowAction="edit" (run)="edit(connection)" />
+      <ng-template appRowAction="delete" (run)="delete(connection)" />
     }
-  </div>
+  </app-settings-row>
 }
 
 @if (draft()?.id === null) {
   <ng-container [ngTemplateOutlet]="editor" />
 } @else if (!draft()) {
-  <button type="button" class="action mt-2" (click)="add()">add connection</button>
+  <button type="button" class="action mt-2 pointer-coarse:-ml-2" (click)="add()">add connection</button>
 }
 
 <ng-template #editor>
