@@ -74,10 +74,10 @@ interface ChatWithBranches {
                     <button type="button" class="action" (click)="actions.deleteBranch(chat(), branch)">delete</button>
                   }
                 </span>
-                <span class="ml-auto shrink-0 text-dim">
-                  {{ branch.messageCount }} {{ branch.messageCount === 1 ? 'message' : 'messages' }}
+                <span class="ml-auto flex shrink-0 gap-[1ch] text-dim">
+                  {{ branch.messageCount }} {{ branch.messageCount === 1 ? 'msg' : 'msgs' }}
                   @if (branch.parentBranchId !== null) {
-                    <span [title]="'Splits off after message #' + branch.forkPosition">· {{ branch.messageCount - branch.forkPosition }} new</span>
+                    <span class="@max-[20rem]:hidden" [title]="'Splits off after message #' + branch.forkPosition">· {{ branch.messageCount - branch.forkPosition }} new</span>
                   }
                 </span>
                 <span class="hidden shrink-0 text-dim @lg:inline" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">· {{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>

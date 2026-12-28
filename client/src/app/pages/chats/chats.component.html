@@ -4,41 +4,36 @@
   <div class="grid grid-cols-1 gap-2">
     @for (chats of found(); track chats[0].character.id) {
       @let character = chats[0].character;
-      <section class="flex border border-line bg-surface">
-        <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
-          <app-avatar class="h-20 w-16 text-2xl" [name]="character.name" [url]="character.thumbnailUrl" />
-        </a>
-        <div class="min-w-0 flex-1 px-3 py-1.5">
-          <div class="flex items-baseline gap-3">
-            <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
-            <a class="action ml-auto shrink-0 text-xs" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
-          </div>
-          <ul>
-            @for (chat of chats; track chat.id) {
-              <li class="border-t border-line py-1">
-                <div class="group/chat flex flex-wrap items-baseline gap-x-3">
-                  <a class="link min-w-0 flex-1 truncate pointer-coarse:py-2" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
-                  <!-- On touch screens they would take the title's space. The sidebar has them too. -->
-                  <span class="flex gap-2 text-xs opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 pointer-coarse:hidden">
-                    <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
-                    <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
-                  </span>
-                  <span class="text-right text-xs text-dim">
-                    @if (chat.branches.length === 1) {
-                      {{ chat.branches[0].messageCount }} {{ chat.branches[0].messageCount === 1 ? 'message' : 'messages' }} ·
-                    }
-                    <span [title]="chat.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ chat.updatedAt | date: 'yyyy-MM-dd' }}</span>
-                  </span>
-                </div>
-                @if (chat.branches.length > 1) {
-                  <app-chat-branches [chat]="chat" />
-                } @else if (chat.branches[0].preview) {
-                  <a class="block truncate text-xs hover:text-bright" [routerLink]="['/chats', chat.id]" [title]="chat.branches[0].preview" tabindex="-1">{{ chat.branches[0].preview }}</a>
-                }
-              </li>
-            }
-          </ul>
+      <section class="border border-line bg-surface">
+        <div class="flex items-center gap-3 pr-3">
+          <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
+            <app-avatar class="h-15 w-10 text-lg" [name]="character.name" [url]="character.thumbnailUrl" />
+          </a>
+          <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
+          <a class="action ml-auto shrink-0 text-xs pointer-coarse:-mr-2" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
         </div>
+        <ul class="px-3 pb-1.5">
+          @for (chat of chats; track chat.id) {
+            <li class="group/chat grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-x-2 border-t border-line py-1 pointer-coarse:py-2">
+              <a class="link col-span-3 truncate sm:col-span-1" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
+              <!-- Without the space for them, the sidebar still has them. -->
+              <span class="hidden gap-2 text-xs opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 sm:flex pointer-coarse:hidden">
+                <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
+                <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
+              </span>
+              <span class="col-start-4 text-right text-xs text-dim" [title]="chat.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ chat.updatedAt | date: 'yyyy-MM-dd' }}</span>
+              @if (chat.branches.length > 1) {
+                <app-chat-branches class="col-span-full" [chat]="chat" />
+              } @else {
+                @let branch = chat.branches[0];
+                <span class="col-start-4 row-start-2 text-right text-xs text-dim sm:col-start-3 sm:row-start-1">
+                  {{ branch.messageCount }} {{ branch.messageCount === 1 ? 'msg' : 'msgs' }}<span class="max-sm:hidden"> ·</span>
+                </span>
+                <a class="col-span-3 col-start-1 row-start-2 truncate text-xs hover:text-bright sm:col-span-full" [routerLink]="['/chats', chat.id]" [title]="branch.preview" tabindex="-1">{{ branch.preview }}</a>
+              }
+            </li>
+          }
+        </ul>
       </section>
     } @empty {
       @if (query()) {
