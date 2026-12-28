@@ -40,6 +40,25 @@ public class ChatMergerTests
     }
 
     [Fact]
+    public void ChatsWithoutDatesStayApart()
+    {
+        const string undated = """{"mes":"Hey"}""";
+
+        Assert.Equal(2, Merge(("a.jsonl", [Header, undated]), ("b.jsonl", [Header, undated])).Count);
+        Assert.Equal(2, Merge(("a.jsonl", [Header, undated, User("One", 1)]), ("b.jsonl", [Header, undated, User("One", 2)])).Count);
+    }
+
+    [Theory]
+    [InlineData("1781258707123", 2026)]
+    [InlineData("9223372036854775807", 1970)]
+    public void UnderstandsNumericDates(string date, int year)
+    {
+        var chat = Assert.Single(Merge(("a.jsonl", [Header, $$"""{"mes":"Hey","send_date":{{date}}}"""])));
+
+        Assert.Equal(year, chat.CreatedAt.Year);
+    }
+
+    [Fact]
     public void KeepsHowRepliesWereMade()
     {
         var chat = Assert.Single(Merge(("a.jsonl",

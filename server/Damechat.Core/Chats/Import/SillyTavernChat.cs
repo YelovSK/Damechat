@@ -16,7 +16,8 @@ public sealed record ImportedMessage(MessageRole Role, IReadOnlyList<ImportedTex
 /// A branch is a file of its own that repeats everything before the split.
 /// </summary>
 /// <param name="BranchName">Null for the original chat.</param>
-public sealed partial record SillyTavernChat(string? BranchName, string? UserName, IReadOnlyList<ImportedMessage> Messages)
+/// <param name="IsDated">Whether any message has a date. If not, <see cref="StartedAt"/> says nothing.</param>
+public sealed partial record SillyTavernChat(string? BranchName, string? UserName, IReadOnlyList<ImportedMessage> Messages, bool IsDated)
 {
     private static readonly string[] DateFormats =
     [
@@ -36,7 +37,8 @@ public sealed partial record SillyTavernChat(string? BranchName, string? UserNam
             return null;
 
         var messages = new List<ImportedMessage>();
-        var date = DateTime.UnixEpoch;
+        var firstDate = rest.Select(line => Date(line)).FirstOrDefault(date => date is not null);
+        var date = firstDate ?? DateTime.UnixEpoch;
         foreach (var line in rest)
         {
             date = Date(line) ?? date;
@@ -45,7 +47,7 @@ public sealed partial record SillyTavernChat(string? BranchName, string? UserNam
 
         var userName = rest.FirstOrDefault(line => line.Flag("is_user")).Text("name");
         var branchName = metadata.Text("main_chat").Length > 0 ? ShortName(fileName) : null;
-        return new SillyTavernChat(branchName, userName.Length > 0 ? userName : null, messages);
+        return new SillyTavernChat(branchName, userName.Length > 0 ? userName : null, messages, firstDate is not null);
     }
 
     private DateTime PickedAt(Index index)
@@ -126,6 +128,10 @@ public sealed partial record SillyTavernChat(string? BranchName, string? UserNam
     /// <summary>The format has changed over the years, and files keep the one they were written with.</summary>
     private static DateTime? Date(JsonElement parent, string name = "send_date")
     {
+        const long maxUnixMilliseconds = 253_402_300_799_999;
+        if (parent.LongNumber(name) is { } milliseconds)
+            return milliseconds is > 0 and <= maxUnixMilliseconds ? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds).UtcDateTime : null;
+
         const DateTimeStyles styles = DateTimeStyles.AssumeLocal | DateTimeStyles.AdjustToUniversal;
         var text = parent.Text(name);
         return DateTime.TryParse(text, CultureInfo.InvariantCulture, styles, out var date)

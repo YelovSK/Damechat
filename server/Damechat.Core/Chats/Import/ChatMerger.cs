@@ -9,12 +9,12 @@ public static class ChatMerger
 {
     private const string MainBranchName = "Main";
 
-    /// <summary>One chat for all files with the same start. Each file becomes a branch.</summary>
+    /// <summary>One chat for all files with the same start. Each file becomes a branch. Undated files stay on their own.</summary>
     public static List<Chat> Merge(IEnumerable<SillyTavernChat> files, Character character, IReadOnlyCollection<Persona> personas) =>
     [
         .. files
             .Where(file => file.Messages.Count > 0)
-            .GroupBy(file => file.StartedAt)
+            .GroupBy(file => (file.StartedAt, Undated: file.IsDated ? null : file))
             .Select(group => MergeChat([.. group], character, personas)),
     ];
 

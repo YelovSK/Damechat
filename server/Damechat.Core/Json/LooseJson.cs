@@ -15,6 +15,9 @@ internal static class LooseJson
         public int? Number(string name)
             => parent.Find(name, JsonValueKind.Number) is { } value && value.TryGetInt32(out var number) ? number : null;
 
+        public long? LongNumber(string name)
+            => parent.Find(name, JsonValueKind.Number) is { } value && value.TryGetInt64(out var number) ? number : null;
+
         public JsonElement? Object(string name) => parent.Find(name, JsonValueKind.Object);
 
         public IEnumerable<JsonElement> Items(string name)
