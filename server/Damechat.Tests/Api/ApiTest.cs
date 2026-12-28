@@ -102,6 +102,12 @@ public abstract class ApiTest : IAsyncLifetime
         return started.MessageIds;
     }
 
-    protected async Task<string> WaitForRepliesAsync(StartedReplies replies)
-        => await Http.GetStringAsync($"/api/replies/stream?{string.Join('&', replies.MessageIds.Select(id => $"id={id}"))}");
+    protected async Task WaitForRepliesAsync(StartedReplies replies)
+    {
+        using var stream = await OpenStreamAsync(replies);
+        await stream.ReadToEndAsync();
+    }
+
+    protected async Task<StreamReader> OpenStreamAsync(StartedReplies replies)
+        => new(await Http.GetStreamAsync($"/api/replies/stream?{string.Join('&', replies.MessageIds.Select(id => $"id={id}"))}"));
 }

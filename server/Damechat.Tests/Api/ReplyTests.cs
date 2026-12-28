@@ -71,11 +71,16 @@ public class ReplyTests : ApiTest
         var started = await StartAsync();
 
         await UntilAsync(() => Task.FromResult(!Model.Requests.IsEmpty));
-        var stream = WaitForRepliesAsync(started);
-        gate.SetResult();
-        var events = await stream;
+        using var stream = await OpenStreamAsync(started);
+        string? line;
+        do
+            line = await stream.ReadLineAsync();
+        while (line is not null && !line.Contains("Hello"));
+        Assert.NotNull(line);
 
-        Assert.Contains("Hello", events);
+        gate.SetResult();
+        var events = await stream.ReadToEndAsync();
+
         Assert.Contains(" from a", events);
         Assert.EndsWith($$"""event: end{{"\n"}}data: {"messageId":{{started.MessageIds[0]}},"content":"","reasoning":""}""", events.TrimEnd());
         Assert.Equal(MessageStatus.Complete, (await GetMessagesAsync(_branch))[^1].Status);
