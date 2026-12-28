@@ -1,19 +1,22 @@
 @if (character(); as character) {
   <form class="page" (ngSubmit)="save(character)">
-    <div class="flex items-end gap-4">
+    <div class="flex gap-4">
       @if (character.avatarUrl; as url) {
-        <img class="w-40 border border-line" [src]="url" alt="" />
+        <img class="w-40 self-start border border-line" [src]="url" alt="" />
       }
-      <div class="grid flex-1 gap-2">
-        <label class="field">
+      <div class="flex min-w-0 flex-1 flex-col items-start gap-3">
+        <label class="field w-full">
           Name
           <input class="input" name="name" required [(ngModel)]="character.name" />
         </label>
+        <a class="button" [routerLink]="['/characters', character.id, 'chat']">Start chat</a>
         <app-file-button
+          class="mt-auto pointer-coarse:-ml-2"
           accept="image/png,image/jpeg,image/webp"
           [label]="character.avatarUrl ? 'change avatar' : 'add avatar'"
           (picked)="setAvatar(character, $event[0])"
         />
+        <button type="button" class="action pointer-coarse:-ml-2" (click)="delete(character)">delete</button>
       </div>
     </div>
 
@@ -56,10 +59,9 @@
       }
     </app-panel>
 
-    <div class="flex items-center gap-3">
+    <!-- Always in reach, because the page is long. -->
+    <div class="sticky bottom-0 -mx-4 -mb-4 border-t border-line bg-background px-4 py-2">
       <button type="submit" class="button-primary">Save</button>
-      <a class="button" [routerLink]="['/characters', character.id, 'chat']">Start chat</a>
-      <button type="button" class="action ml-auto" (click)="delete(character)">delete character</button>
     </div>
   </form>
 }
