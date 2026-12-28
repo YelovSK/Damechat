@@ -5,6 +5,20 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- Not Alpine: the image codecs need glibc. -->
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
+    <ContainerRepository>yelovsk/damechat</ContainerRepository>
+    <!-- Mounted data folders usually belong to root. -->
+    <ContainerUser>root</ContainerUser>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="8080" />
+    <ContainerEnvironmentVariable Include="DatabasePath" Value="/data/damechat.db" />
+    <ContainerPort Include="8080" Type="tcp" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Damechat.Core\Damechat.Core.csproj" />
   </ItemGroup>

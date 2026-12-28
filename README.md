@@ -27,7 +27,12 @@ docker compose pull
 docker compose up -d
 ```
 
-Every push to `main` that passes the tests publishes a new image. To build it yourself instead, run `docker build -t ghcr.io/yelovsk/damechat:latest .`.
+Every push to `main` that passes the tests publishes a new image. To build it yourself instead, install what [development](#development) needs, start Docker, and run:
+
+```
+cd client && pnpm install && pnpm build
+cd ../server && dotnet publish Damechat.Server --os linux -t:PublishContainer -p:ContainerRepository=ghcr.io/yelovsk/damechat
+```
 
 Open port 8080, add a connection and a model under Settings, and set a default model.
 

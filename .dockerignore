@@ -1,9 +1,0 @@
-**/bin
-**/obj
-**/node_modules
-**/dist
-**/.angular
-**/*.db*
-server/Damechat.Server/avatars
-server/Damechat.Server/keys
-.git
