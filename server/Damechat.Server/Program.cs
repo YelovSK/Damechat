@@ -42,7 +42,7 @@ services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
 });
 
-// The timeout covers the wait for the first byte, which slow local models can take minutes for. Streams may run longer.
+// The timeout covers the wait for the first byte, which slow local models can take minutes for, and then for each next part of a stream.
 services.AddHttpClient<ICompletionClient, OpenAiClient>(client => client.Timeout = TimeSpan.FromMinutes(5));
 
 services.AddScoped<MeteredCompletions>();

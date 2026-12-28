@@ -22,12 +22,21 @@ public sealed class OpenAiClient(HttpClient http) : ICompletionClient
 
         using var response = await SendAsync(request, ct);
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
-        await using var events = SseParser.Create(stream, (_, data) => ParseChunk(data)).EnumerateAsync(ct).GetAsyncEnumerator(ct);
 
-        while (await TranslateErrorsAsync(async () => await events.MoveNextAsync(), ct))
+        // The client's own timeout ends with the headers.
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        await using var events = SseParser.Create(stream, (_, data) => ParseChunk(data)).EnumerateAsync(stall.Token).GetAsyncEnumerator(stall.Token);
+
+        while (await TranslateErrorsAsync(MoveNextAsync, ct))
         {
             if (events.Current.Data is { } chunk)
                 yield return chunk;
+        }
+
+        async Task<bool> MoveNextAsync()
+        {
+            stall.CancelAfter(http.Timeout);
+            return await events.MoveNextAsync();
         }
     }
 

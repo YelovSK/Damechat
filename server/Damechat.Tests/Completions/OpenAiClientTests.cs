@@ -1,3 +1,4 @@
+using System.IO.Pipelines;
 using System.Net;
 using System.Text.Json;
 using Damechat.Core.Connections;
@@ -83,6 +84,21 @@ public class OpenAiClientTests
     }
 
     [Fact]
+    public async Task GivesUpOnStalledStreams()
+    {
+        var pipe = new Pipe();
+        await pipe.Writer.WriteAsync("data: {\"choices\":[{\"delta\":{\"content\":\"Hey\"}}]}\n\n"u8.ToArray());
+        var handler = new StubHandler(HttpStatusCode.OK, new StreamContent(pipe.Reader.AsStream()));
+        var client = new OpenAiClient(new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(500) });
+
+        await using var chunks = client.StreamAsync(Profile, [new PromptMessage(PromptRole.System, "Hi")], default).GetAsyncEnumerator();
+
+        Assert.True(await chunks.MoveNextAsync());
+        var exception = await Assert.ThrowsAsync<CompletionException>(async () => await chunks.MoveNextAsync());
+        Assert.Contains("too long", exception.Message);
+    }
+
+    [Fact]
     public async Task ListsModels()
     {
         var handler = new StubHandler(HttpStatusCode.OK, """{"data":[{"id":"b"},{"id":"a","name":"A","context_length":1000}]}""");
@@ -104,8 +120,12 @@ public class OpenAiClientTests
         return chunks;
     }
 
-    private sealed class StubHandler(HttpStatusCode status, string response) : HttpMessageHandler
+    private sealed class StubHandler(HttpStatusCode status, HttpContent response) : HttpMessageHandler
     {
+        public StubHandler(HttpStatusCode status, string response) : this(status, new StringContent(response))
+        {
+        }
+
         public string? Url { get; private set; }
         public string? Authorization { get; private set; }
         public string? Body { get; private set; }
@@ -115,7 +135,7 @@ public class OpenAiClientTests
             Url = request.RequestUri!.ToString();
             Authorization = request.Headers.Authorization?.ToString();
             Body = request.Content is null ? null : await request.Content.ReadAsStringAsync(ct);
-            return new HttpResponseMessage(status) { Content = new StringContent(response) };
+            return new HttpResponseMessage(status) { Content = response };
         }
     }
 }
