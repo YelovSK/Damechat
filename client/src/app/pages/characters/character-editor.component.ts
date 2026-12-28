@@ -25,14 +25,14 @@ export class CharacterEditorComponent {
   protected readonly character = signal<Character | null>(null);
   protected readonly lorebooks = signal<LorebookListItem[]>([]);
 
-  protected readonly textFields: { key: TextField; label: string }[] = [
+  protected readonly textFields: { key: TextField; label: string; note?: string }[] = [
     { key: 'description', label: 'Description' },
     { key: 'personality', label: 'Personality' },
     { key: 'scenario', label: 'Scenario' },
     { key: 'exampleDialogue', label: 'Example dialogue' },
-    { key: 'instructions', label: "Instructions (replace the preset's, {{original}} inserts them)" },
-    { key: 'postHistoryInstructions', label: "Post-history instructions (replace the preset's)" },
-    { key: 'creatorNotes', label: 'Creator notes (never sent)' },
+    { key: 'instructions', label: 'Instructions', note: "replace the preset's, {{original}} inserts them" },
+    { key: 'postHistoryInstructions', label: 'Post-history instructions', note: "replace the preset's" },
+    { key: 'creatorNotes', label: 'Creator notes', note: 'never sent' },
   ];
 
   constructor() {

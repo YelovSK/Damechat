@@ -18,13 +18,17 @@
     </div>
 
     @for (field of textFields; track field.key) {
-      <label class="field">
-        {{ field.label }}
-        <textarea class="input field-sizing-content min-h-20" [name]="field.key" [(ngModel)]="character[field.key]"></textarea>
-      </label>
+      <app-panel [heading]="field.label" [note]="field.note ?? ''" [rememberAs]="'character-panel-' + field.key">
+        <textarea
+          class="input block field-sizing-content min-h-20"
+          [name]="field.key"
+          [attr.aria-label]="field.label"
+          [(ngModel)]="character[field.key]"
+        ></textarea>
+      </app-panel>
     }
 
-    <app-panel heading="Greetings" [note]="character.greetings.length + ''">
+    <app-panel heading="Greetings" rememberAs="character-panel-greetings" [note]="character.greetings.length + ''">
       <div class="grid gap-3">
         @for (greeting of character.greetings; track $index) {
           <div>
@@ -41,7 +45,7 @@
       </div>
     </app-panel>
 
-    <app-panel heading="Lorebooks" [note]="character.lorebookIds.length + ''">
+    <app-panel heading="Lorebooks" rememberAs="character-panel-lorebooks" [note]="character.lorebookIds.length + ''">
       @for (lorebook of lorebooks(); track lorebook.id) {
         <label class="check">
           <input type="checkbox" [checked]="character.lorebookIds.includes(lorebook.id)" (change)="toggleLorebook(character, lorebook.id)" />
