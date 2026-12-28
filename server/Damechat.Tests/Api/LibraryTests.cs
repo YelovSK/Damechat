@@ -121,6 +121,20 @@ public class LibraryTests : ApiTest
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/characters/{chat.Character.Id}");
     }
 
+    [Theory]
+    [InlineData(4_000, 4_000)]
+    [InlineData(1_000, null)]
+    public async Task ProfilesNeedRoomForThePrompt(int contextTokens, int? maxOutputTokens)
+    {
+        await CreateProfileAsync("a");
+        var connection = Assert.Single(await GetAsync<List<ConnectionDto>>("/connections"));
+
+        await AssertStatusAsync(HttpStatusCode.BadRequest, HttpMethod.Post, "/model-profiles",
+            new { name = "b", model = "b", connectionId = connection.Id, contextTokens, maxOutputTokens });
+
+        Assert.Single(await GetAsync<List<ModelProfileDto>>("/model-profiles"));
+    }
+
     [Fact]
     public async Task InvalidInputIsRejected()
     {

@@ -88,6 +88,9 @@ public static class ModelProfileEndpoints
         profile.Temperature = input.Temperature;
         profile.TopP = input.TopP;
         profile.ExtraBody = input.ExtraBody?.GetRawText();
+        if (profile.PromptTokenBudget <= 0)
+            return Error.Invalid("The reply would take up the whole context. Raise the context size or lower the output limit.");
+
         await db.SaveChangesAsync();
         return ToDto(profile, await GetDefaultIdAsync(db));
     }
