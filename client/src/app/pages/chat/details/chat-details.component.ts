@@ -1,8 +1,10 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { LibraryApi } from '@app/api/library.api';
 import type { Chat, Persona } from '@app/api/models';
+import { ChatBranchesComponent } from '@app/pages/chats/chat-branches.component';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatSession } from '@app/state/chat-session';
+import { PanelComponent } from '@app/ui/panel.component';
 import { TabDirective, TabsComponent } from '@app/ui/tabs.component';
 import { CharacterInfoComponent } from './character-info.component';
 import { ChatSetupComponent } from './chat-setup.component';
@@ -11,7 +13,7 @@ import { SummariesComponent } from './summaries.component';
 
 @Component({
   selector: 'app-chat-details',
-  imports: [CharacterInfoComponent, ChatSetupComponent, PromptPreviewComponent, SummariesComponent, TabDirective, TabsComponent],
+  imports: [CharacterInfoComponent, ChatBranchesComponent, ChatSetupComponent, PanelComponent, PromptPreviewComponent, SummariesComponent, TabDirective, TabsComponent],
   host: { class: 'flex flex-col' },
   template: `
     <app-tabs class="flex-1">
@@ -21,6 +23,11 @@ import { SummariesComponent } from './summaries.component';
             <h2 class="min-w-0 flex-1 wrap-anywhere">{{ chat().title ?? 'New chat' }}</h2>
             <button type="button" class="action" (click)="actions.rename(chat())">rename</button>
           </div>
+          @if (chat().branches.length > 1) {
+            <app-panel heading="Branches" [note]="'' + chat().branches.length" rememberAs="chat.branches">
+              <app-chat-branches [chat]="chat()" [current]="session.branchId()" />
+            </app-panel>
+          }
           <app-chat-setup
             [personas]="personas()"
             [personaId]="chat().persona?.id ?? null"

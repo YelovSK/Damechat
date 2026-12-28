@@ -41,7 +41,7 @@ public class BranchTests : ApiTest
         chat = await GetChatAsync(chat.Id);
         Assert.Equal("One", chat.Title);
         var branch = chat.Branches.Single(b => b.Id == side);
-        Assert.Equal(("Something else", main, firstReply, 3, 5), (branch.Name, branch.ParentBranchId, branch.ForkMessageId, branch.ForkPosition, branch.MessageCount));
+        Assert.Equal(("Something else", main, firstReply, 3, 5, "Hello from model"), (branch.Name, branch.ParentBranchId, branch.ForkMessageId, branch.ForkPosition, branch.MessageCount, branch.Preview));
     }
 
     [Fact]

@@ -190,6 +190,8 @@ export interface Branch {
   forkPosition: number;
   headMessageId: number | null;
   messageCount: number;
+  /** The beginning of the latest message. */
+  preview: string;
   createdAt: string;
   updatedAt: string;
 }

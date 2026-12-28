@@ -33,6 +33,7 @@ public sealed record ParticipantDto(int Id, string Name, string? ThumbnailUrl);
 
 /// <param name="ForkMessageId">The last message shared with the parent branch. Null if they differ from the start.</param>
 /// <param name="ForkPosition">How many messages are shared with the parent branch.</param>
+/// <param name="Preview">The beginning of the latest message.</param>
 public sealed record BranchDto(
     int Id,
     string? Name,
@@ -41,6 +42,7 @@ public sealed record BranchDto(
     int ForkPosition,
     int? HeadMessageId,
     int MessageCount,
+    string Preview,
     DateTime CreatedAt,
     DateTime UpdatedAt);
 

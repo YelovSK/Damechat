@@ -1,41 +1,48 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ChatListItem } from '@app/api/models';
+import type { BranchListItem } from '@app/api/models';
+import { ChatActions } from '@app/state/chat-actions';
 
-/** The branches of a chat as a tree, with what sets them apart in columns next to it. */
+interface ChatWithBranches {
+  id: number;
+  branches: readonly BranchListItem[];
+}
+
+/** The branches of a chat as a tree, each with its latest message underneath. */
 @Component({
   selector: 'app-chat-branches',
-  imports: [DatePipe, NgTemplateOutlet, RouterLink],
-  host: { class: 'block text-xs' },
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, DatePipe, NgTemplateOutlet, RouterLink],
+  host: { class: 'block text-xs @container' },
   // Lines that lead from a branch to those that split off from it.
   styles: `
     .child {
       position: relative;
-      padding-left: 1.25rem;
+      padding-left: 1rem;
     }
 
     .child::before {
       content: '';
       position: absolute;
-      left: 0.25rem;
+      left: 0.2rem;
       top: 0;
-      width: 0.75rem;
-      height: 0.75rem;
+      width: 0.65rem;
+      height: 0.8125rem;
       border: solid var(--color-line-strong);
       border-width: 0 0 1px 1px;
     }
 
     @media (pointer: coarse) {
       .child::before {
-        height: 1.125rem;
+        height: 0.9375rem;
       }
     }
 
     .child:not(:last-child)::after {
       content: '';
       position: absolute;
-      left: 0.25rem;
+      left: 0.2rem;
       top: 0;
       bottom: 0;
       border-left: 1px solid var(--color-line-strong);
@@ -48,16 +55,56 @@ import type { ChatListItem } from '@app/api/models';
       <ul>
         @for (branch of branches; track branch.id) {
           <li [class.child]="branch.parentBranchId">
-            <div class="flex items-baseline gap-3 py-0.5 text-dim pointer-coarse:py-2">
-              <a class="min-w-0 truncate text-text sm:max-w-1/2 sm:shrink-0 hover:text-bright hover:underline" [routerLink]="['/chats', chat().id, branch.id]" [title]="branch.name ?? 'New branch'">{{
-                branch.name ?? 'New branch'
-              }}</a>
-              @if (branch.parentBranchId) {
-                <span class="shrink-0 max-sm:hidden" [title]="'Splits off after message ' + branch.forkPosition">from #{{ branch.forkPosition }}</span>
+            <div class="group/branch py-1 pointer-coarse:py-1.5">
+              <div class="flex items-baseline gap-2">
+                <a
+                  class="min-w-0 truncate font-bold hover:underline"
+                  [class]="branch.id === current() ? 'text-accent' : 'text-bright'"
+                  [routerLink]="['/chats', chat().id, branch.id]"
+                  [title]="branch.name ?? 'New branch'"
+                  [attr.aria-current]="branch.id === current() ? 'page' : null"
+                  >{{ branch.name ?? 'New branch' }}</a
+                >
+                @if (current() === null && branch.id === latestId()) {
+                  <span class="tag shrink-0">latest</span>
+                }
+                <span class="hidden shrink-0 gap-2 opacity-0 group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 @lg:flex pointer-coarse:hidden">
+                  <button type="button" class="action" (click)="actions.renameBranch(branch)">rename</button>
+                  @if (chat().branches.length > 1) {
+                    <button type="button" class="action" (click)="actions.deleteBranch(chat(), branch)">delete</button>
+                  }
+                </span>
+                <span class="ml-auto shrink-0 text-dim">
+                  {{ branch.messageCount }} {{ branch.messageCount === 1 ? 'message' : 'messages' }}
+                  @if (branch.parentBranchId !== null) {
+                    <span [title]="'Splits off after message #' + branch.forkPosition">· {{ branch.messageCount - branch.forkPosition }} new</span>
+                  }
+                </span>
+                <span class="hidden shrink-0 text-dim @lg:inline" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">· {{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>
+                <button
+                  type="button"
+                  class="-my-1.5 -mr-2 shrink-0 px-2 py-1.5 text-dim opacity-0 hover:text-bright group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 aria-expanded:opacity-100 @lg:pointer-fine:hidden pointer-coarse:opacity-100"
+                  [attr.aria-label]="'Options for ' + (branch.name ?? 'New branch')"
+                  [cdkMenuTriggerFor]="menu"
+                >⋯</button>
+                <ng-template #menu>
+                  <div class="menu" cdkMenu>
+                    <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="actions.renameBranch(branch)">Rename</button>
+                    @if (chat().branches.length > 1) {
+                      <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="actions.deleteBranch(chat(), branch)">Delete</button>
+                    }
+                  </div>
+                </ng-template>
+              </div>
+              @if (branch.preview) {
+                <a
+                  class="block truncate hover:text-bright"
+                  [routerLink]="['/chats', chat().id, branch.id]"
+                  [title]="branch.preview"
+                  tabindex="-1"
+                  >{{ branch.preview }}</a
+                >
               }
-              <span class="min-w-0 flex-1 truncate max-sm:hidden">{{ branch.preview }}</span>
-              <span class="ml-auto shrink-0">{{ branch.messageCount }} {{ branch.messageCount === 1 ? 'message' : 'messages' }}</span>
-              <span class="shrink-0 max-sm:hidden" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>
             </div>
             @if (childrenByParent().get(branch.id); as children) {
               <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: children }" />
@@ -69,6 +116,15 @@ import type { ChatListItem } from '@app/api/models';
   `,
 })
 export class ChatBranchesComponent {
-  readonly chat = input.required<ChatListItem>();
+  protected readonly actions = inject(ChatActions);
+
+  readonly chat = input.required<ChatWithBranches>();
+  /** The open branch. When omitted, the most recently updated branch is marked instead. */
+  readonly current = input<number | null>(null);
+
   protected readonly childrenByParent = computed(() => Map.groupBy(this.chat().branches, (branch) => branch.parentBranchId));
+  protected readonly latestId = computed(() => {
+    const branches = this.chat().branches;
+    return branches.length > 0 ? branches.reduce((latest, branch) => (branch.updatedAt > latest.updatedAt ? branch : latest)).id : null;
+  });
 }

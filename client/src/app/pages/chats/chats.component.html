@@ -15,11 +15,11 @@
           </div>
           <ul>
             @for (chat of chats; track chat.id) {
-              <li class="group border-t border-line py-1">
-                <div class="flex flex-wrap items-baseline gap-x-3">
+              <li class="border-t border-line py-1">
+                <div class="group/chat flex flex-wrap items-baseline gap-x-3">
                   <a class="link min-w-0 flex-1 truncate pointer-coarse:py-2" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
                   <!-- On touch screens they would take the title's space. The sidebar has them too. -->
-                  <span class="flex gap-2 text-xs opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:hidden">
+                  <span class="flex gap-2 text-xs opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 pointer-coarse:hidden">
                     <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
                     <button type="button" class="action" (click)="actions.delete(chat)">delete</button>
                   </span>
@@ -32,8 +32,8 @@
                 </div>
                 @if (chat.branches.length > 1) {
                   <app-chat-branches [chat]="chat" />
-                } @else {
-                  <p class="truncate text-xs text-dim">{{ chat.branches[0].preview }}</p>
+                } @else if (chat.branches[0].preview) {
+                  <a class="block truncate text-xs hover:text-bright" [routerLink]="['/chats', chat.id]" [title]="chat.branches[0].preview" tabindex="-1">{{ chat.branches[0].preview }}</a>
                 }
               </li>
             }

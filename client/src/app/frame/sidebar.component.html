@@ -33,18 +33,22 @@
               >{{ chat.title ?? 'New chat' }}</a
             >
             @if (chat.branches.length > 1) {
-              <button
-                type="button"
-                class="-mx-1 px-1 text-xs text-dim hover:text-bright pointer-coarse:px-3 pointer-coarse:py-2"
-                [title]="isExpanded(chat) ? 'Hide branches' : 'Show branches'"
-                [attr.aria-label]="chat.branches.length + ' branches'"
-                [attr.aria-expanded]="isExpanded(chat)"
-                (click)="toggle(chat)"
-              >
+              <span class="shrink-0 text-xs text-dim" [title]="chat.branches.length + ' branches'">
+                <svg class="inline size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true">
+                  <circle cx="3" cy="2.5" r="1.5" />
+                  <circle cx="3" cy="9.5" r="1.5" />
+                  <circle cx="9" cy="3.5" r="1.5" />
+                  <path d="M3 4v4M9 5c0 2-6 1-6 3" />
+                </svg>
                 {{ chat.branches.length }}
-              </button>
+              </span>
             }
-            <button type="button" class="text-dim hover:text-bright pointer-coarse:px-3 pointer-coarse:py-2" [attr.aria-label]="'Options for ' + (chat.title ?? 'New chat')" [cdkMenuTriggerFor]="menu">⋯</button>
+            <button
+              type="button"
+              class="text-dim opacity-0 hover:text-bright group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:opacity-100"
+              [attr.aria-label]="'Options for ' + (chat.title ?? 'New chat')"
+              [cdkMenuTriggerFor]="menu"
+            >⋯</button>
             <ng-template #menu>
               <div class="menu" cdkMenu>
                 <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="actions.rename(chat)">Rename</button>
@@ -52,9 +56,6 @@
               </div>
             </ng-template>
           </div>
-          @if (chat.branches.length > 1 && isExpanded(chat)) {
-            <app-branch-tree [chat]="chat" [current]="session.branchId()" />
-          }
         </li>
       }
     </ul>

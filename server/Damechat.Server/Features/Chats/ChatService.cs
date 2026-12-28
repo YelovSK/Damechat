@@ -72,16 +72,14 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     {
         var chat = await db.Chats
             .AsNoTracking()
-            .Include(c => c.Branches.OrderBy(b => b.Id))
-            .SingleOrDefaultAsync(c => c.Id == id, ct);
-
-        if (chat is null)
-            return NotFound;
-
-        var participants = await db.Chats
             .Where(c => c.Id == id)
             .Select(c => new
             {
+                c.Id,
+                c.Title,
+                c.PresetId,
+                c.CreatedAt,
+                c.UpdatedAt,
                 Character = new ParticipantDto(
                     c.CharacterId,
                     c.Character!.Name,
@@ -92,22 +90,34 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
                         c.Persona.Id,
                         c.Persona.Name,
                         AvatarHttp.PersonaThumbnailUrl(c.Persona.Id, c.Persona.Avatar == null ? null : c.Persona.Avatar.FileName)),
+                Branches = c.Branches
+                    .OrderBy(b => b.Id)
+                    .Select(b => new
+                    {
+                        Branch = b,
+                        // A reply is empty until it's finished, and stays so if it failed.
+                        Latest = (b.HeadMessage!.Content == "" ? b.HeadMessage.Parent!.Content : b.HeadMessage.Content).Substring(0, MessagePreview.Length),
+                    })
+                    .ToList(),
             })
-            .SingleAsync(ct);
+            .SingleOrDefaultAsync(ct);
+
+        if (chat is null)
+            return NotFound;
 
         var cost = await db.Messages.Where(m => m.ChatId == id).SumAsync(m => m.Generation!.Cost, ct);
         var tree = await db.LoadTreeAsync(id, ct);
-        var branches = chat.Branches.ToDictionary(b => b.Id);
+        var branches = chat.Branches.ToDictionary(b => b.Branch.Id, b => b.Branch);
         return new ChatDto(
             chat.Id,
             chat.Title,
-            participants.Character,
-            participants.Persona,
+            chat.Character,
+            chat.Persona,
             chat.PresetId,
             cost ?? 0,
             chat.CreatedAt,
             chat.UpdatedAt,
-            [.. chat.Branches.Select(branch => ToDto(branch, branches, tree))]);
+            [.. chat.Branches.Select(b => ToDto(b.Branch, b.Latest, branches, tree))]);
     }
 
     public async Task<Result<NewChatDto>> GetNewAsync(int characterId, int? personaId, CancellationToken ct)
@@ -178,7 +188,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
     private static IEnumerable<string> ExpandGreetings(Character character, Persona? persona)
         => character.Greetings.Select(new Macros(character.Name, persona?.Name).Expand);
 
-    private static BranchDto ToDto(Branch branch, Dictionary<int, Branch> branches, MessageTree tree)
+    private static BranchDto ToDto(Branch branch, string? latest, Dictionary<int, Branch> branches, MessageTree tree)
     {
         var fork = BranchFork.Of(branch, branches, tree);
         return new BranchDto(
@@ -189,6 +199,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             fork.Position,
             branch.HeadMessageId,
             tree.PositionOf(branch.HeadMessageId),
+            MessagePreview.From(latest ?? ""),
             branch.CreatedAt,
             branch.UpdatedAt);
     }
