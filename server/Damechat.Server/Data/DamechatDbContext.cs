@@ -75,6 +75,8 @@ public sealed class DamechatDbContext(DbContextOptions<DamechatDbContext> option
         model.Entity<Message>(message =>
         {
             message.HasOne(m => m.Parent).WithMany().HasForeignKey(m => m.ParentId).OnDelete(DeleteBehavior.NoAction);
+            // Everything a MessageTree needs, so that loading one doesn't read the messages themselves.
+            message.HasIndex(m => new { m.ChatId, m.ParentId, m.Role, m.Position });
             message.ComplexProperty(m => m.Generation, generation => generation.ToJson());
         });
 

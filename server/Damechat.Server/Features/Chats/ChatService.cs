@@ -42,7 +42,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             .ToListAsync(ct);
 
         // One tree for all chats, since paths never leave their chat.
-        var tree = await db.Messages.Where(m => db.Branches.Any(b => b.ChatId == m.ChatId && b.ParentBranchId != null)).ToTreeAsync(ct);
+        var tree = await db.Messages.Where(m => db.Branches.Where(b => b.ParentBranchId != null).Select(b => b.ChatId).Contains(m.ChatId)).ToTreeAsync(ct);
         var branches = chats.SelectMany(c => c.Branches).ToDictionary(b => b.Branch.Id, b => b.Branch);
         return
         [
