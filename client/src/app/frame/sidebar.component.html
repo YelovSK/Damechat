@@ -1,6 +1,6 @@
 <div class="border-b border-line px-3 pt-3 pb-2">
   <a routerLink="/chats" class="text-lg font-bold text-bright">dame<span class="text-accent">chat</span></a>
-  <nav class="mt-1 flex flex-wrap gap-x-2 text-xs">
+  <nav class="mt-1 flex max-w-xs flex-wrap justify-between gap-x-2 text-xs">
     @for (page of pages; track page.path) {
       <a class="text-dim hover:text-bright pointer-coarse:py-2" [routerLink]="page.path" routerLinkActive="text-accent!" [routerLinkActiveOptions]="isOnPage" ariaCurrentWhenActive="page">{{ page.label }}</a>
     }

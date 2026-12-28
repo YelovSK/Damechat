@@ -18,7 +18,7 @@ export class SidebarComponent {
 
   protected readonly pages = [
     { path: '/chats', label: 'Chats' },
-    { path: '/characters', label: 'Characters' },
+    { path: '/characters', label: 'Chars' },
     { path: '/lorebooks', label: 'Lore' },
     { path: '/stats', label: 'Stats' },
     { path: '/settings', label: 'Settings' },
