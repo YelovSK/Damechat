@@ -64,7 +64,7 @@ services.AddSingleton<SummaryQueue>();
 services.AddHostedService<SummaryWorker>();
 
 // Doesn't touch reply streams, which would arrive in larger pieces.
-services.AddResponseCompression();
+services.AddResponseCompression(options => options.EnableForHttps = true);
 services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 
