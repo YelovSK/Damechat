@@ -33,9 +33,10 @@ export class ModelSelection {
     this.profiles.set(await this.api.modelProfiles.list());
   }
 
+  /** Adds a model to the active ones or takes it out. Without any left, the default is active again. */
   toggle(id: number): void {
-    const picked = this.pickedIds();
-    this.picked.set(picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id]);
+    const active = this.active().map((profile) => profile.id);
+    this.picked.set(active.includes(id) ? active.filter((other) => other !== id) : [...active, id]);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.picked()));
   }
 
