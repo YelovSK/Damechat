@@ -6,13 +6,14 @@ public readonly record struct MessageNode(int Id, int? ParentId, MessageRole Rol
 public sealed class MessageTree
 {
     private readonly Dictionary<int, MessageNode> _nodes;
-    private readonly ILookup<int?, MessageNode> _children;
 
     public MessageTree(IEnumerable<MessageNode> nodes)
     {
         _nodes = nodes.ToDictionary(node => node.Id);
-        _children = _nodes.Values.OrderBy(node => node.Id).ToLookup(node => node.ParentId);
     }
+
+    // Only on demand, because walking up doesn't need it.
+    private ILookup<int?, MessageNode> Children => field ??= _nodes.Values.OrderBy(node => node.Id).ToLookup(node => node.ParentId);
 
     public bool Contains(int id) => _nodes.ContainsKey(id);
 
@@ -49,7 +50,7 @@ public sealed class MessageTree
         while (pending.TryPop(out var current))
         {
             subtree.Add(current);
-            foreach (var child in _children[current])
+            foreach (var child in Children[current])
                 pending.Push(child.Id);
         }
 
@@ -84,5 +85,5 @@ public sealed class MessageTree
         => node.Role == MessageRole.Assistant && (node.ParentId is not { } parent || path.Contains(parent));
 
     private IEnumerable<int> AssistantChildren(int? parentId)
-        => _children[parentId].Where(child => child.Role == MessageRole.Assistant).Select(child => child.Id);
+        => Children[parentId].Where(child => child.Role == MessageRole.Assistant).Select(child => child.Id);
 }
