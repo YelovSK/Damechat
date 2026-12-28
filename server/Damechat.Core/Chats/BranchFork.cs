@@ -19,8 +19,8 @@ public readonly record struct BranchFork(int? ParentBranchId, int? MessageId, in
         {
             var parent = branches[id];
             var message = tree.CommonAncestor(branch.HeadMessageId, parent.HeadMessageId);
-            var position = tree.PathTo(message).Count;
-            if (parent.ParentBranchId is not { } next || position > tree.PathTo(tree.CommonAncestor(parent.HeadMessageId, branches[next].HeadMessageId)).Count)
+            var position = tree.PositionOf(message);
+            if (parent.ParentBranchId is not { } next || position > tree.PositionOf(tree.CommonAncestor(parent.HeadMessageId, branches[next].HeadMessageId)))
                 return new BranchFork(id, message, position);
 
             id = next;

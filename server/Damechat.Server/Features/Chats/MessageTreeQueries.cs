@@ -10,7 +10,7 @@ public static class MessageTreeQueries
         => db.Messages.Where(m => m.ChatId == chatId).ToTreeAsync(ct);
 
     public static async Task<MessageTree> ToTreeAsync(this IQueryable<Message> messages, CancellationToken ct)
-        => new(await messages.Select(m => new MessageNode(m.Id, m.ParentId, m.Role)).ToListAsync(ct));
+        => new(await messages.Select(m => new MessageNode(m.Id, m.ParentId, m.Role, m.Position)).ToListAsync(ct));
 
     // EF.Parameter sends the ids as one JSON parameter. A path can have more messages than SQLite allows parameters.
     public static IQueryable<Message> WithIds(this IQueryable<Message> messages, IEnumerable<int> ids)

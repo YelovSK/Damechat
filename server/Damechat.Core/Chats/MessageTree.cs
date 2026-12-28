@@ -1,6 +1,6 @@
 namespace Damechat.Core.Chats;
 
-public readonly record struct MessageNode(int Id, int? ParentId, MessageRole Role);
+public readonly record struct MessageNode(int Id, int? ParentId, MessageRole Role, int Position);
 
 /// <summary>The shape of a chat without its text, which is all that navigating and pruning branches needs.</summary>
 public sealed class MessageTree
@@ -17,6 +17,9 @@ public sealed class MessageTree
     public bool Contains(int id) => _nodes.ContainsKey(id);
 
     public int? ParentOf(int id) => _nodes[id].ParentId;
+
+    /// <summary>How long the path to <paramref name="id"/> is. Zero for null.</summary>
+    public int PositionOf(int? id) => id is { } message ? _nodes[message].Position : 0;
 
     /// <summary>Ids from the root to <paramref name="id"/>, both included. Empty for null.</summary>
     public List<int> PathTo(int? id)
@@ -56,14 +59,15 @@ public sealed class MessageTree
     /// <summary>The last message both paths share, or null when they differ from the start.</summary>
     public int? CommonAncestor(int? first, int? second)
     {
-        var shared = PathTo(first).ToHashSet();
-        for (var current = second; current is { } step; current = _nodes[step].ParentId)
+        while (first != second)
         {
-            if (shared.Contains(step))
-                return step;
+            if (PositionOf(first) >= PositionOf(second))
+                first = ParentOf(first!.Value);
+            else
+                second = ParentOf(second!.Value);
         }
 
-        return null;
+        return first;
     }
 
     /// <summary>Messages no branch needs. Unpicked alternates along a branch are still needed, since they can be swiped to.</summary>

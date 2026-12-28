@@ -188,7 +188,7 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             fork.MessageId,
             fork.Position,
             branch.HeadMessageId,
-            tree.PathTo(branch.HeadMessageId).Count,
+            tree.PositionOf(branch.HeadMessageId),
             branch.CreatedAt,
             branch.UpdatedAt);
     }

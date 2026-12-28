@@ -8,8 +8,8 @@ public class BranchForkTests
     //        │        └ 6
     //        └ 7
     private static readonly MessageTree Tree = new(
-        new (int Id, int? Parent)[] { (1, null), (2, 1), (3, 2), (4, 3), (5, 4), (6, 4), (7, 2) }
-            .Select(node => new MessageNode(node.Id, node.Parent, MessageRole.User)));
+        new (int Id, int? Parent, int Position)[] { (1, null, 1), (2, 1, 2), (3, 2, 3), (4, 3, 4), (5, 4, 5), (6, 4, 5), (7, 2, 3) }
+            .Select(node => new MessageNode(node.Id, node.Parent, MessageRole.User, node.Position)));
 
     [Theory]
     [InlineData(6, 2, 4)]
