@@ -7,10 +7,16 @@ export interface ProseSpan {
 }
 
 export interface Paragraph {
-  source: string;
+  /** Where it starts in the whole text. */
+  start: number;
+  spans: ProseSpan[];
+}
+
+export interface Prose {
+  text: string;
   /** Whether text without any markup counts as spoken. */
   isPlainDialogue: boolean;
-  spans: ProseSpan[];
+  paragraphs: Paragraph[];
 }
 
 const ITALIC = 1;
@@ -31,16 +37,46 @@ interface Mark {
  * Tells dialogue from narration in the two styles role play is written in: "Hi," she said, or *She waves.* Hi!
  * Text in asterisks is narration in both. The rest is narration only if there are quotes to tell it apart from.
  *
- * Takes over the paragraphs that haven't changed since `previous`, which are most of them while a reply is streaming in.
+ * Continues from `previous` if the text only got longer, as it does while a reply is streaming in.
  */
-export function parseProse(text: string, previous: readonly Paragraph[] = []): Paragraph[] {
-  const isPlainDialogue = !/["“]/.test(text);
-  return text.split(/\n\s*\n/).map((source, index) => {
-    const known = previous[index];
-    return known?.source === source && known.isPlainDialogue === isPlainDialogue
-      ? known
-      : { source, isPlainDialogue, spans: parseParagraph(source, isPlainDialogue) };
-  });
+export function parseProse(text: string, previous?: Prose): Prose {
+  // Slicing and comparing is a lot faster than startsWith.
+  if (!previous || text.slice(0, previous.text.length) !== previous.text) {
+    return parseFrom(0, text, !hasQuote(text), []);
+  }
+
+  if (previous.isPlainDialogue && hasQuote(text.slice(previous.text.length))) {
+    return parseFrom(0, text, false, []);
+  }
+  const finished = finishedParagraphs(previous);
+  return parseFrom(previous.paragraphs[finished.length].start, text, previous.isPlainDialogue, finished);
+}
+
+/** The paragraphs that stay the same no matter what text comes next. */
+function finishedParagraphs({ text, paragraphs }: Prose): Paragraph[] {
+  // The blank lines between two paragraphs can still grow until the second one has some text.
+  const isLastBlank = isBlank(text.slice(paragraphs.at(-1)!.start));
+  return paragraphs.slice(0, isLastBlank && paragraphs.length > 1 ? -2 : -1);
+}
+
+/** Parses the text from `start` on and adds it to the paragraphs before that. */
+function parseFrom(start: number, text: string, isPlainDialogue: boolean, paragraphs: Paragraph[]): Prose {
+  const rest = text.slice(start);
+  let end = 0;
+  for (const blankLines of rest.matchAll(/\n\s*\n/g)) {
+    add(end, blankLines.index);
+    end = blankLines.index + blankLines[0].length;
+  }
+  add(end, rest.length);
+  return { text, isPlainDialogue, paragraphs };
+
+  function add(from: number, to: number): void {
+    paragraphs.push({ start: start + from, spans: parseParagraph(rest.slice(from, to), isPlainDialogue) });
+  }
+}
+
+function hasQuote(text: string): boolean {
+  return /["“]/.test(text);
 }
 
 function parseParagraph(text: string, isPlainDialogue: boolean): ProseSpan[] {
@@ -164,6 +200,6 @@ function findMarks(text: string): Mark[] {
 }
 
 /** Also true for the empty string, which is what comes before and after the text. */
-function isBlank(char: string): boolean {
-  return char.trim() === '';
+function isBlank(text: string): boolean {
+  return text.trim() === '';
 }

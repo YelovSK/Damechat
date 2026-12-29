@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Paragraph, parseProse } from './prose.ts';
+import { type Paragraph, parseProse, type Prose } from './prose.ts';
 
 /** Dialogue in <>, italics in //, bold in __, paragraphs separated by |. */
 function render(text: string): string {
-  return parseProse(text).map(renderParagraph).join('|');
+  return parseProse(text).paragraphs.map(renderParagraph).join('|');
 }
 
 function renderParagraph({ spans }: Paragraph): string {
@@ -62,11 +62,11 @@ for (const [name, text, expected] of cases) {
 
 test('text that streams in looks the same as if it were parsed at once', () => {
   for (const [, text] of cases) {
-    let paragraphs: Paragraph[] = [];
+    let prose: Prose | undefined;
     for (let length = 0; length <= text.length; length++) {
       const written = text.slice(0, length);
-      paragraphs = parseProse(written, paragraphs);
-      assert.deepEqual(paragraphs, parseProse(written));
+      prose = parseProse(written, prose);
+      assert.deepEqual(prose, parseProse(written));
     }
   }
 });
@@ -74,6 +74,6 @@ test('text that streams in looks the same as if it were parsed at once', () => {
 test('only paragraphs that changed are parsed again', () => {
   const before = parseProse('"Hi."\n\nShe wa');
   const after = parseProse('"Hi."\n\nShe waits.', before);
-  assert.equal(after[0], before[0]);
-  assert.notEqual(after[1], before[1]);
+  assert.equal(after.paragraphs[0], before.paragraphs[0]);
+  assert.notEqual(after.paragraphs[1], before.paragraphs[1]);
 });
