@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 
+const RETRY_DELAY_MS = 3_000;
+
 export interface ReplyText {
   content: string;
   reasoning: string;
@@ -13,6 +15,7 @@ interface ReplyEvent extends ReplyText {
 export class ReplyStream {
   private readonly pending = new Set<number>();
   private source: EventSource | null = null;
+  private retry: ReturnType<typeof setTimeout> | undefined;
 
   /** The text of the followed replies so far, by message id. */
   readonly texts = signal<ReadonlyMap<number, ReplyText>>(new Map());
@@ -30,6 +33,7 @@ export class ReplyStream {
   }
 
   close(): void {
+    clearTimeout(this.retry);
     this.source?.close();
     this.source = null;
     this.pending.clear();
@@ -37,6 +41,7 @@ export class ReplyStream {
   }
 
   private connect(): void {
+    clearTimeout(this.retry);
     this.source?.close();
     const source = new EventSource('/api/replies/stream?' + [...this.pending].map((id) => `id=${id}`).join('&'));
     this.source = source;
@@ -45,6 +50,12 @@ export class ReplyStream {
     source.addEventListener('open', () => this.texts.set(new Map()));
     source.addEventListener('text', (event) => this.append(JSON.parse(event.data)));
     source.addEventListener('end', (event) => this.finish(JSON.parse(event.data)));
+    source.addEventListener('error', () => {
+      // Browsers reconnect by themselves after a lost connection, but give up on an HTTP error.
+      if (source.readyState === EventSource.CLOSED) {
+        this.retry = setTimeout(() => this.connect(), RETRY_DELAY_MS);
+      }
+    });
   }
 
   private append({ messageId, content, reasoning }: ReplyEvent): void {
