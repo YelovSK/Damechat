@@ -62,8 +62,9 @@ export class ChatApi {
     return this.http.get(`/branches/${branchId}/messages` + (after === null ? '' : `?after=${after}`));
   }
 
-  send(branchId: number, content: string, modelProfileIds: number[]): Promise<StartedReplies> {
-    return this.http.post(`/branches/${branchId}/messages`, { content, modelProfileIds });
+  /** Goes on from the message `after`, which is the latest reply or an alternate of it. */
+  send(branchId: number, after: number | null, content: string, modelProfileIds: number[]): Promise<StartedReplies> {
+    return this.http.post(`/branches/${branchId}/messages`, { after, content, modelProfileIds });
   }
 
   reply(branchId: number, modelProfileIds: number[]): Promise<StartedReplies> {
@@ -78,8 +79,9 @@ export class ChatApi {
     return this.http.put(`/branches/${branchId}/head`, { messageId });
   }
 
-  getMessage(id: number): Promise<Message> {
-    return this.http.get(`/messages/${id}`);
+  /** All replies to the same message, this one included. */
+  getAlternates(messageId: number): Promise<Message[]> {
+    return this.http.get(`/messages/${messageId}/alternates`);
   }
 
   getReasoning(messageId: number): Promise<string> {

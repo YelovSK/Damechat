@@ -55,7 +55,7 @@ public class SillyTavernTests : ApiTest
 
         var chat = Assert.Single(await GetAsync<List<ChatListItem>>("/chats"));
         var greeting = (await GetMessagesAsync(chat.Branches[0].Id))[0];
-        var alternates = await Task.WhenAll(greeting.Alternates.Select(id => GetAsync<MessageDto>($"/messages/{id}")));
+        var alternates = await GetAsync<List<MessageDto>>($"/messages/{greeting.Id}/alternates");
         Assert.Equal(["Hi", "Yo", "Hey"], alternates.Select(m => m.Content));
         Assert.Equal("Hey", greeting.Content);
     }

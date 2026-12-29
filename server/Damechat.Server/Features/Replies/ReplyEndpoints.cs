@@ -4,7 +4,8 @@ using Damechat.Server.Http;
 namespace Damechat.Server.Features.Replies;
 
 /// <param name="ModelProfileIds">One reply is written per entry, all at once. Empty means the default profile.</param>
-public sealed record SendInput([Required] string Content, List<int> ModelProfileIds);
+/// <param name="After">The latest reply, or the alternate of it to go on from. Null for the one the branch is on.</param>
+public sealed record SendInput([Required] string Content, List<int> ModelProfileIds, int? After = null);
 
 /// <param name="ModelProfileIds">See <see cref="SendInput"/>.</param>
 public sealed record ReplyInput(List<int> ModelProfileIds);

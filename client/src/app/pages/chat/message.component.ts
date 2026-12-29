@@ -1,8 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChatApi } from '@app/api/chat.api';
 import type { Message, Participant } from '@app/api/models';
+import { Alternates } from '@app/state/alternates';
 import { ModelSelection } from '@app/state/model-selection';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
@@ -16,7 +16,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
   templateUrl: './message.component.html',
 })
 export class MessageComponent {
-  private readonly api = inject(ChatApi);
+  private readonly alternates = inject(Alternates);
   private readonly models = inject(ModelSelection);
 
   readonly message = input.required<Message>();
@@ -70,7 +70,8 @@ export class MessageComponent {
   }
 
   private async peek(id: number): Promise<void> {
-    this.peeked.set(id === this.message().id ? null : await this.api.getMessage(id));
+    const alternates = await this.alternates.get(this.message());
+    this.peeked.set(alternates.find((message) => message.id === id && id !== this.message().id) ?? null);
   }
 
   protected save(content: string): void {

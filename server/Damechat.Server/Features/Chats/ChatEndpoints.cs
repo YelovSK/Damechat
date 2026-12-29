@@ -29,7 +29,7 @@ public static class ChatEndpoints
         branches.MapDelete("/{id:int}/messages/{messageId:int}", (int id, int messageId, BranchService service) =>
             service.DeleteMessageAsync(id, messageId).ToHttp());
 
-        api.MapGet("/messages/{id:int}", (int id, MessageService service, CancellationToken ct) => service.GetAsync(id, ct).ToHttp());
+        api.MapGet("/messages/{id:int}/alternates", (int id, MessageService service, CancellationToken ct) => service.GetAlternatesAsync(id, ct).ToHttp());
         api.MapGet("/messages/{id:int}/reasoning", (int id, MessageService service, CancellationToken ct) => service.GetReasoningAsync(id, ct).ToHttp());
         api.MapPut("/messages/{id:int}", (int id, EditInput input, MessageService service) => service.EditAsync(id, input.Content).ToHttp());
         api.MapPut("/summaries/{id:int}", (int id, EditInput input, MessageService service) => service.EditSummaryAsync(id, input.Content).ToHttp());

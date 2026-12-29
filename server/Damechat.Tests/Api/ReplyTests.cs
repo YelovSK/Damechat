@@ -37,7 +37,7 @@ public class ReplyTests : ApiTest
         Assert.Equal(("Host", 8, 2), (reply.Generation.Provider, reply.Generation.CachedTokens, reply.Generation.ReasoningTokens));
         Assert.Equal("Hmm.", await GetAsync<string>($"/messages/{reply.Id}/reasoning"));
 
-        var other = await GetAsync<MessageDto>($"/messages/{replies[1]}");
+        var other = (await GetAsync<List<MessageDto>>($"/messages/{reply.Id}/alternates"))[1];
         Assert.Equal((replies[1], "Hello from b"), (other.Id, other.Content));
         Assert.Equal(replies, other.Alternates);
 

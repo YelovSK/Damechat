@@ -81,7 +81,36 @@ public class BranchTests : ApiTest
         Assert.Equal("Yo.", (await GetMessagesAsync(main))[0].Content);
 
         await SendMessageAsync(main, "One", _profile);
-        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Put, $"/branches/{main}/head", new { messageId = greetings[0] });
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/branches/{main}/head", new { messageId = greetings[0] });
+        Assert.Equal(["Yo.", "One", "Hello from model"], (await GetMessagesAsync(main)).Select(m => m.Content));
+
+        var other = await CreateChatAsync("Hi.");
+        await AssertStatusAsync(HttpStatusCode.NotFound, HttpMethod.Put, $"/branches/{other.Branches[0].Id}/head", new { messageId = greetings[0] });
+    }
+
+    [Fact]
+    public async Task AllAlternatesAreSentTogether()
+    {
+        var chat = await CreateChatAsync("Hi.", "Yo.");
+        var greeting = Assert.Single(await GetMessagesAsync(chat.Branches[0].Id));
+
+        var alternates = await GetAsync<List<MessageDto>>($"/messages/{greeting.Id}/alternates");
+
+        Assert.Equal(["Hi.", "Yo."], alternates.Select(m => m.Content));
+        Assert.All(alternates, alternate => Assert.Equal(greeting.Alternates, alternate.Alternates));
+    }
+
+    [Fact]
+    public async Task MessageGoesOnFromTheAlternateItNames()
+    {
+        var chat = await CreateChatAsync("Hi.", "Yo.", "Hey.");
+        var main = chat.Branches[0].Id;
+        var greetings = (await GetMessagesAsync(main))[0].Alternates;
+
+        await WaitForRepliesAsync(await PostAsync<StartedReplies>($"/branches/{main}/messages", new { content = "One", modelProfileIds = new[] { _profile }, after = greetings[1] }));
+        Assert.Equal(["Yo.", "One", "Hello from model"], (await GetMessagesAsync(main)).Select(m => m.Content));
+
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Post, $"/branches/{main}/messages", new { content = "Two", modelProfileIds = new[] { _profile }, after = greetings[2] });
     }
 
     [Fact]

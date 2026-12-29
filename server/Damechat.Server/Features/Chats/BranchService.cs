@@ -63,15 +63,21 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
     /// <summary>Switches the latest reply to one of its alternates.</summary>
     public async Task<Result> SwipeAsync(int id, int messageId)
     {
-        if (await db.Branches.FindAsync(id) is not { } branch)
+        if (await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
             return NotFound;
 
         var tree = await db.LoadTreeAsync(branch.ChatId);
-        if (branch.HeadMessageId is not { } head || !tree.AlternatesOf(head).Contains(messageId))
-            return Error.Conflict("Only the latest reply can be swapped. Branch off to continue from another one.");
+        if (!tree.Contains(messageId))
+            return Error.NotFound("Message");
 
-        branch.HeadMessageId = messageId;
-        await db.SaveChangesAsync();
+        var alternates = tree.AlternatesOf(messageId);
+        if (!tree.PathTo(branch.HeadMessageId).Any(alternates.Contains))
+            return Error.Conflict("This reply isn't part of the branch.");
+
+        // Clients don't wait for this before they send the next message. If that got here first, there is nothing left to switch.
+        await db.Branches
+            .Where(b => b.Id == id && alternates.Contains(b.HeadMessageId!.Value))
+            .ExecuteUpdateAsync(set => set.SetProperty(b => b.HeadMessageId, messageId));
         return new Ok();
     }
 

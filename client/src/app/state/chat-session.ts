@@ -1,7 +1,8 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
 import type { Branch, BranchHistory, Chat, Message, OpenedChat } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
+import { Alternates } from './alternates';
 import { ChatList } from './chat-list';
 import { EMPTY_HISTORY, idBefore, join } from './history';
 
@@ -9,11 +10,18 @@ import { EMPTY_HISTORY, idBefore, join } from './history';
 @Injectable({ providedIn: 'root' })
 export class ChatSession {
   private readonly api = inject(ChatApi);
+  private readonly alternates = inject(Alternates);
   private readonly list = inject(ChatList);
-  private readonly stream = new ReplyStream(() => void this.reload());
+  private readonly stream = new ReplyStream(() => {
+    this.alternates.forget();
+    void this.reload();
+  });
 
   // Counts what was asked for, so that answers overtaken by something newer can be told apart.
   private request = 0;
+
+  /** Done once every swipe so far is saved, or has failed to. */
+  private swipes: Promise<unknown> = Promise.resolve();
 
   /** The chat on its way. Until it's here, the one before it stays open. */
   private readonly opening = signal<Promise<OpenedChat> | null>(null);
@@ -48,6 +56,16 @@ export class ChatSession {
     return generation ? generation.promptTokens! + (generation.completionTokens ?? 0) : 0;
   });
 
+  constructor() {
+    // So that swiping the latest reply doesn't have to wait.
+    effect(() => {
+      const head = this.head();
+      if (head && head.alternates.length > 1) {
+        void this.alternates.get(head).catch(() => {});
+      }
+    });
+  }
+
   /** Opens a branch, or the one used last when none is given. */
   async open(chatId: number, branchId: number | null): Promise<void> {
     const current = this.chat();
@@ -77,6 +95,7 @@ export class ChatSession {
   close(): void {
     this.request++;
     this.stream.close();
+    this.alternates.forget();
     this.opening.set(null);
     this.chat.set(null);
     this.branchId.set(null);
@@ -85,6 +104,7 @@ export class ChatSession {
 
   /** Fetches the chat and the messages after the given one. Usually only the last message can have changed. */
   async reload(after = idBefore(this.history(), this.head()?.id)): Promise<void> {
+    await this.swipesSaved();
     const chat = this.chat();
     if (chat !== null && this.branchId() !== null) {
       await this.load(this.api.get(chat.id), after);
@@ -92,12 +112,13 @@ export class ChatSession {
   }
 
   async send(content: string, modelProfileIds: number[]): Promise<void> {
-    const started = await this.api.send(this.branchId()!, content, modelProfileIds);
+    const started = await this.api.send(this.branchId()!, this.head()?.id ?? null, content, modelProfileIds);
     this.stream.follow(started.messageIds);
     await Promise.all([this.reload(), this.list.load()]);
   }
 
   async reroll(modelProfileIds: number[]): Promise<void> {
+    await this.swipesSaved();
     const started = await this.api.reply(this.branchId()!, modelProfileIds);
     this.stream.follow(started.messageIds);
     await this.reload();
@@ -108,13 +129,39 @@ export class ChatSession {
     await this.reload();
   }
 
+  /** Shows an alternate of the latest reply right away, and saves that in the background. */
   async swipe(messageId: number): Promise<void> {
-    await this.api.swipe(this.branchId()!, messageId);
-    await this.reload();
+    const head = this.head()!;
+    const alternate = (await this.alternates.get(head)).find((message) => message.id === messageId);
+    if (!alternate || this.head()?.id !== head.id) {
+      return;
+    }
+
+    // What is already on its way still has the old one.
+    this.request++;
+    this.show(this.chat()!, { ...this.history(), messages: [...this.history().messages.slice(0, -1), alternate] });
+
+    const branchId = this.branchId()!;
+    const saving = this.swipes.then(async () => {
+      const isLatest = this.swipes === swipes;
+      if (isLatest) {
+        await this.api.swipe(branchId, messageId);
+      }
+    });
+    const swipes = saving.catch(() => {});
+    this.swipes = swipes;
+    try {
+      await saving;
+    } finally {
+      if (this.swipes === swipes) {
+        await this.reload();
+      }
+    }
   }
 
   async editMessage(id: number, content: string): Promise<void> {
     await this.api.editMessage(id, content);
+    this.alternates.forget();
     this.history.update((history) => ({
       ...history,
       messages: history.messages.map((message) => (message.id === id ? { ...message, content } : message)),
@@ -125,6 +172,7 @@ export class ChatSession {
   }
 
   async deleteMessage(id: number): Promise<void> {
+    await this.swipesSaved();
     const before = idBefore(this.history(), id);
     await this.api.deleteMessage(this.branchId()!, id);
     await Promise.all([this.reload(before), this.list.load()]);
@@ -148,6 +196,14 @@ export class ChatSession {
   async setPreset(presetId: number | null): Promise<void> {
     await this.api.setPreset(this.chat()!.id, presetId);
     await this.reload();
+  }
+
+  private async swipesSaved(): Promise<void> {
+    let swipes;
+    do {
+      swipes = this.swipes;
+      await swipes;
+    } while (swipes !== this.swipes);
   }
 
   private async load(loadingChat: Chat | Promise<Chat>, after: number | null): Promise<void> {

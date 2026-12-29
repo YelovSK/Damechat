@@ -32,6 +32,14 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (await FindBranchAsync(branchId) is not { } branch)
             return BranchNotFound;
 
+        if (input.After is { } after && after != branch.HeadMessageId)
+        {
+            if (await FindAlternateAsync(branch.HeadMessage, after) is not { } alternate)
+                return Error.Conflict("The chat has changed in the meantime. Reload the page and try again.");
+
+            branch.HeadMessage = alternate;
+        }
+
         if (branch.HeadMessage?.Status == MessageStatus.Generating)
             return Error.Conflict("The latest reply is still being written.");
 
@@ -83,6 +91,12 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
 
     private Task<Branch?> FindBranchAsync(int id)
         => db.Branches.Include(b => b.Chat).Include(b => b.HeadMessage).SingleOrDefaultAsync(b => b.Id == id);
+
+    private async Task<Message?> FindAlternateAsync(Message? reply, int id)
+        => reply is { Role: MessageRole.Assistant }
+            ? await db.Messages.SingleOrDefaultAsync(m =>
+                m.Id == id && m.ChatId == reply.ChatId && m.ParentId == reply.ParentId && m.Role == MessageRole.Assistant)
+            : null;
 
     /// <summary>The profiles in the given order, repeats included, or the default one if none are given.</summary>
     private async Task<Result<List<ModelProfile>>> FindProfilesAsync(List<int> ids)
