@@ -149,6 +149,13 @@ export interface Chat {
   branches: Branch[];
 }
 
+/** Everything needed to show a chat. */
+export interface OpenedChat {
+  chat: Chat;
+  branchId: number;
+  history: BranchHistory;
+}
+
 /** What a chat would begin with. */
 export interface NewChat {
   character: Participant;

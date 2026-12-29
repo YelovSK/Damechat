@@ -45,6 +45,32 @@ public class BranchTests : ApiTest
     }
 
     [Fact]
+    public async Task ChatOpensOnTheGivenBranchOrTheOneUsedLast()
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var reply = Assert.Single(await SendMessageAsync(main, "One", _profile));
+        var side = await BranchOffAsync(chat.Id, main, reply);
+        await SendMessageAsync(side, "Side", _profile);
+
+        await AssertOpensAsync("", side);
+        await AssertOpensAsync($"?branchId={main}", main);
+
+        await SendMessageAsync(main, "Two", _profile);
+        await AssertOpensAsync("", main);
+
+        var other = await CreateChatAsync("Hi.");
+        await AssertStatusAsync(HttpStatusCode.NotFound, HttpMethod.Get, $"/chats/{chat.Id}/open?branchId={other.Branches[0].Id}");
+
+        async Task AssertOpensAsync(string query, int expected)
+        {
+            var opened = await GetAsync<OpenedChatDto>($"/chats/{chat.Id}/open{query}");
+            Assert.Equal((chat.Id, expected), (opened.Chat.Id, opened.BranchId));
+            Assert.Equal((await GetMessagesAsync(expected)).Select(m => m.Id), opened.History.Messages.Select(m => m.Id));
+        }
+    }
+
+    [Fact]
     public async Task OnlyTheLatestReplyCanBeSwiped()
     {
         var chat = await CreateChatAsync("Hi.", "Yo.");

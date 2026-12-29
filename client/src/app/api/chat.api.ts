@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Http } from './http';
-import type { BranchHistory, Chat, ChatListItem, Message, NewChat, Prompt, StartChatInput, StartedReplies } from './models';
+import type { BranchHistory, Chat, ChatListItem, Message, NewChat, OpenedChat, Prompt, StartChatInput, StartedReplies } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
@@ -12,6 +12,11 @@ export class ChatApi {
 
   get(id: number): Promise<Chat> {
     return this.http.get(`/chats/${id}`);
+  }
+
+  /** Opens a branch, or the one used last when none is given. */
+  open(id: number, branchId: number | null): Promise<OpenedChat> {
+    return this.http.get(`/chats/${id}/open` + (branchId === null ? '' : `?branchId=${branchId}`));
   }
 
   /** Saves nothing. A chat only exists once its first message is sent. */

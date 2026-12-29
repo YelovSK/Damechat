@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Chats;
 
-public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
+public sealed class ChatService(DamechatDbContext db, BranchService branchService, ReplyRunner replies)
 {
     private const string FirstBranchName = "Main";
 
@@ -118,6 +118,22 @@ public sealed class ChatService(DamechatDbContext db, ReplyRunner replies)
             chat.CreatedAt,
             chat.UpdatedAt,
             [.. chat.Branches.Select(b => ToDto(b.Branch, b.Latest, branches, tree))]);
+    }
+
+    /// <summary>Opens a branch, or the one used last if none is given.</summary>
+    public async Task<Result<OpenedChatDto>> OpenAsync(int id, int? branchId, CancellationToken ct)
+    {
+        if (!(await GetAsync(id, ct)).IsSuccess(out var chat, out var error))
+            return error;
+
+        var branch = branchId is null ? chat.Branches.MaxBy(b => b.UpdatedAt) : chat.Branches.SingleOrDefault(b => b.Id == branchId);
+        if (branch is null)
+            return Error.NotFound("Branch");
+
+        if (!(await branchService.GetHistoryAsync(branch.Id, null, ct)).IsSuccess(out var history, out error))
+            return error;
+
+        return new OpenedChatDto(chat, branch.Id, history);
     }
 
     public async Task<Result<NewChatDto>> GetNewAsync(int characterId, int? personaId, CancellationToken ct)

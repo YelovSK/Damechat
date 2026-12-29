@@ -29,6 +29,9 @@ public sealed record ChatDto(
     DateTime UpdatedAt,
     List<BranchDto> Branches);
 
+/// <summary>Everything needed to show a chat.</summary>
+public sealed record OpenedChatDto(ChatDto Chat, int BranchId, BranchHistory History);
+
 public sealed record ParticipantDto(int Id, string Name, string? ThumbnailUrl);
 
 /// <param name="ForkMessageId">The last message shared with the parent branch. Null if they differ from the start.</param>

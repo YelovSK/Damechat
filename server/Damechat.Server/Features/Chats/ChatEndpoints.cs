@@ -10,6 +10,7 @@ public static class ChatEndpoints
         var chats = api.MapGroup("/chats");
         chats.MapGet("/", (ChatService service, CancellationToken ct) => service.ListAsync(ct));
         chats.MapGet("/{id:int}", (int id, ChatService service, CancellationToken ct) => service.GetAsync(id, ct).ToHttp());
+        chats.MapGet("/{id:int}/open", (int id, int? branchId, ChatService service, CancellationToken ct) => service.OpenAsync(id, branchId, ct).ToHttp());
         chats.MapPost("/", (StartChatInput input, ReplyService service) => service.StartChatAsync(input).ToHttp());
         api.MapGet("/characters/{id:int}/new-chat", (int id, int? personaId, ChatService service, CancellationToken ct) =>
             service.GetNewAsync(id, personaId, ct).ToHttp());

@@ -1,15 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
-import type { Branch, BranchHistory, Chat, Message } from '@app/api/models';
+import type { Branch, BranchHistory, Chat, Message, OpenedChat } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
 import { ChatList } from './chat-list';
 import { EMPTY_HISTORY, idBefore, join } from './history';
-
-interface OpenedChat {
-  chat: Chat;
-  branchId: number;
-  history: BranchHistory;
-}
 
 /** The open branch, kept in step with the server. */
 @Injectable({ providedIn: 'root' })
@@ -63,7 +57,7 @@ export class ChatSession {
       return this.reload();
     }
 
-    const opening = this.fetch(chatId, branchId);
+    const opening = this.api.open(chatId, branchId);
     this.opening.set(opening);
     try {
       const opened = await opening;
@@ -154,12 +148,6 @@ export class ChatSession {
   async setPreset(presetId: number | null): Promise<void> {
     await this.api.setPreset(this.chat()!.id, presetId);
     await this.reload();
-  }
-
-  private async fetch(chatId: number, branchId: number | null): Promise<OpenedChat> {
-    const chat = await this.api.get(chatId);
-    const id = branchId ?? latestBranch(chat).id;
-    return { chat, branchId: id, history: await this.api.getHistory(id, null) };
   }
 
   private async load(loadingChat: Chat | Promise<Chat>, after: number | null): Promise<void> {
