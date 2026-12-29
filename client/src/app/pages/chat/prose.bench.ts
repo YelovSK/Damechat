@@ -8,7 +8,7 @@ const REPLY =
   '*She leans on the counter and **grins**, tapping the glass.* "You again? I *knew* you would be back."\n\n' +
   'The rain keeps drumming on the window. “Sit down,” she says, “before I change my mind.”\n\n';
 
-// Every ** has to search the rest of the line for an end that never comes.
+// Slow in a parser that searches the rest of the line for the end of every **.
 const UNCLOSED_BOLD = '**a ';
 
 function repeatTo(length: number, text: string): string {
