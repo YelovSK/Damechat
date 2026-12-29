@@ -39,18 +39,7 @@
 
     @if (canChange() && shown().status !== 'generating') {
       <!-- Reaches into the space around it, so that a finger can hit it without the row getting taller. -->
-      <button type="button" class="relative -my-2 -mr-3 ml-auto px-3 py-2 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" [cdkMenuTriggerFor]="menu">⋯</button>
-      <ng-template #menu>
-        <div class="menu" cdkMenu>
-          @if (!isPeeking()) {
-            <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="isEditing.set(true)">Edit</button>
-          }
-          <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="branch.emit(shown().id)">Branch</button>
-          @if (!isPeeking()) {
-            <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="delete.emit()">Delete</button>
-          }
-        </div>
-      </ng-template>
+      <button #menuButton type="button" class="relative -my-2 -mr-3 ml-auto px-3 py-2 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
     }
   </header>
 

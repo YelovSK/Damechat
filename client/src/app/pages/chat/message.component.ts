@@ -1,4 +1,3 @@
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -12,7 +11,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, CdkMenu, CdkMenuItem, CdkMenuTrigger, NgTemplateOutlet, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
+  imports: [AvatarComponent, NgTemplateOutlet, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
@@ -36,14 +35,16 @@ export class MessageComponent {
   /** Emits the id of the alternate to branch off from. */
   readonly branch = output<number>();
   readonly delete = output<void>();
+  /** Emits the button to open it at. */
+  readonly openMenu = output<HTMLElement>();
 
   private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
   readonly isEditing = signal(false);
 
   /** The alternate the user is only looking at. */
   private readonly peeked = signal<Message | null>(null);
-  protected readonly shown = computed(() => (this.canSwipe() ? null : this.peeked()) ?? this.message());
-  protected readonly isPeeking = computed(() => this.shown() !== this.message());
+  readonly shown = computed(() => (this.canSwipe() ? null : this.peeked()) ?? this.message());
+  readonly isPeeking = computed(() => this.shown() !== this.message());
   protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.shown().id));
   protected readonly color = computed(() => {
     const generation = this.shown().generation;

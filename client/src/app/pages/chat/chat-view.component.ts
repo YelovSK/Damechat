@@ -1,8 +1,10 @@
-import { afterNextRender, afterRenderEffect, Component, computed, DestroyRef, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import { ModelSelection } from '@app/state/model-selection';
+import { MessageMenuComponent } from './message-menu.component';
 import { MessageComponent } from './message.component';
+import { TailFirst } from './tail-first';
 
 // Everything in which keys already do something.
 const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=dialog]';
@@ -10,14 +12,21 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [FormsModule, MessageComponent],
-  host: { class: '@container flex h-full flex-col', '(document:keydown)': 'onKey($event)' },
+  imports: [FormsModule, MessageComponent, MessageMenuComponent],
+  host: {
+    class: '@container flex h-full flex-col',
+    '(document:keydown)': 'onKey($event)',
+    // The browser's search only finds what is on the page.
+    '(document:keydown.control.f)': 'tail.finish()',
+    '(document:keydown.meta.f)': 'tail.finish()',
+  },
   templateUrl: './chat-view.component.html',
 })
 export class ChatViewComponent {
   protected readonly models = inject(ModelSelection);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly spacer = viewChild.required<ElementRef<HTMLElement>>('spacer');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly messageComponents = viewChildren(MessageComponent);
 
@@ -44,11 +53,21 @@ export class ChatViewComponent {
 
   protected readonly isGenerating = computed(() => this.messages().at(-1)?.status === 'generating');
 
+  private readonly changes = inject(ChangeDetectorRef);
+  protected readonly tail = new TailFirst(this.messages, () => this.changes.detectChanges());
+
   private isAtEnd = true;
   private lastTop = 0;
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     void this.models.load();
+
+    // In the write phase, which comes before anything measures the messages.
+    afterNextRender({
+      write: () => this.tail.start({ scroller: this.scroller().nativeElement, spacer: this.spacer().nativeElement }),
+    });
+    destroyRef.onDestroy(() => this.tail.stop());
 
     afterRenderEffect(() => {
       this.messages();
@@ -70,7 +89,7 @@ export class ChatViewComponent {
       this.stayAtEnd();
       observer.observe(this.content().nativeElement);
     });
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    destroyRef.onDestroy(() => observer.disconnect());
   }
 
   /** Only scrolling up leaves the end. The event comes late, so by then the end itself may have moved down. */

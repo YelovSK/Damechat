@@ -1,17 +1,20 @@
 <div #scroller class="min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" (scroll)="onScroll()">
   <div #content class="mx-auto w-full max-w-chat">
-    @for (message of messages(); track message.id; let index = $index, isLast = $last) {
+    <div #spacer></div>
+    @for (message of tail.shown(); track message.id; let index = $index, isLast = $last) {
       <app-message
+        #item
         [message]="message"
         [author]="message.role === 'user' ? (persona() ?? nobody) : character()"
         [authorLink]="message.role === 'user' ? null : '/characters/' + character().id"
-        [position]="index + 1"
+        [position]="tail.missing().length + index + 1"
         [canSwipe]="isLast"
         [canChange]="isSaved()"
         (swipe)="onSwipe($event)"
         (edit)="edit.emit({ id: message.id, content: $event })"
         (branch)="branch.emit($event)"
         (delete)="delete.emit(message.id)"
+        (openMenu)="menu.toggle(item, $event)"
       />
       @if (summarizedIds().has(message.id)) {
         <p class="border-b border-line py-1 text-center text-xs text-dim">summarized up to here</p>
@@ -19,6 +22,7 @@
     }
   </div>
 </div>
+<app-message-menu #menu />
 
 <!-- Reserves the same gutter as the messages so that both columns line up. -->
 <form class="shrink-0 overflow-hidden px-4 pt-2 pb-4 scrollbar-gutter-stable" (ngSubmit)="submit()">
