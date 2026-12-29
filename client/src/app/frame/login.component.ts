@@ -1,6 +1,7 @@
 import { afterNextRender, Component, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LoginApi } from '@app/api/login.api';
+import { ChatList } from '@app/state/chat-list';
 
 /** Asks for the password. Reloads the page afterwards, so that everything that was refused is loaded again. */
 @Component({
@@ -24,6 +25,8 @@ export class LoginComponent {
   protected readonly password = signal('');
 
   constructor() {
+    // The login can also end without logging out, such as when the password changes.
+    inject(ChatList).forget();
     afterNextRender(() => this.input().nativeElement.focus());
   }
 

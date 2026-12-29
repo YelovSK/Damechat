@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginApi } from '@app/api/login.api';
+import { ChatList } from '@app/state/chat-list';
 import { Library } from '@app/state/library';
 import { PanelComponent } from '@app/ui/panel.component';
 import { ConnectionsComponent } from './connections.component';
@@ -27,6 +28,7 @@ import { PromptSettingsComponent } from './prompt-settings.component';
 })
 export class SettingsComponent {
   private readonly login = inject(LoginApi);
+  private readonly chats = inject(ChatList);
   protected readonly canLogOut = signal(false);
 
   constructor() {
@@ -39,6 +41,7 @@ export class SettingsComponent {
 
   protected async logOut(): Promise<void> {
     await this.login.logOut();
+    this.chats.forget();
     location.reload();
   }
 }
