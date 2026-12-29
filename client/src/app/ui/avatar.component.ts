@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
 
 const pixelRatio = signal(devicePixelRatio);
 // Zooming counts as resizing the window.
@@ -12,7 +12,7 @@ addEventListener('resize', () => pixelRatio.set(devicePixelRatio));
     @if (!url()) {
       <span class="grid size-full place-items-center text-dim">{{ name()[0] }}</span>
     } @else if (fittingUrl(); as url) {
-      <img class="size-full object-cover object-top" [src]="url" alt="" loading="lazy" decoding="async" />
+      <img class="size-full object-cover object-top" [src]="url" alt="" loading="lazy" decoding="sync" />
     }
   `,
 })
@@ -31,8 +31,19 @@ export class AvatarComponent {
   });
 
   constructor() {
-    const observer = new ResizeObserver(([entry]) => this.size.set({ width: entry.contentRect.width, height: entry.contentRect.height }));
-    observer.observe(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect();
+      this.size.set({ width, height });
+    };
+    const observer = new ResizeObserver(measure);
+    // The observer alone would only add the image after everything around it has been painted.
+    afterNextRender({
+      read: () => {
+        measure();
+        observer.observe(element);
+      },
+    });
     inject(DestroyRef).onDestroy(() => observer.disconnect());
   }
 }
