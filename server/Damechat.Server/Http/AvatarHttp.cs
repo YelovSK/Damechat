@@ -20,7 +20,7 @@ public static class AvatarHttp
         if (await loadingFileName is not { } fileName || files.PathOf(fileName) is var path && !File.Exists(path))
             return NotFound;
 
-        context.CacheForever();
+        context.Response.CacheForever();
         return Results.File(path, $"image/{Path.GetExtension(fileName)[1..]}");
     }
 
@@ -32,7 +32,7 @@ public static class AvatarHttp
         if (width is not null && height is not null)
             thumbnail = AvatarImage.FitThumbnail(thumbnail, width.Value, height.Value);
 
-        context.CacheForever();
+        context.Response.CacheForever();
         return Results.Bytes(thumbnail, AvatarImage.ThumbnailContentType);
     }
 
@@ -44,9 +44,6 @@ public static class AvatarHttp
     }
 
     private static IResult NotFound => Results.Problem("Avatar not found.", statusCode: StatusCodes.Status404NotFound);
-
-    private static void CacheForever(this HttpContext context)
-        => context.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
 
     private static string? Url(string path, string? fileName)
         => fileName is null ? null : $"/api/{path}?v={Path.GetFileNameWithoutExtension(fileName)}";

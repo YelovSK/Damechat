@@ -95,8 +95,6 @@ api.MapSillyTavern();
 api.MapUsage();
 api.MapFallback(() => Results.Problem("No such endpoint.", statusCode: StatusCodes.Status404NotFound));
 
-// The client's files, which publishing has already compressed.
-app.MapStaticAssets();
-app.MapFallbackToFile("index.html");
+app.MapClient();
 
 app.Run();

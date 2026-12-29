@@ -1,4 +1,5 @@
 import type { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
+import { ChatsComponent } from './pages/chats/chats.component';
 
 /** `chats/:chatId` and `chats/:chatId/:branchId` as one route, because the router rebuilds the page when the route changes. */
 function matchChat(segments: UrlSegment[]): UrlMatchResult | null {
@@ -11,7 +12,8 @@ function matchChat(segments: UrlSegment[]): UrlMatchResult | null {
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'chats' },
-  { path: 'chats', loadComponent: () => import('./pages/chats/chats.component').then((m) => m.ChatsComponent) },
+  // The app usually starts here, so it shouldn't have to wait for another file.
+  { path: 'chats', component: ChatsComponent },
   { matcher: matchChat, loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent) },
   { path: 'characters', loadComponent: () => import('./pages/characters/characters.component').then((m) => m.CharactersComponent) },
   { path: 'characters/:id', loadComponent: () => import('./pages/characters/character-editor.component').then((m) => m.CharacterEditorComponent) },
