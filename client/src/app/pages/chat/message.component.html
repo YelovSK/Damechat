@@ -24,7 +24,9 @@
       <app-reply-stats class="min-w-0 pointer-coarse:order-last pointer-coarse:w-full" [generation]="generation" [color]="color()" />
     }
 
-    <span class="relative ml-auto flex shrink-0 gap-2 bg-inherit pointer-coarse:hidden">
+    <span class="relative ml-auto flex shrink-0 bg-inherit pointer-coarse:hidden">
+      <!-- Without alternates there is no other text to give the buttons the height of a line. -->
+      &ZeroWidthSpace;
       @if (canChange() && shown().status !== 'generating') {
         <!-- They only show on hover, so they lie over the row instead of taking up space in it. -->
         <span class="absolute right-full flex gap-2 bg-inherit px-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
