@@ -15,7 +15,7 @@
         <ul class="px-3 pb-1.5">
           @for (chat of chats; track chat.id) {
             <li class="group/chat grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-x-2 border-t border-line py-1 pointer-coarse:py-2">
-              <a class="link col-span-3 truncate sm:col-span-1" [routerLink]="['/chats', chat.id]" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
+              <a class="link col-span-3 truncate sm:col-span-1" [routerLink]="['/chats', chat.id]" [appPreloadChat]="chat.id" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
               <!-- Without the space for them, the sidebar still has them. -->
               <span class="hidden gap-2 text-xs opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 sm:flex pointer-coarse:hidden">
                 <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
@@ -29,7 +29,7 @@
                 <span class="col-start-4 row-start-2 text-right text-xs text-dim sm:col-start-3 sm:row-start-1">
                   {{ branch.messageCount }} {{ branch.messageCount === 1 ? 'msg' : 'msgs' }}<span class="max-sm:hidden"> ·</span>
                 </span>
-                <a class="col-span-3 col-start-1 row-start-2 truncate text-xs hover:text-bright sm:col-span-full" [routerLink]="['/chats', chat.id]" [title]="branch.preview" tabindex="-1">{{ branch.preview }}</a>
+                <a class="col-span-3 col-start-1 row-start-2 truncate text-xs hover:text-bright sm:col-span-full" [routerLink]="['/chats', chat.id]" [appPreloadChat]="chat.id" [title]="branch.preview" tabindex="-1">{{ branch.preview }}</a>
               }
             </li>
           }

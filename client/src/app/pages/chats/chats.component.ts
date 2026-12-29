@@ -3,13 +3,14 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Router, RouterLink } from '@angular/router';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
+import { PreloadChatDirective } from '@app/state/preload-chat.directive';
 import { AvatarComponent } from '@app/ui/avatar.component';
 import { matches } from '@app/ui/matches';
 import { ChatBranchesComponent } from './chat-branches.component';
 
 @Component({
   selector: 'app-chats',
-  imports: [AvatarComponent, ChatBranchesComponent, DatePipe, RouterLink],
+  imports: [AvatarComponent, ChatBranchesComponent, DatePipe, PreloadChatDirective, RouterLink],
   templateUrl: './chats.component.html',
 })
 export class ChatsComponent {

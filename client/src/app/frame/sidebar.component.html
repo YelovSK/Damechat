@@ -28,6 +28,7 @@
             <a
               class="min-w-0 flex-1 truncate hover:text-bright pointer-coarse:py-2"
               [routerLink]="['/chats', chat.id]"
+              [appPreloadChat]="chat.id"
               routerLinkActive="text-accent"
               ariaCurrentWhenActive="page"
               [title]="chat.title ?? 'New chat'"

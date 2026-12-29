@@ -6,6 +6,16 @@ import { Alternates } from './alternates';
 import { ChatList } from './chat-list';
 import { EMPTY_HISTORY, idBefore, join } from './history';
 
+// A press that lasts longer may not have become a click, and by the next one the chat may have changed.
+const MAX_PRELOAD_AGE_MS = 1_000;
+
+interface Preload {
+  chatId: number;
+  branchId: number | null;
+  startedAt: number;
+  opening: Promise<OpenedChat>;
+}
+
 /** The open branch, kept in step with the server. */
 @Injectable({ providedIn: 'root' })
 export class ChatSession {
@@ -22,6 +32,8 @@ export class ChatSession {
 
   /** Done once every swipe so far is saved, or has failed to. */
   private swipes: Promise<unknown> = Promise.resolve();
+
+  private preloaded: Preload | null = null;
 
   /** The chat on its way. Until it's here, the one before it stays open. */
   private readonly opening = signal<Promise<OpenedChat> | null>(null);
@@ -66,6 +78,22 @@ export class ChatSession {
     });
   }
 
+  /** Starts loading a chat that is likely to be opened right after. */
+  preload(chatId: number, branchId: number | null): void {
+    if (this.chat()?.id === chatId) {
+      return;
+    }
+
+    const opening = this.api.open(chatId, branchId);
+    // It may never be opened, and then nothing else handles this.
+    opening.catch(() => {});
+    this.preloaded = { chatId, branchId, startedAt: performance.now(), opening };
+  }
+
+  forgetPreloaded(): void {
+    this.preloaded = null;
+  }
+
   /** Opens a branch, or the one used last when none is given. */
   async open(chatId: number, branchId: number | null): Promise<void> {
     const current = this.chat();
@@ -75,7 +103,7 @@ export class ChatSession {
       return this.reload();
     }
 
-    const opening = this.api.open(chatId, branchId);
+    const opening = this.takePreloaded(chatId, branchId) ?? this.api.open(chatId, branchId);
     this.opening.set(opening);
     try {
       const opened = await opening;
@@ -196,6 +224,14 @@ export class ChatSession {
   async setPreset(presetId: number | null): Promise<void> {
     await this.api.setPreset(this.chat()!.id, presetId);
     await this.reload();
+  }
+
+  private takePreloaded(chatId: number, branchId: number | null): Promise<OpenedChat> | null {
+    const preloaded = this.preloaded;
+    this.preloaded = null;
+    const isUsable =
+      preloaded?.chatId === chatId && preloaded.branchId === branchId && performance.now() - preloaded.startedAt < MAX_PRELOAD_AGE_MS;
+    return isUsable ? preloaded.opening : null;
   }
 
   private async swipesSaved(): Promise<void> {

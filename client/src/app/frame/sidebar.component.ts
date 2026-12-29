@@ -3,10 +3,11 @@ import { Component, inject } from '@angular/core';
 import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
+import { PreloadChatDirective } from '@app/state/preload-chat.directive';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, RouterLink, RouterLinkActive],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, PreloadChatDirective, RouterLink, RouterLinkActive],
   host: { class: 'flex flex-col' },
   templateUrl: './sidebar.component.html',
 })

@@ -4,6 +4,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { BranchListItem } from '@app/api/models';
 import { ChatActions } from '@app/state/chat-actions';
+import { PreloadChatDirective } from '@app/state/preload-chat.directive';
 
 interface ChatWithBranches {
   id: number;
@@ -13,7 +14,7 @@ interface ChatWithBranches {
 /** The branches of a chat as a tree, each with its latest message underneath. */
 @Component({
   selector: 'app-chat-branches',
-  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, DatePipe, NgTemplateOutlet, RouterLink],
+  imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, DatePipe, NgTemplateOutlet, PreloadChatDirective, RouterLink],
   host: { class: 'block text-xs @container' },
   // Lines that lead from a branch to those that split off from it.
   styles: `
@@ -61,6 +62,8 @@ interface ChatWithBranches {
                   class="min-w-0 truncate font-bold hover:underline"
                   [class]="branch.id === current() ? 'text-accent' : 'text-bright'"
                   [routerLink]="['/chats', chat().id, branch.id]"
+                  [appPreloadChat]="chat().id"
+                  [appPreloadBranch]="branch.id"
                   [title]="branch.name ?? 'New branch'"
                   [attr.aria-current]="branch.id === current() ? 'page' : null"
                   >{{ branch.name ?? 'New branch' }}</a
@@ -100,6 +103,8 @@ interface ChatWithBranches {
                 <a
                   class="block truncate hover:text-bright"
                   [routerLink]="['/chats', chat().id, branch.id]"
+                  [appPreloadChat]="chat().id"
+                  [appPreloadBranch]="branch.id"
                   [title]="branch.preview"
                   tabindex="-1"
                   >{{ branch.preview }}</a
