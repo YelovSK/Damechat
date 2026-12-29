@@ -1,4 +1,4 @@
-@for (connection of store.connections(); track connection.id) {
+@for (connection of library.connections(); track connection.id) {
   <app-settings-row [name]="connection.name" [details]="connection.baseUrl + ' · ' + (connection.hasApiKey ? 'key saved' : 'no key')">
     @if (draft()?.id === connection.id) {
       <ng-template appRowAction="close" (run)="draft.set(null)" />

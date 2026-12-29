@@ -1,17 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { LoginApi } from '@app/api/login.api';
+import { Library } from '@app/state/library';
 import { PanelComponent } from '@app/ui/panel.component';
 import { ConnectionsComponent } from './connections.component';
 import { ModelProfilesComponent } from './model-profiles.component';
 import { PersonasComponent } from './personas.component';
 import { PresetsComponent } from './presets.component';
 import { PromptSettingsComponent } from './prompt-settings.component';
-import { SettingsStore } from './settings.store';
 
 @Component({
   selector: 'app-settings',
   imports: [ConnectionsComponent, ModelProfilesComponent, PanelComponent, PersonasComponent, PresetsComponent, PromptSettingsComponent],
-  providers: [SettingsStore],
   template: `
     <div class="page">
       <app-panel heading="Connections"><app-connections /></app-panel>
@@ -30,7 +30,10 @@ export class SettingsComponent {
   protected readonly canLogOut = signal(false);
 
   constructor() {
-    void inject(SettingsStore).load();
+    // Another device may have changed something. When the app starts on this page, it has only just asked.
+    if (inject(Router).navigated) {
+      void inject(Library).load();
+    }
     void this.login.isRequired().then((isRequired) => this.canLogOut.set(isRequired));
   }
 

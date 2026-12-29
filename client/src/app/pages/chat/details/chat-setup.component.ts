@@ -1,7 +1,6 @@
-import { Component, computed, inject, input, model, signal } from '@angular/core';
+import { Component, computed, inject, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LibraryApi } from '@app/api/library.api';
-import type { Persona, Preset } from '@app/api/models';
+import { Library } from '@app/state/library';
 import { PanelComponent } from '@app/ui/panel.component';
 import { ModelPickerComponent } from './model-picker.component';
 
@@ -15,7 +14,7 @@ import { ModelPickerComponent } from './model-picker.component';
     <app-panel heading="You play as">
       <select class="input" aria-label="Persona" [(ngModel)]="personaId">
         <option [ngValue]="null">Nobody in particular</option>
-        @for (persona of personas(); track persona.id) {
+        @for (persona of library.personas(); track persona.id) {
           <option [ngValue]="persona.id">{{ persona.name }}</option>
         }
       </select>
@@ -23,7 +22,7 @@ import { ModelPickerComponent } from './model-picker.component';
     <app-panel heading="Preset">
       <select class="input" aria-label="Preset" [(ngModel)]="presetId">
         <option [ngValue]="null">Default@if (defaultPreset(); as preset) { ({{ preset.name }})}</option>
-        @for (preset of presets(); track preset.id) {
+        @for (preset of library.presets(); track preset.id) {
           <option [ngValue]="preset.id">{{ preset.name }}</option>
         }
       </select>
@@ -31,16 +30,10 @@ import { ModelPickerComponent } from './model-picker.component';
   `,
 })
 export class ChatSetupComponent {
-  readonly personas = input.required<Persona[]>();
+  protected readonly library = inject(Library);
+
   readonly personaId = model.required<number | null>();
   readonly presetId = model.required<number | null>();
 
-  protected readonly presets = signal<Preset[]>([]);
-  protected readonly defaultPreset = computed(() => this.presets().find((preset) => preset.isDefault));
-
-  constructor() {
-    void inject(LibraryApi)
-      .presets.list()
-      .then((presets) => this.presets.set(presets));
-  }
+  protected readonly defaultPreset = computed(() => this.library.presets().find((preset) => preset.isDefault));
 }

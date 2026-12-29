@@ -3,11 +3,11 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { ModelInfo, ModelProfile, ModelProfileInput } from '@app/api/models';
+import { Library } from '@app/state/library';
 import { Dialogs } from '@app/ui/dialogs';
 import { Toasts } from '@app/ui/toasts';
 import { ModelFieldComponent } from './model-field.component';
 import { RowActionDirective, SettingsRowComponent } from './settings-row.component';
-import { SettingsStore } from './settings.store';
 
 interface Draft extends Omit<ModelProfileInput, 'extraBody'> {
   id: number | null;
@@ -23,7 +23,7 @@ export class ModelProfilesComponent {
   private readonly api = inject(LibraryApi);
   private readonly dialogs = inject(Dialogs);
   private readonly toasts = inject(Toasts);
-  protected readonly store = inject(SettingsStore);
+  protected readonly library = inject(Library);
   protected readonly draft = signal<Draft | null>(null);
   protected readonly models = signal<ModelInfo[]>([]);
 
@@ -31,7 +31,7 @@ export class ModelProfilesComponent {
     this.open({
       id: null,
       name: '',
-      connectionId: this.store.connections()[0].id,
+      connectionId: this.library.connections()[0].id,
       model: '',
       contextTokens: 32000,
       maxOutputTokens: null,
@@ -72,18 +72,18 @@ export class ModelProfilesComponent {
     const input = { ...draft, extraBody };
     await (id === null ? this.api.modelProfiles.create(input) : this.api.modelProfiles.update(id, input));
     this.draft.set(null);
-    await this.store.load();
+    await this.library.load();
   }
 
   protected async makeDefault(profile: ModelProfile): Promise<void> {
     await this.api.modelProfiles.makeDefault(profile.id);
-    await this.store.load();
+    await this.library.load();
   }
 
   protected async delete(profile: ModelProfile): Promise<void> {
     if (await this.dialogs.confirm(`Delete ${profile.name}?`, 'Delete')) {
       await this.api.modelProfiles.delete(profile.id);
-      await this.store.load();
+      await this.library.load();
     }
   }
 

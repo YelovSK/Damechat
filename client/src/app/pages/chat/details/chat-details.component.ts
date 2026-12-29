@@ -1,6 +1,5 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { LibraryApi } from '@app/api/library.api';
-import type { Chat, Persona } from '@app/api/models';
+import { Component, inject, input } from '@angular/core';
+import type { Chat } from '@app/api/models';
 import { ChatBranchesComponent } from '@app/pages/chats/chat-branches.component';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatSession } from '@app/state/chat-session';
@@ -29,7 +28,6 @@ import { SummariesComponent } from './summaries.component';
             </app-panel>
           }
           <app-chat-setup
-            [personas]="personas()"
             [personaId]="chat().persona?.id ?? null"
             [presetId]="chat().presetId"
             (personaIdChange)="session.setPersona($event)"
@@ -48,11 +46,4 @@ export class ChatDetailsComponent {
   protected readonly session = inject(ChatSession);
 
   readonly chat = input.required<Chat>();
-  protected readonly personas = signal<Persona[]>([]);
-
-  constructor() {
-    void inject(LibraryApi)
-      .personas.list()
-      .then((personas) => this.personas.set(personas));
-  }
 }

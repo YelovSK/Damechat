@@ -1,4 +1,4 @@
-@for (preset of store.presets(); track preset.id) {
+@for (preset of library.presets(); track preset.id) {
   <app-settings-row [name]="preset.name" [details]="preset.instructions" [defaultHint]="preset.isDefault ? 'Used by chats that haven\'t picked a preset' : null">
     @if (draft()?.id === preset.id) {
       <ng-template appRowAction="close" (run)="draft.set(null)" />

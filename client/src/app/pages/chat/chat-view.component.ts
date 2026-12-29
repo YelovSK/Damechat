@@ -61,7 +61,6 @@ export class ChatViewComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    void this.models.load();
 
     // In the write phase, which comes before anything measures the messages.
     afterNextRender({

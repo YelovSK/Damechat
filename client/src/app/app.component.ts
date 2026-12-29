@@ -9,6 +9,7 @@ import { SidebarComponent } from './frame/sidebar.component';
 import { StatusBarComponent } from './frame/status-bar.component';
 import { SwipeDirective } from './frame/swipe.directive';
 import { ChatList } from './state/chat-list';
+import { Library } from './state/library';
 import { ToastsComponent } from './ui/toasts';
 
 @Component({
@@ -24,5 +25,6 @@ export class AppComponent {
 
   constructor() {
     void inject(ChatList).load();
+    void inject(Library).load();
   }
 }

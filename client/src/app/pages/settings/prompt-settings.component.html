@@ -4,7 +4,7 @@
       Model for summaries
       <select class="input" name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
         <option [ngValue]="null">Same as the reply</option>
-        @for (profile of store.modelProfiles(); track profile.id) {
+        @for (profile of library.modelProfiles(); track profile.id) {
           <option [ngValue]="profile.id">{{ profile.name }}</option>
         }
       </select>

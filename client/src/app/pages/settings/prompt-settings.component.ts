@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LibraryApi } from '@app/api/library.api';
 import type { Settings } from '@app/api/models';
+import { Library } from '@app/state/library';
 import { Toasts } from '@app/ui/toasts';
-import { SettingsStore } from './settings.store';
 
 @Component({
   selector: 'app-prompt-settings',
@@ -13,7 +13,7 @@ import { SettingsStore } from './settings.store';
 export class PromptSettingsComponent {
   private readonly api = inject(LibraryApi);
   private readonly toasts = inject(Toasts);
-  protected readonly store = inject(SettingsStore);
+  protected readonly library = inject(Library);
   protected readonly settings = signal<Settings | null>(null);
 
   constructor() {

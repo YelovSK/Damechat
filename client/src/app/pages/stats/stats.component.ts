@@ -88,7 +88,6 @@ export class StatsComponent {
   protected readonly activeBar = computed(() => this.chart().bars.find((bar) => bar.period === this.activePeriod()));
 
   constructor() {
-    void this.modelSelection.load();
     effect((onCleanup) => {
       const { start } = this.range();
       let isOutdated = false;

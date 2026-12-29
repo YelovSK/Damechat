@@ -1,4 +1,4 @@
-@for (profile of store.modelProfiles(); track profile.id) {
+@for (profile of library.modelProfiles(); track profile.id) {
   <app-settings-row [name]="profile.name" [details]="profile.model" [defaultHint]="profile.isDefault ? 'Replies when no model is picked' : null">
     @if (draft()?.id === profile.id) {
       <ng-template appRowAction="close" (run)="draft.set(null)" />
@@ -16,7 +16,7 @@
 @if (draft()?.id === null) {
   <ng-container [ngTemplateOutlet]="editor" />
 } @else if (!draft()) {
-  <button type="button" class="action mt-2 pointer-coarse:-ml-2" [disabled]="store.connections().length === 0" (click)="add()">add model</button>
+  <button type="button" class="action mt-2 pointer-coarse:-ml-2" [disabled]="library.connections().length === 0" (click)="add()">add model</button>
 }
 
 <ng-template #editor>
@@ -25,7 +25,7 @@
       <label class="field">
         Connection
         <select class="input" name="connection" [(ngModel)]="draft.connectionId" (ngModelChange)="loadModels($event)">
-          @for (connection of store.connections(); track connection.id) {
+          @for (connection of library.connections(); track connection.id) {
             <option [ngValue]="connection.id">{{ connection.name }}</option>
           }
         </select>

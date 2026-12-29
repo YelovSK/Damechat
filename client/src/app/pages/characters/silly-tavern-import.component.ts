@@ -2,6 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import { LibraryApi } from '@app/api/library.api';
 import { ChatList } from '@app/state/chat-list';
+import { Library } from '@app/state/library';
 import { FileButtonComponent } from '@app/ui/file-button.component';
 import { readFolder, type SillyTavernFolder } from './silly-tavern-folder';
 
@@ -96,6 +97,7 @@ type Step =
 export class SillyTavernImportComponent {
   private readonly api = inject(LibraryApi);
   private readonly chats = inject(ChatList);
+  private readonly library = inject(Library);
   protected readonly ref = inject(DialogRef);
 
   protected readonly step = signal<Step>({ kind: 'explain', wrongFolder: null });
@@ -127,6 +129,7 @@ export class SillyTavernImportComponent {
 
     this.step.set({ kind: 'done', outcome });
     this.ref.disableClose = false;
-    await this.chats.load();
+    // The names the user played as have become personas.
+    await Promise.all([this.chats.load(), this.library.load()]);
   }
 }

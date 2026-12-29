@@ -1,6 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { LibraryApi } from '@app/api/library.api';
-import type { ModelProfile } from '@app/api/models';
+import { Library } from './library';
 
 const STORAGE_KEY = 'selected-model-profiles';
 const MODEL_COLORS = 8;
@@ -8,10 +7,9 @@ const MODEL_COLORS = 8;
 /** The models that write the next replies. */
 @Injectable({ providedIn: 'root' })
 export class ModelSelection {
-  private readonly api = inject(LibraryApi);
   private readonly picked = signal<number[]>(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'));
 
-  readonly profiles = signal<ModelProfile[]>([]);
+  readonly profiles = inject(Library).modelProfiles;
 
   /** What the user picked. Empty means the default. */
   readonly pickedIds = computed(() => this.picked().filter((id) => this.profiles().some((profile) => profile.id === id)));
@@ -28,10 +26,6 @@ export class ModelSelection {
   private readonly models = computed(() => [
     ...new Set([...this.profiles()].sort((a, b) => a.id - b.id).map((profile) => profile.model)),
   ]);
-
-  async load(): Promise<void> {
-    this.profiles.set(await this.api.modelProfiles.list());
-  }
 
   /** Adds a model to the active ones or takes it out. Without any left, the default is active again. */
   toggle(id: number): void {
