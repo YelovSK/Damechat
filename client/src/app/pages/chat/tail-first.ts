@@ -35,6 +35,11 @@ export class TailFirst {
   ) {}
 
   start(elements: Elements): void {
+    if (this.missing().length === 0) {
+      this.count.set(Infinity);
+      return;
+    }
+
     this.elements = elements;
     // The browser would correct the same movements as `keepInPlace`.
     elements.scroller.style.overflowAnchor = 'none';
@@ -54,7 +59,10 @@ export class TailFirst {
   finish(): void {
     if (this.elements) {
       const { scroller } = this.elements;
-      this.add(this.elements, () => this.count.set(Infinity));
+      this.add(this.elements, () => {
+        this.count.set(Infinity);
+        this.render();
+      });
       // Any earlier, and the browser would still react to what was just added.
       requestAnimationFrame(() => (scroller.style.overflowAnchor = ''));
       this.stop();
@@ -62,25 +70,28 @@ export class TailFirst {
   }
 
   private continue(elements: Elements): void {
-    if (this.missing().length === 0) {
-      this.finish();
-      return;
-    }
-
     const { scroller, spacer } = elements;
     const isGapInView = scroller.scrollTop < spacer.offsetHeight;
     const end = performance.now() + (isGapInView ? URGENT_SLICE : SLICE);
-    do {
-      this.add(elements, () => this.count.update((count) => count + BATCH_SIZE));
-    } while (this.missing().length > 0 && performance.now() < end);
+    this.add(elements, () => {
+      do {
+        this.count.update((count) => count + BATCH_SIZE);
+        this.render();
+        // Asking for a size makes the browser lay them out now, within the slice.
+        scroller.getBoundingClientRect();
+      } while (this.missing().length > 0 && performance.now() < end);
+    });
 
-    this.frame = requestAnimationFrame(() => this.continue(elements));
+    if (this.missing().length > 0) {
+      this.frame = requestAnimationFrame(() => this.continue(elements));
+    } else {
+      this.finish();
+    }
   }
 
   private add(elements: Elements, change: () => void): void {
     keepInPlace(elements, () => {
       change();
-      this.render();
       this.resizeSpacer(elements);
     });
   }
@@ -116,5 +127,6 @@ function keepInPlace({ scroller, spacer }: Elements, change: () => void): void {
   // Browsers round scroll positions. Scrolling half a pixel short leaves something for a margin of up to a pixel to make up for.
   spacer.style.marginTop = '1px';
   scroller.scrollTop += moved() - 0.5;
-  spacer.style.marginTop = `${1 - moved()}px`;
+  // At the very top there may be too little left to scroll.
+  spacer.style.marginTop = `${Math.min(Math.max(1 - moved(), 0), 1)}px`;
 }
