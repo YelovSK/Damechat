@@ -20,6 +20,14 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
     '(document:keydown.control.f)': 'tail.finish()',
     '(document:keydown.meta.f)': 'tail.finish()',
   },
+  // Scroll anchoring keeps the text in view in place when a skipped message turns out higher or lower than estimated.
+  styles: `
+    @supports (overflow-anchor: auto) {
+      .skippable {
+        content-visibility: auto;
+      }
+    }
+  `,
   templateUrl: './chat-view.component.html',
 })
 export class ChatViewComponent {

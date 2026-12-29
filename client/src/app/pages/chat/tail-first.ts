@@ -3,7 +3,11 @@ import type { Message } from '@app/api/models';
 
 // Enough to fill a screen.
 const FIRST_COUNT = 12;
-const BATCH_SIZE = 8;
+const BATCH_SIZE = 16;
+
+// The browser may skip the messages before these while they are off-screen. Skipped ones only have an estimated height,
+// and around the end, where the chat opens, a wrong one would move the text in view.
+const EXACT_COUNT = 48;
 
 // How long to add messages for in each frame, in milliseconds.
 const SLICE = 16;
@@ -25,6 +29,8 @@ export class TailFirst {
   readonly shown = computed(() => this.messages().slice(-this.count()));
   readonly missing = computed(() => this.messages().slice(0, -this.count()));
 
+  private readonly exactFrom = signal(0);
+  private readonly width = signal(0);
   private elements: Elements | null = null;
   private frame = 0;
 
@@ -41,6 +47,8 @@ export class TailFirst {
     }
 
     this.elements = elements;
+    this.exactFrom.set(this.messages().length - EXACT_COUNT);
+    this.width.set(elements.spacer.clientWidth);
     // The browser would correct the same movements as `keepInPlace`.
     elements.scroller.style.overflowAnchor = 'none';
     this.resizeSpacer(elements);
@@ -48,6 +56,11 @@ export class TailFirst {
     this.frame = requestAnimationFrame(() => {
       this.frame = requestAnimationFrame(() => this.continue(elements));
     });
+  }
+
+  /** How high to assume a message is while the browser skips it. Null if it must not be skipped. */
+  skippedHeight(message: Message, index: number): number | null {
+    return index < this.exactFrom() ? estimateHeight(message, this.width()) : null;
   }
 
   stop(): void {
@@ -97,8 +110,7 @@ export class TailFirst {
   }
 
   private resizeSpacer({ spacer }: Elements): void {
-    const width = spacer.clientWidth;
-    const height = this.missing().reduce((sum, message) => sum + estimateHeight(message, width), 0);
+    const height = this.missing().reduce((sum, message) => sum + estimateHeight(message, this.width()), 0);
     spacer.style.height = `${height}px`;
   }
 }
@@ -111,10 +123,25 @@ function estimateHeight({ content }: Message, width: number): number {
   return header + content.length * perCharacter;
 }
 
+/** The first message that reaches below a height on the screen. */
+function findFirstBelow(y: number, messages: NodeListOf<Element>): Element | undefined {
+  let low = 0;
+  let high = messages.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (messages[middle].getBoundingClientRect().bottom > y) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
+  return messages[low];
+}
+
 /** Scrolls by as much as a change moves the messages in view. At the very top, it's the top that stays in view. */
 function keepInPlace({ scroller, spacer }: Elements, change: () => void): void {
   const view = scroller.getBoundingClientRect();
-  const anchor = [...scroller.querySelectorAll('app-message')].find((message) => message.getBoundingClientRect().bottom > view.top);
+  const anchor = findFirstBelow(view.top, scroller.querySelectorAll('app-message'));
   if (!anchor || anchor.getBoundingClientRect().top > view.bottom || scroller.scrollTop === 0) {
     change();
     return;

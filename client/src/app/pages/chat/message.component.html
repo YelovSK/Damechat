@@ -2,8 +2,11 @@
   class="group grid grid-cols-[auto_1fr] gap-x-3 border-b border-l-2 border-b-line px-3 py-2.5"
   [class]="message().role === 'user' ? 'border-l-accent bg-own' : 'border-l-transparent bg-background'"
 >
+  <!-- Next to narrow messages it is half as big, which browsers shrink well. -->
   <app-avatar
     class="size-6 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
+    [width]="48"
+    [height]="48"
     [name]="author().name"
     [url]="author().thumbnailUrl"
   />

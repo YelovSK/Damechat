@@ -1,6 +1,6 @@
 @for (persona of library.personas(); track persona.id) {
   <app-settings-row [name]="persona.name" [defaultHint]="persona.isDefault ? 'Used for new chats' : null">
-    <app-avatar class="size-8" [name]="persona.name" [url]="persona.thumbnailUrl" />
+    <app-avatar class="size-8" [width]="32" [height]="32" [name]="persona.name" [url]="persona.thumbnailUrl" />
     @if (draft()?.id === persona.id) {
       <ng-template appRowAction="close" (run)="draft.set(null)" />
       <ng-container [ngTemplateOutlet]="editor" />

@@ -7,7 +7,7 @@
       <section class="border border-line bg-surface">
         <div class="flex items-center gap-3 pr-3">
           <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
-            <app-avatar class="h-15 w-10 text-lg" [name]="character.name" [url]="character.thumbnailUrl" />
+            <app-avatar class="h-15 w-10 text-lg" [width]="40" [height]="60" [name]="character.name" [url]="character.thumbnailUrl" />
           </a>
           <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
           <a class="action ml-auto shrink-0 text-xs pointer-coarse:-mr-2" [routerLink]="['/characters', character.id, 'chat']">start chat</a>

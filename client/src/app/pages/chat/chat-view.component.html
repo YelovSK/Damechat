@@ -2,8 +2,11 @@
   <div #content class="mx-auto w-full max-w-chat">
     <div #spacer></div>
     @for (message of tail.shown(); track message.id; let index = $index, isLast = $last) {
+      @let skippedHeight = tail.skippedHeight(message, tail.missing().length + index);
       <app-message
         #item
+        [class.skippable]="skippedHeight !== null"
+        [style.contain-intrinsic-block-size]="skippedHeight === null ? null : 'auto ' + skippedHeight + 'px'"
         [message]="message"
         [author]="message.role === 'user' ? (persona() ?? nobody) : character()"
         [authorLink]="message.role === 'user' ? null : '/characters/' + character().id"
