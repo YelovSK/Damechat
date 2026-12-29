@@ -113,14 +113,14 @@ function findMarks(text: string): Mark[] {
   function readAsterisks(start: number, stop: number): void {
     const canOpen = !isBlank(text.charAt(stop));
     if (!isBlank(text.charAt(start - 1))) {
-      const isItalicInBold = italic && bold && italic.start > bold.start;
-      if (isItalicInBold && stop - start >= 3) {
+      // At the end of the text, asterisks may still be missing.
+      const isAtEnd = stop === text.length;
+      if (italic && bold && italic.start > bold.start && (isAtEnd || stop - start >= 3)) {
         closeItalic(start, ++start);
       }
       if (bold && stop - start >= 2) {
         closeBold(start, (start += 2));
-      } else if (bold && !isItalicInBold && stop === text.length) {
-        // The second asterisk is still to come.
+      } else if (bold && isAtEnd && start < stop) {
         closeBold(start, ++start);
       }
       // Two asterisks inside italics are bold text starting, if they can be.

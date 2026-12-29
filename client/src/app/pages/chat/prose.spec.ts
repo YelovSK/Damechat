@@ -30,6 +30,7 @@ const cases: [name: string, text: string, expected: string][] = [
   ['italics that end with bold', '*Falling **rain*** "Hi."', '/Falling //_rain_/ <"Hi.">'],
   ['italics inside bold', '**so *very* loud**', '<_so _>/_very_/<_ loud_>'],
   ['bold that ends with italics', '**so *loud***', '<_so _>/_loud_/'],
+  ['bold that ends with italics, with part of their end written', '"Hi." **so *loud**', '<"Hi."> _so _/_loud_/'],
   ['bold and italic at once', '***both*** "Hi."', '/_both_/ <"Hi.">'],
   ['bold still being written', '"Hi." A **lou', '<"Hi."> A _lou_'],
   ['bold with half of its end written', '"Hi." A **loud*', '<"Hi."> A _loud_'],
