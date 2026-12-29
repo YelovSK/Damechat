@@ -6,7 +6,8 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
-    "test": "node --test \"src/**/*.spec.ts\""
+    "test": "node --test \"src/**/*.spec.ts\"",
+    "bench": "node src/app/pages/chat/prose.bench.ts"
   },
   "dependencies": {
     "@angular/cdk": "^22.3.5",
@@ -27,6 +28,7 @@
     "@angular/compiler-cli": "^22.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
+    "mitata": "^1.0.34",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3"

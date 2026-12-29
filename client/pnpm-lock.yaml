@@ -57,6 +57,9 @@ importers:
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
+      mitata:
+        specifier: ^1.0.34
+        version: 1.0.34
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
@@ -1817,6 +1820,9 @@ packages:
   mimic-function@5.0.1:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
+
+  mitata@1.0.34:
+    resolution: {integrity: sha512-Mc3zrtNBKIMeHSCQ0XqRLo1vbdIx1wvFV9c8NJAiyho6AjNfMY8bVhbS12bwciUdd1t4rj8099CH3N3NFahaUA==}
 
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
@@ -3677,6 +3683,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   mimic-function@5.0.1: {}
+
+  mitata@1.0.34: {}
 
   mrmime@2.0.1: {}
 

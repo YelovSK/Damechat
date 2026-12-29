@@ -8,6 +8,7 @@
     "allowImportingTsExtensions": true
   },
   "include": [
-    "src/**/*.spec.ts"
+    "src/**/*.spec.ts",
+    "src/**/*.bench.ts"
   ]
 }
