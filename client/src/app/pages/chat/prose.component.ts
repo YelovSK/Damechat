@@ -1,5 +1,5 @@
-import { Component, computed, input } from '@angular/core';
-import { parseProse } from './prose';
+import { Component, input, linkedSignal } from '@angular/core';
+import { type Paragraph, parseProse } from './prose';
 
 @Component({
   selector: 'app-prose',
@@ -7,11 +7,14 @@ import { parseProse } from './prose';
   template: `
     @for (paragraph of paragraphs(); track $index) {
       <!-- On one line because the paragraph keeps whitespace. -->
-      <p class="min-w-0 whitespace-pre-wrap">@for (span of paragraph; track $index) {<span [class]="span.isDialogue ? 'text-dialogue' : 'text-narration'" [class.italic]="span.isItalic" [class.font-bold]="span.isBold">{{ span.text }}</span>}</p>
+      <p class="min-w-0 whitespace-pre-wrap">@for (span of paragraph.spans; track $index) {<span [class]="span.isDialogue ? 'text-dialogue' : 'text-narration'" [class.italic]="span.isItalic" [class.font-bold]="span.isBold">{{ span.text }}</span>}</p>
     }
   `,
 })
 export class ProseComponent {
   readonly text = input.required<string>();
-  protected readonly paragraphs = computed(() => parseProse(this.text()));
+  protected readonly paragraphs = linkedSignal<string, Paragraph[]>({
+    source: this.text,
+    computation: (text, previous) => parseProse(text, previous?.value),
+  });
 }

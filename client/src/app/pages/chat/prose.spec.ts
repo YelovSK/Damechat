@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseProse, type ProseSpan } from './prose.ts';
+import { type Paragraph, parseProse } from './prose.ts';
 
 /** Dialogue in <>, italics in //, bold in __, paragraphs separated by |. */
 function render(text: string): string {
   return parseProse(text).map(renderParagraph).join('|');
 }
 
-function renderParagraph(spans: ProseSpan[]): string {
+function renderParagraph({ spans }: Paragraph): string {
   return spans
     .map((span) => {
       const styled = (span.isItalic ? '/' : '') + (span.isBold ? '_' : '');
@@ -36,3 +36,21 @@ const cases: [name: string, text: string, expected: string][] = [
 for (const [name, text, expected] of cases) {
   test(name, () => assert.equal(render(text), expected));
 }
+
+test('text that streams in looks the same as if it were parsed at once', () => {
+  for (const [, text] of cases) {
+    let paragraphs: Paragraph[] = [];
+    for (let length = 0; length <= text.length; length++) {
+      const written = text.slice(0, length);
+      paragraphs = parseProse(written, paragraphs);
+      assert.deepEqual(paragraphs, parseProse(written));
+    }
+  }
+});
+
+test('only paragraphs that changed are parsed again', () => {
+  const before = parseProse('"Hi."\n\nShe wa');
+  const after = parseProse('"Hi."\n\nShe waits.', before);
+  assert.equal(after[0], before[0]);
+  assert.notEqual(after[1], before[1]);
+});

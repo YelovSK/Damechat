@@ -1,5 +1,5 @@
 import { bench, do_not_optimize, run } from 'mitata';
-import { parseProse } from './prose.ts';
+import { type Paragraph, parseProse } from './prose.ts';
 
 const LENGTHS = [1_000, 2_000, 4_000, 8_000];
 const CHUNK_LENGTH = 4;
@@ -28,7 +28,9 @@ bench('finished reply, $length chars', function* (state: { get(name: string): nu
 bench('streamed reply, $length chars', function* (state: { get(name: string): number }) {
   const updates = prefixes(repeatTo(state.get('length'), REPLY));
   yield () => {
-    for (const text of updates) do_not_optimize(parseProse(text));
+    let paragraphs: Paragraph[] = [];
+    for (const text of updates) paragraphs = parseProse(text, paragraphs);
+    do_not_optimize(paragraphs);
   };
 }).args('length', LENGTHS);
 
