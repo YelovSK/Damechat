@@ -21,7 +21,7 @@
 
 <ng-template #editor>
   @if (draft(); as draft) {
-    <form class="my-3 grid gap-3" (ngSubmit)="save(draft)">
+    <form ngNativeValidate class="my-3 grid gap-3" (ngSubmit)="save(draft)">
       <label class="field">
         Connection
         <select class="input" name="connection" [(ngModel)]="draft.connectionId" (ngModelChange)="loadModels($event)">
@@ -43,7 +43,7 @@
         </label>
         <label class="field">
           Temperature
-          <input class="input" name="temperature" type="number" step="0.05" placeholder="Provider default" [(ngModel)]="draft.temperature" />
+          <input class="input" name="temperature" type="number" step="0.01" placeholder="Provider default" [(ngModel)]="draft.temperature" />
         </label>
         <label class="field">
           Top P

@@ -1,5 +1,5 @@
 @if (edited.value(); as character) {
-  <form class="page" (ngSubmit)="save(character)">
+  <form ngNativeValidate class="page" (ngSubmit)="save(character)">
     <div class="flex gap-4">
       @if (character.avatarUrl; as url) {
         <img class="w-40 self-start border border-line" [src]="url" alt="" />

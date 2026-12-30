@@ -22,7 +22,7 @@
 
 <ng-template #editor>
   @if (draft(); as draft) {
-    <form class="my-3 grid gap-3" (ngSubmit)="save(draft)">
+    <form ngNativeValidate class="my-3 grid gap-3" (ngSubmit)="save(draft)">
       <label class="field">Name <input class="input" name="name" required [(ngModel)]="draft.name" /></label>
       <label class="field">
         Instructions

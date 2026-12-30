@@ -1,5 +1,5 @@
 @if (settings(); as settings) {
-  <form class="grid gap-3" (ngSubmit)="save(settings)">
+  <form ngNativeValidate class="grid gap-3" (ngSubmit)="save(settings)">
     <label class="field">
       Model for summaries
       <select class="input" name="summaryModel" [(ngModel)]="settings.summaryModelProfileId">
