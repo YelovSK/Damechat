@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
@@ -26,8 +26,6 @@ export class CharacterEditorComponent {
 
   readonly id = input.required<string>();
   readonly edited = new Edited<Character>();
-  /** A character can only be deleted once it has none. */
-  protected readonly chatCount = computed(() => this.chats.chats().filter((chat) => chat.character.id === Number(this.id())).length);
   protected readonly lorebooks = signal<LorebookListItem[]>([]);
 
   protected readonly textFields: { key: TextField; label: string; note?: string }[] = [
@@ -65,10 +63,14 @@ export class CharacterEditorComponent {
   }
 
   protected async delete(character: Character): Promise<void> {
-    if (await this.dialogs.confirm(`Delete ${character.name}?`, 'Delete')) {
+    // Chats may have been started on another device since the list was loaded.
+    await this.chats.load();
+    const count = this.chats.chats().filter((chat) => chat.character.id === character.id).length;
+    const chats = count === 0 ? '' : count === 1 ? ' and 1 chat' : ` and ${count} chats`;
+    if (await this.dialogs.confirm(`Delete ${character.name}${chats}?`, 'Delete')) {
       await this.api.characters.delete(character.id);
       this.edited.reset(null);
-      await this.router.navigate(['/characters']);
+      await Promise.all([this.chats.load(), this.router.navigate(['/characters'])]);
     }
   }
 

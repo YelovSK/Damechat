@@ -3,12 +3,13 @@ using Damechat.Core.Characters;
 using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
+using Damechat.Server.Features.Replies;
 using Damechat.Server.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Characters;
 
-public sealed class CharacterService(DamechatDbContext db, AvatarFiles avatarFiles)
+public sealed class CharacterService(DamechatDbContext db, AvatarFiles avatarFiles, ReplyRunner replies)
 {
     private const int ListedDescriptionLength = 250;
 
@@ -46,16 +47,18 @@ public sealed class CharacterService(DamechatDbContext db, AvatarFiles avatarFil
         return await ToDtoAsync(character);
     }
 
+    /// <summary>Deletes the character with all of its chats.</summary>
     public async Task<Result> DeleteAsync(int id)
     {
-        var chats = await db.Chats.CountAsync(c => c.CharacterId == id);
-        if (chats > 0)
-            return Error.Conflict($"This character still has {chats} chat(s). Delete those first.");
+        await replies.StopAsync(await db.Messages.Where(m => m.Chat!.CharacterId == id).Select(m => m.Id).ToListAsync());
 
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.Chats.Where(c => c.CharacterId == id).ExecuteDeleteAsync();
         var image = await db.CharacterAvatars.Where(a => a.CharacterId == id).Select(a => a.FileName).SingleOrDefaultAsync();
         if (await db.Characters.Where(c => c.Id == id).ExecuteDeleteAsync() == 0)
             return NotFound;
 
+        await transaction.CommitAsync();
         avatarFiles.Delete(image);
         return new Ok();
     }

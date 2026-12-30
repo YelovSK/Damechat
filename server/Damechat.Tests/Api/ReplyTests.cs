@@ -117,6 +117,20 @@ public class ReplyTests : ApiTest
     }
 
     [Fact]
+    public async Task DeletingACharacterTakesItsChatsAlongEvenWhileOneIsBeingAnswered()
+    {
+        var other = await CreateChatAsync("Hello.");
+        var character = (await GetChatAsync(_chat)).Character.Id;
+        Model.Gate = new TaskCompletionSource().Task;
+        await StartAsync();
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/characters/{character}");
+
+        await AssertStatusAsync(HttpStatusCode.NotFound, HttpMethod.Get, $"/characters/{character}");
+        Assert.Equal(other.Id, Assert.Single(await GetAsync<List<ChatListItem>>("/chats")).Id);
+    }
+
+    [Fact]
     public async Task ReplyBeingWrittenCanBeDeleted()
     {
         Model.Gate = new TaskCompletionSource().Task;

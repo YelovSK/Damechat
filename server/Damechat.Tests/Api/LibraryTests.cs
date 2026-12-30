@@ -115,10 +115,8 @@ public class LibraryTests : ApiTest
     {
         await CreateProfileAsync("a");
         var connection = Assert.Single(await GetAsync<List<ConnectionDto>>("/connections"));
-        var chat = await CreateChatAsync();
 
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/connections/{connection.Id}");
-        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Delete, $"/characters/{chat.Character.Id}");
     }
 
     [Theory]
