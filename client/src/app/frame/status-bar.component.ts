@@ -3,12 +3,13 @@ import { Component, computed, inject } from '@angular/core';
 import { ChatList } from '@app/state/chat-list';
 import { ChatSession } from '@app/state/chat-session';
 import { ModelSelection } from '@app/state/model-selection';
+import { ActiveModelsComponent } from '@app/ui/active-models.component';
 import { CompactNumberPipe } from '@app/ui/compact-number.pipe';
 import { Layout } from './layout';
 
 @Component({
   selector: 'app-status-bar',
-  imports: [CompactNumberPipe, DecimalPipe],
+  imports: [ActiveModelsComponent, CompactNumberPipe, DecimalPipe],
   host: { class: 'flex items-center gap-4 overflow-hidden border-t border-line bg-surface px-3 py-1 text-xs whitespace-nowrap text-dim' },
   templateUrl: './status-bar.component.html',
 })

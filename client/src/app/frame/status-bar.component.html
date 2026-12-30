@@ -1,3 +1,6 @@
+<!-- The message box has no room for them on phones. -->
+<app-active-models class="mr-auto sm:hidden" />
+
 @if (session.chat(); as chat) {
   @if (context(); as context) {
     <span class="flex items-center gap-2" title="How much of the model's context the latest reply took up">
@@ -9,7 +12,7 @@
   <span title="What all replies in this chat cost, unpicked alternates included">${{ chat.cost | number: '1.2-4' }}</span>
 
   @if (session.isGenerating()) {
-    <span class="text-live">● writing</span>
+    <span class="text-live max-sm:hidden">● writing</span>
   }
 } @else {
   <span>{{ list.chats().length }} chats</span>

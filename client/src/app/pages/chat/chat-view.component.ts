@@ -2,7 +2,7 @@ import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, compu
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import type { Place } from '@app/state/chat-scroll';
-import { ModelSelection } from '@app/state/model-selection';
+import { ActiveModelsComponent } from '@app/ui/active-models.component';
 import { InViewFirst } from './in-view-first';
 import { JumpButtonsComponent } from './jump-buttons.component';
 import { MessageMenuComponent } from './message-menu.component';
@@ -14,7 +14,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [FormsModule, JumpButtonsComponent, MessageComponent, MessageMenuComponent],
+  imports: [ActiveModelsComponent, FormsModule, JumpButtonsComponent, MessageComponent, MessageMenuComponent],
   host: {
     class: '@container flex h-full flex-col',
     '(document:keydown)': 'onKey($event)',
@@ -29,11 +29,27 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
         content-visibility: auto;
       }
     }
+
+    /* A tap meant for the button that was there before must not hit the one that took its place. */
+    @media (width < 40rem) {
+      .takes-turns {
+        height: 3rem;
+        width: 5rem;
+        padding: 0;
+        animation: ignore-taps 400ms;
+      }
+    }
+
+    @keyframes ignore-taps {
+      from,
+      to {
+        pointer-events: none;
+      }
+    }
   `,
   templateUrl: './chat-view.component.html',
 })
 export class ChatViewComponent implements OnInit {
-  protected readonly models = inject(ModelSelection);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly spacerAbove = viewChild.required<ElementRef<HTMLElement>>('spacerAbove');
@@ -68,6 +84,7 @@ export class ChatViewComponent implements OnInit {
   /** Stands in for the user in chats without a persona. */
   protected readonly nobody = { name: 'You', thumbnailUrl: null };
 
+  protected readonly hasText = computed(() => this.draft().trim() !== '');
   protected readonly isGenerating = computed(() => this.messages().at(-1)?.status === 'generating');
 
   private readonly changes = inject(ChangeDetectorRef);
