@@ -1,4 +1,4 @@
-@if (character(); as character) {
+@if (edited.value(); as character) {
   <form class="page" (ngSubmit)="save(character)">
     <div class="flex gap-4">
       @if (character.avatarUrl; as url) {

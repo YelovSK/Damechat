@@ -1,9 +1,10 @@
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { LoreEntry, Lorebook } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
+import { Edited } from '@app/ui/edited';
 import { PanelComponent } from '@app/ui/panel.component';
 import { Toasts } from '@app/ui/toasts';
 
@@ -19,12 +20,12 @@ export class LorebookEditorComponent {
   private readonly toasts = inject(Toasts);
 
   readonly id = input.required<string>();
-  protected readonly lorebook = signal<Lorebook | null>(null);
+  readonly edited = new Edited<Lorebook>();
 
   constructor() {
     effect(() => {
       const id = Number(this.id());
-      untracked(() => void this.api.lorebooks.get(id).then((lorebook) => this.lorebook.set(lorebook)));
+      untracked(() => void this.api.lorebooks.get(id).then((lorebook) => this.edited.reset(lorebook)));
     });
   }
 
@@ -40,13 +41,14 @@ export class LorebookEditorComponent {
   }
 
   protected async save(lorebook: Lorebook): Promise<void> {
-    this.lorebook.set(await this.api.lorebooks.update(lorebook.id, lorebook));
+    this.edited.reset(await this.api.lorebooks.update(lorebook.id, lorebook));
     this.toasts.info('Lorebook saved');
   }
 
   protected async delete(lorebook: Lorebook): Promise<void> {
     if (await this.dialogs.confirm(`Delete ${lorebook.name}?`, 'Delete')) {
       await this.api.lorebooks.delete(lorebook.id);
+      this.edited.reset(null);
       await this.router.navigate(['/lorebooks']);
     }
   }

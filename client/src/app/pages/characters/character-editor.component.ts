@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { Character, LorebookListItem } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
+import { Edited } from '@app/ui/edited';
 import { FileButtonComponent } from '@app/ui/file-button.component';
 import { PanelComponent } from '@app/ui/panel.component';
 import { Toasts } from '@app/ui/toasts';
@@ -22,7 +23,7 @@ export class CharacterEditorComponent {
   private readonly toasts = inject(Toasts);
 
   readonly id = input.required<string>();
-  protected readonly character = signal<Character | null>(null);
+  readonly edited = new Edited<Character>();
   protected readonly lorebooks = signal<LorebookListItem[]>([]);
 
   protected readonly textFields: { key: TextField; label: string; note?: string }[] = [
@@ -49,28 +50,27 @@ export class CharacterEditorComponent {
   }
 
   protected async save(character: Character): Promise<void> {
-    this.character.set(await this.api.characters.update(character.id, character));
+    this.edited.reset(await this.api.characters.update(character.id, character));
     this.toasts.info('Character saved');
   }
 
   protected async setAvatar(character: Character, image: File): Promise<void> {
     await this.api.setCharacterAvatar(character.id, image);
-
-    // Only the image, so that unsaved changes to the rest survive.
     const { avatarUrl } = await this.api.characters.get(character.id);
-    this.character.set({ ...character, avatarUrl });
+    this.edited.patch({ avatarUrl });
   }
 
   protected async delete(character: Character): Promise<void> {
     if (await this.dialogs.confirm(`Delete ${character.name}?`, 'Delete')) {
       await this.api.characters.delete(character.id);
+      this.edited.reset(null);
       await this.router.navigate(['/characters']);
     }
   }
 
   private async load(id: number): Promise<void> {
     const [character, lorebooks] = await Promise.all([this.api.characters.get(id), this.api.lorebooks.list()]);
-    this.character.set(character);
+    this.edited.reset(character);
     this.lorebooks.set(lorebooks);
   }
 }
