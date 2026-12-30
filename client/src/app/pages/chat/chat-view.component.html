@@ -1,4 +1,4 @@
-<div #scroller class="min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" (scroll)="onScroll()" (scrollend)="leftAt.emit(isAtEnd ? null : list.findPlace(scroller))">
+<div #scroller class="min-h-0 flex-1 overflow-auto px-2 scrollbar-gutter-stable @2xl:px-4" (scroll)="onScroll()" (scrollend)="leftAt.emit(isAtEnd ? null : list.findPlace(scroller))">
   <div #content class="mx-auto w-full max-w-chat">
     <div #spacerAbove></div>
     @for (message of list.shown(); track message.id) {
@@ -33,9 +33,9 @@
 <app-message-menu #menu />
 
 <!-- Reserves the same gutter as the messages so that both columns line up. -->
-<form class="shrink-0 overflow-hidden px-4 pt-2 pb-4 scrollbar-gutter-stable" (ngSubmit)="submit()">
-  <!-- Indented by what a message has to the left of its text. -->
-  <div class="mx-auto max-w-chat px-3.5 @2xl:pl-18.5">
+<form class="shrink-0 overflow-hidden px-2 pt-2 pb-4 scrollbar-gutter-stable @2xl:px-4" (ngSubmit)="submit()">
+  <!-- Indented by what a message has to the left of its text on wide screens. -->
+  <div class="mx-auto max-w-chat @2xl:pr-3.5 @2xl:pl-18.5">
     <div class="border border-line-strong bg-surface has-[textarea:focus]:border-accent">
       <textarea
         #draftBox

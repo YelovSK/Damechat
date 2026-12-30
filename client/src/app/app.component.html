@@ -29,6 +29,10 @@
         [cdkTrapFocus]="layout.isNarrow()"
         [cdkTrapFocusAutoCapture]="layout.isNarrow()"
       >
+        <div class="flex items-baseline justify-between border-b border-line px-3 py-2 lg:hidden">
+          <span class="category">Details</span>
+          <button type="button" class="action text-xs" (click)="layout.closeDrawer()">close</button>
+        </div>
         <ng-container [ngTemplateOutlet]="layout.details()" />
       </aside>
     }

@@ -11,7 +11,7 @@ import { PanelComponent } from '@app/ui/panel.component';
     @if (character(); as character) {
       <div class="grid gap-3">
         @if (character.avatarUrl; as url) {
-          <img class="w-full border border-line" [src]="url" alt="" />
+          <img class="max-h-56 w-auto max-w-full border border-line" [src]="url" alt="" />
         }
         <div class="flex items-baseline gap-2">
           <h2 class="flex-1">{{ character.name }}</h2>

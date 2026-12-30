@@ -50,11 +50,15 @@
               </span>
             }
           } @else {
-            <span class="text-dim">{{ metric().label }} per {{ range().unit }}. Point at a bar for its models.</span>
+            <span class="text-dim">
+              {{ metric().label }} per {{ range().unit }}.
+              <span class="pointer-coarse:hidden">Point at</span><span class="pointer-fine:hidden">Tap</span> a bar for its models.
+            </span>
           }
         </div>
 
-        <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 text-xs text-dim">
+        <!-- The padding is for the last label, which can be wider than its bar. -->
+        <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 pr-2 text-xs text-dim">
           <div class="relative h-40 min-w-10 text-right" aria-hidden="true">
             <span class="invisible">{{ chart().top }}</span>
             <span class="absolute top-0 right-0 -translate-y-1/2">{{ chart().top }}</span>

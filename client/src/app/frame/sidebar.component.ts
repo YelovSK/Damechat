@@ -4,6 +4,7 @@ import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angula
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
 import { PreloadChatDirective } from '@app/state/preload-chat.directive';
+import { Layout } from './layout';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,6 +13,7 @@ import { PreloadChatDirective } from '@app/state/preload-chat.directive';
   templateUrl: './sidebar.component.html',
 })
 export class SidebarComponent {
+  protected readonly layout = inject(Layout);
   protected readonly list = inject(ChatList);
   protected readonly actions = inject(ChatActions);
 
