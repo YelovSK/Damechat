@@ -126,6 +126,7 @@ export class ChatViewComponent implements OnInit {
     const { scrollTop } = this.scroller().nativeElement;
     this.isAtEnd = this.reachesEnd() || (this.isAtEnd && scrollTop >= this.lastTop);
     this.lastTop = scrollTop;
+    this.jumpButtons().place.set(this.isAtEnd ? 'end' : scrollTop <= 0 ? 'start' : null);
     if (!this.isAtEnd) {
       this.jumpButtons().show();
     }
