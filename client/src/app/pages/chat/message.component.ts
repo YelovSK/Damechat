@@ -53,8 +53,21 @@ export class MessageComponent {
   });
 
   constructor() {
-    // Without scrolling, which would jump to the end of a long message.
-    effect(() => this.editor()?.nativeElement.focus({ preventScroll: true }));
+    effect((onCleanup) => {
+      const editor = this.editor()?.nativeElement;
+      if (!editor) {
+        return;
+      }
+
+      // Focusing would scroll to the end of a long message.
+      editor.focus({ preventScroll: true });
+      const reveal = () => editor.scrollIntoView({ block: 'nearest' });
+      reveal();
+
+      // The keyboard only covers the editor once it has opened.
+      visualViewport?.addEventListener('resize', reveal);
+      onCleanup(() => visualViewport?.removeEventListener('resize', reveal));
+    });
   }
 
   swipeBy(step: number): void {

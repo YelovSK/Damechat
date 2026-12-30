@@ -64,7 +64,7 @@
     @if (isEditing()) {
       <textarea
         #editor
-        class="input field-sizing-content min-h-32 font-prose text-prose"
+        class="input field-sizing-content min-h-32 scroll-mt-3 scroll-mb-16 font-prose text-prose"
         aria-label="Message text"
         [value]="shown().content"
         (keydown.control.enter)="save(editor.value)"
