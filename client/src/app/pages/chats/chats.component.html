@@ -1,5 +1,5 @@
 <div class="page max-w-5xl">
-  <input class="input" type="search" placeholder="Search" aria-label="Search chats" [value]="query()" (input)="query.set(search.value)" (change)="keepQuery()" #search />
+  <input class="input" type="search" placeholder="Search characters, titles and branches" aria-label="Search chats" [value]="query()" (input)="query.set(search.value)" (change)="keepQuery()" #search />
 
   <div class="grid grid-cols-1 gap-2">
     @for (chats of found(); track chats[0].character.id) {

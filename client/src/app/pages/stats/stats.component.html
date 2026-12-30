@@ -15,7 +15,7 @@
   </div>
 
   @if (usage()?.length === 0) {
-    <p class="text-dim">Nothing used in this time. Every request to a model is counted from now on, even if its chat gets deleted.</p>
+    <p class="text-dim">Nothing used in this time. Every finished request to a model is counted, even if its chat gets deleted. Stopped ones are left out, because providers only say at the end what a request used.</p>
   } @else if (usage()) {
     <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <div class="border border-line bg-surface px-3 py-2">
