@@ -137,6 +137,7 @@ export class ChatViewComponent implements OnInit {
     this.list.finish();
     const scroller = this.scroller().nativeElement;
     scroller.scrollTop = scroller.scrollHeight;
+    this.isAtEnd = true;
   }
 
   private reachesEnd(): boolean {
@@ -165,8 +166,14 @@ export class ChatViewComponent implements OnInit {
   protected submit(): void {
     const content = this.draft().trim();
     if (content && !this.isGenerating()) {
+      this.jumpToEnd();
       this.send.emit(content);
     }
+  }
+
+  protected onReroll(): void {
+    this.jumpToEnd();
+    this.reroll.emit();
   }
 
   protected onEnter(event: Event): void {
