@@ -51,9 +51,9 @@
     @if (isPeeking()) {
       <p class="mb-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-line-strong bg-surface px-2.5 py-1 text-xs text-text">
         <span>Only a look. The chat goes on from {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}.</span>
-        <button type="button" class="action pointer-coarse:-my-2" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
+        <button type="button" class="action pointer-coarse:-my-2 pointer-coarse:-ml-2" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
         @if (canChange()) {
-          <button type="button" class="action pointer-coarse:-my-2" (click)="branch.emit(shown().id)">branch here</button>
+          <button type="button" class="action pointer-coarse:-my-2 pointer-coarse:-ml-2" (click)="branch.emit(shown().id)">branch here</button>
         }
       </p>
     }
