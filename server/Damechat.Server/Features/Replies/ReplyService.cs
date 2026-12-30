@@ -41,7 +41,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         }
 
         if (branch.HeadMessage?.Status == MessageStatus.Generating)
-            return Error.Conflict("The latest reply is still being written.");
+            return StillWriting;
 
         if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
@@ -54,6 +54,9 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
     {
         if (await FindBranchAsync(branchId) is not { } branch)
             return BranchNotFound;
+
+        if (branch.HeadMessage?.Status == MessageStatus.Generating)
+            return StillWriting;
 
         var target = branch.HeadMessage is { Role: MessageRole.Assistant, ParentId: { } parentId }
             ? await db.Messages.FindAsync(parentId)
@@ -88,6 +91,8 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
     }
 
     private static Error BranchNotFound => Error.NotFound("Branch");
+
+    private static Error StillWriting => Error.Conflict("The latest reply is still being written.");
 
     private Task<Branch?> FindBranchAsync(int id)
         => db.Branches.Include(b => b.Chat).Include(b => b.HeadMessage).SingleOrDefaultAsync(b => b.Id == id);

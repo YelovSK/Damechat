@@ -94,6 +94,7 @@ public class ReplyTests : ApiTest
         await UntilAsync(() => Task.FromResult(!Model.Requests.IsEmpty));
 
         await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Post, $"/branches/{_branch}/messages", new { content = "Two", modelProfileIds = Array.Empty<int>() });
+        await AssertStatusAsync(HttpStatusCode.Conflict, HttpMethod.Post, $"/branches/{_branch}/replies", new { modelProfileIds = Array.Empty<int>() });
         await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Post, $"/replies/{started.MessageIds[0]}/stop");
 
         Assert.Equal(MessageStatus.Stopped, (await GetMessagesAsync(_branch))[^1].Status);

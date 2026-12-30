@@ -57,7 +57,7 @@
           }
         </p>
         @if (isSaved()) {
-          <button type="button" class="button" (click)="onReroll()">Reroll</button>
+          <button type="button" class="button" [disabled]="isGenerating()" (click)="onReroll()">Reroll</button>
         }
         @if (isGenerating()) {
           <button type="button" class="button" title="Esc" (click)="stop.emit()">Stop</button>
