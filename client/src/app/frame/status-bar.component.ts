@@ -21,12 +21,12 @@ export class StatusBarComponent {
   /** How full the smallest context is, since that model starts forgetting first. */
   protected readonly context = computed(() => {
     const sizes = this.models.active().map((profile) => profile.contextTokens);
-    if (sizes.length === 0) {
+    const used = this.session.contextTokens();
+    if (sizes.length === 0 || used === null) {
       return null;
     }
 
     const size = Math.min(...sizes);
-    const used = this.session.contextTokens();
     return { size, used, percent: Math.min(100, (used / size) * 100) };
   });
 }

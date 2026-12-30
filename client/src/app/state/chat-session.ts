@@ -62,10 +62,10 @@ export class ChatSession {
   readonly head = computed(() => this.history().messages.at(-1) ?? null);
   readonly isGenerating = computed(() => this.head()?.status === 'generating');
 
-  /** How many tokens the conversation took up in the latest reply that reported it. */
+  /** How many tokens the conversation took up in the latest reply that reported it. Null if none did, as in imported chats. */
   readonly contextTokens = computed(() => {
     const generation = this.history().messages.findLast((message) => message.generation?.promptTokens)?.generation;
-    return generation ? generation.promptTokens! + (generation.completionTokens ?? 0) : 0;
+    return generation ? generation.promptTokens! + (generation.completionTokens ?? 0) : null;
   });
 
   constructor() {
