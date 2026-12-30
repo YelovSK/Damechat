@@ -1,8 +1,9 @@
-<div #scroller class="min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" (scroll)="onScroll()">
+<div #scroller class="min-h-0 flex-1 overflow-auto px-4 scrollbar-gutter-stable" (scroll)="onScroll()" (scrollend)="leftAt.emit(isAtEnd ? null : list.findPlace(scroller))">
   <div #content class="mx-auto w-full max-w-chat">
-    <div #spacer></div>
-    @for (message of tail.shown(); track message.id; let index = $index, isLast = $last) {
-      @let skippedHeight = tail.skippedHeight(message, tail.missing().length + index);
+    <div #spacerAbove></div>
+    @for (message of list.shown(); track message.id) {
+      @let index = list.above().length + $index;
+      @let skippedHeight = list.skippedHeight(message, index);
       <app-message
         #item
         [class.skippable]="skippedHeight !== null"
@@ -10,8 +11,8 @@
         [message]="message"
         [author]="message.role === 'user' ? (persona() ?? nobody) : character()"
         [authorLink]="message.role === 'user' ? null : '/characters/' + character().id"
-        [position]="tail.missing().length + index + 1"
-        [canSwipe]="isLast"
+        [position]="index + 1"
+        [canSwipe]="index === messages().length - 1"
         [canChange]="isSaved()"
         (swipe)="onSwipe($event)"
         (edit)="edit.emit({ id: message.id, content: $event })"
@@ -23,6 +24,7 @@
         <p class="border-b border-line py-1 text-center text-xs text-dim">summarized up to here</p>
       }
     }
+    <div #spacerBelow></div>
   </div>
 </div>
 <div class="relative">

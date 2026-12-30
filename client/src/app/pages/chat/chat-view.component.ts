@@ -1,11 +1,12 @@
-import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, type ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, type ElementRef, inject, input, model, type OnInit, output, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
+import type { Place } from '@app/state/chat-scroll';
 import { ModelSelection } from '@app/state/model-selection';
+import { InViewFirst } from './in-view-first';
 import { JumpButtonsComponent } from './jump-buttons.component';
 import { MessageMenuComponent } from './message-menu.component';
 import { MessageComponent } from './message.component';
-import { TailFirst } from './tail-first';
 
 // Everything in which keys already do something.
 const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=dialog]';
@@ -18,8 +19,8 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
     class: '@container flex h-full flex-col',
     '(document:keydown)': 'onKey($event)',
     // The browser's search only finds what is on the page.
-    '(document:keydown.control.f)': 'tail.finish()',
-    '(document:keydown.meta.f)': 'tail.finish()',
+    '(document:keydown.control.f)': 'list.finish()',
+    '(document:keydown.meta.f)': 'list.finish()',
   },
   // Scroll anchoring keeps the text in view in place when a skipped message turns out higher or lower than estimated.
   styles: `
@@ -31,11 +32,12 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
   `,
   templateUrl: './chat-view.component.html',
 })
-export class ChatViewComponent {
+export class ChatViewComponent implements OnInit {
   protected readonly models = inject(ModelSelection);
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
-  private readonly spacer = viewChild.required<ElementRef<HTMLElement>>('spacer');
+  private readonly spacerAbove = viewChild.required<ElementRef<HTMLElement>>('spacerAbove');
+  private readonly spacerBelow = viewChild.required<ElementRef<HTMLElement>>('spacerBelow');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly jumpButtons = viewChild.required(JumpButtonsComponent);
   private readonly messageComponents = viewChildren(MessageComponent);
@@ -46,6 +48,8 @@ export class ChatViewComponent {
   readonly summarizedIds = input<ReadonlySet<number>>(new Set());
   /** Messages of a chat that isn't saved yet can only be answered. */
   readonly isSaved = input(true);
+  /** Where to open the chat. Null for its end. */
+  readonly openAt = input<Place | null>(null);
   readonly draft = model.required<string>();
 
   /** Emits the message. The draft is left for the parent to clear, once the message has arrived. */
@@ -57,6 +61,8 @@ export class ChatViewComponent {
   readonly edit = output<{ id: number; content: string }>();
   readonly branch = output<number>();
   readonly delete = output<number>();
+  /** Emits where the user stopped scrolling. Null for the end. */
+  readonly leftAt = output<Place | null>();
 
   /** Stands in for the user in chats without a persona. */
   protected readonly nobody = { name: 'You', thumbnailUrl: null };
@@ -64,9 +70,9 @@ export class ChatViewComponent {
   protected readonly isGenerating = computed(() => this.messages().at(-1)?.status === 'generating');
 
   private readonly changes = inject(ChangeDetectorRef);
-  protected readonly tail = new TailFirst(this.messages, () => this.changes.detectChanges());
+  protected readonly list = new InViewFirst(this.messages, () => this.changes.detectChanges());
 
-  private isAtEnd = true;
+  protected isAtEnd = true;
   private lastTop = 0;
 
   constructor() {
@@ -74,9 +80,14 @@ export class ChatViewComponent {
 
     // In the write phase, which comes before anything measures the messages.
     afterNextRender({
-      write: () => this.tail.start({ scroller: this.scroller().nativeElement, spacer: this.spacer().nativeElement }),
+      write: () =>
+        this.list.start({
+          scroller: this.scroller().nativeElement,
+          spacerAbove: this.spacerAbove().nativeElement,
+          spacerBelow: this.spacerBelow().nativeElement,
+        }),
     });
-    destroyRef.onDestroy(() => this.tail.stop());
+    destroyRef.onDestroy(() => this.list.stop());
 
     afterRenderEffect(() => {
       this.messages();
@@ -102,6 +113,11 @@ export class ChatViewComponent {
     destroyRef.onDestroy(() => observer.disconnect());
   }
 
+  ngOnInit(): void {
+    const place = this.openAt();
+    this.isAtEnd = !place || !this.list.openAt(place);
+  }
+
   /** Only scrolling up leaves the end. The event comes late, so by then the end itself may have moved down. */
   protected onScroll(): void {
     const { scrollTop } = this.scroller().nativeElement;
@@ -113,11 +129,12 @@ export class ChatViewComponent {
   }
 
   protected jumpToStart(): void {
-    this.tail.finish();
+    this.list.finish();
     this.scroller().nativeElement.scrollTop = 0;
   }
 
   protected jumpToEnd(): void {
+    this.list.finish();
     const scroller = this.scroller().nativeElement;
     scroller.scrollTop = scroller.scrollHeight;
   }

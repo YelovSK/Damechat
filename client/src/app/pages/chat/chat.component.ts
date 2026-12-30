@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { DetailsDirective } from '@app/frame/details.directive';
 import { ChatActions } from '@app/state/chat-actions';
+import { ChatScroll } from '@app/state/chat-scroll';
 import { ChatSession } from '@app/state/chat-session';
 import { ModelSelection } from '@app/state/model-selection';
 import { Dialogs } from '@app/ui/dialogs';
@@ -16,6 +17,7 @@ export class ChatComponent {
   private readonly dialogs = inject(Dialogs);
   protected readonly actions = inject(ChatActions);
   protected readonly models = inject(ModelSelection);
+  protected readonly scroll = inject(ChatScroll);
   protected readonly session = inject(ChatSession);
 
   readonly chatId = input.required<string>();

@@ -1,5 +1,5 @@
 @if (session.chat(); as chat) {
-  <!-- Each chat gets a view of its own, so that it starts at its end wherever the last one was scrolled to. -->
+  <!-- Each chat gets a view of its own, so that it opens where it was left, wherever the last one was scrolled to. -->
   @for (id of [chat.id]; track id) {
     <app-chat-view
       [class]="session.isOpening() ? 'opacity-50 transition-opacity delay-300' : ''"
@@ -7,6 +7,7 @@
       [character]="chat.character"
       [persona]="chat.persona"
       [summarizedIds]="summarizedIds()"
+      [openAt]="scroll.get(session.branchId()!)"
       [(draft)]="draft"
       (send)="send($event)"
       (stop)="session.stop()"
@@ -15,6 +16,7 @@
       (edit)="session.editMessage($event.id, $event.content)"
       (branch)="actions.branchFrom($event)"
       (delete)="deleteMessage($event)"
+      (leftAt)="scroll.set(session.branchId()!, $event)"
     />
   }
 
