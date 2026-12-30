@@ -27,8 +27,13 @@
     <div #spacerBelow></div>
   </div>
 </div>
+<!-- Laid out like the form below, so that the buttons end where the input does. -->
 <div class="relative">
-  <app-jump-buttons class="absolute right-5 bottom-2" (toStart)="jumpToStart()" (toEnd)="jumpToEnd()" />
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden px-2 pb-2 scrollbar-gutter-stable @2xl:px-4">
+    <div class="mx-auto flex max-w-chat justify-end @2xl:pr-3.5">
+      <app-jump-buttons (toStart)="jumpToStart()" (toEnd)="jumpToEnd()" />
+    </div>
+  </div>
 </div>
 <app-message-menu #menu />
 

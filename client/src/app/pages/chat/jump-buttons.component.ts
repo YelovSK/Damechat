@@ -7,7 +7,7 @@ const SHOWN_MS = 2_500;
   selector: 'app-jump-buttons',
   host: {
     class: 'flex gap-1.5 transition-opacity',
-    '[class]': "isShown() ? '' : 'pointer-events-none opacity-0 has-focus-visible:opacity-100 hover:pointer-events-auto hover:opacity-100'",
+    '[class]': "isShown() ? 'pointer-events-auto' : 'pointer-events-none opacity-0 has-focus-visible:opacity-100 hover:pointer-events-auto hover:opacity-100'",
   },
   template: `
     <button type="button" class="button" aria-label="Scroll to start" title="Scroll to start" (click)="toStart.emit()">↑</button>
