@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { defer, firstValueFrom, mergeMap, type Observable } from 'rxjs';
+import { eventReader } from './server-events';
 
 @Injectable({ providedIn: 'root' })
 export class Http {
@@ -20,6 +21,16 @@ export class Http {
 
   delete(path: string): Promise<void> {
     return this.request<void>('DELETE', path);
+  }
+
+  /** Emits what the server answers with, event by event. Unsubscribing cancels the request. */
+  stream<T>(path: string, body: unknown): Observable<T> {
+    return defer(() => {
+      const read = eventReader<T>();
+      return this.http
+        .post('/api' + path, body, { observe: 'events', reportProgress: true, responseType: 'text' })
+        .pipe(mergeMap((event) => (event.type === HttpEventType.DownloadProgress ? read(event.partialText ?? '') : [])));
+    });
   }
 
   private request<T>(method: string, path: string, body?: unknown): Promise<T> {

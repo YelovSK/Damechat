@@ -1,10 +1,9 @@
 import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, inject, input, model, type OnInit, output, viewChild, viewChildren } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import type { Place } from '@app/state/chat-scroll';
-import { ActiveModelsComponent } from '@app/ui/active-models.component';
 import { InViewFirst } from './in-view-first';
 import { JumpButtonsComponent } from './jump-buttons.component';
+import { MessageBoxComponent } from './message-box.component';
 import { MessageMenuComponent } from './message-menu.component';
 import { MessageComponent } from './message.component';
 
@@ -14,7 +13,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [ActiveModelsComponent, FormsModule, JumpButtonsComponent, MessageComponent, MessageMenuComponent],
+  imports: [JumpButtonsComponent, MessageBoxComponent, MessageComponent, MessageMenuComponent],
   host: {
     class: '@container flex h-full flex-col',
     '(document:keydown)': 'onKey($event)',
@@ -29,23 +28,6 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
         content-visibility: auto;
       }
     }
-
-    /* A tap meant for the button that was there before must not hit the one that took its place. */
-    @media (width < 40rem) {
-      .takes-turns {
-        height: 3rem;
-        width: 5rem;
-        padding: 0;
-        animation: ignore-taps 400ms;
-      }
-    }
-
-    @keyframes ignore-taps {
-      from,
-      to {
-        pointer-events: none;
-      }
-    }
   `,
   templateUrl: './chat-view.component.html',
 })
@@ -54,7 +36,7 @@ export class ChatViewComponent implements OnInit {
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly spacerAbove = viewChild.required<ElementRef<HTMLElement>>('spacerAbove');
   private readonly spacerBelow = viewChild.required<ElementRef<HTMLElement>>('spacerBelow');
-  private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
+  private readonly messageBox = viewChild.required(MessageBoxComponent);
   private readonly jumpButtons = viewChild.required(JumpButtonsComponent);
   private readonly messageComponents = viewChildren(MessageComponent);
   private readonly messageElements = viewChildren<MessageComponent, ElementRef<HTMLElement>>(MessageComponent, { read: ElementRef });
@@ -84,14 +66,10 @@ export class ChatViewComponent implements OnInit {
   /** Stands in for the user in chats without a persona. */
   protected readonly nobody = { name: 'You', thumbnailUrl: null };
 
-  protected readonly hasText = computed(() => this.draft().trim() !== '');
   protected readonly isGenerating = computed(() => this.messages().at(-1)?.status === 'generating');
 
   private readonly changes = inject(ChangeDetectorRef);
   protected readonly list = new InViewFirst(this.messages, () => this.changes.detectChanges());
-
-  /** On-screen keyboards have no Shift+Enter, so there Enter makes the new line. */
-  protected readonly entersNewLines = matchMedia('(pointer: coarse)').matches;
 
   protected isAtEnd = true;
   private lastTop = 0;
@@ -189,12 +167,9 @@ export class ChatViewComponent implements OnInit {
     this.content().nativeElement.style.minHeight = `${scroller.scrollTop + scroller.clientHeight}px`;
   }
 
-  protected submit(): void {
-    const content = this.draft().trim();
-    if (content && !this.isGenerating()) {
-      this.jumpToEnd();
-      this.send.emit(content);
-    }
+  protected onSend(content: string): void {
+    this.jumpToEnd();
+    this.send.emit(content);
   }
 
   protected onReroll(): void {
@@ -202,29 +177,22 @@ export class ChatViewComponent implements OnInit {
     this.reroll.emit();
   }
 
-  protected onEnter(event: Event): void {
-    if (!this.entersNewLines && !(event as KeyboardEvent).shiftKey) {
-      event.preventDefault();
-      this.submit();
-    }
-  }
-
   /** The shortcuts that work anywhere on the page. In the message box, those that would move the cursor need it to be empty. */
   protected onKey(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    const draftBox = this.draftBox()?.nativeElement;
-    const isInDraft = target === draftBox;
+    const messageBox = this.messageBox();
+    const isInDraft = messageBox.isDraft(target);
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || (!isInDraft && target.closest(HAS_OWN_KEYS))) {
       return;
     }
 
     const latest = this.messageComponents().at(-1);
-    if (event.key === 'Escape' && this.isGenerating()) {
-      this.stop.emit();
+    if (event.key === 'Escape' && messageBox.isBusy()) {
+      messageBox.onStop();
     } else if (event.key === 'Escape' && isInDraft) {
-      draftBox?.blur();
+      target.blur();
     } else if (event.key === 'Enter' && target === document.body) {
-      draftBox?.focus();
+      messageBox.focus();
     } else if (isInDraft && this.draft()) {
       return;
     } else if (event.key === 'ArrowLeft') {

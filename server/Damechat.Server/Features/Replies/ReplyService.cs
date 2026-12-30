@@ -8,12 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Damechat.Server.Features.Replies;
 
-public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, ConversationReader conversations, ChatService chats)
+public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, ConversationReader conversations, ProfilePicker picker, ChatService chats)
 {
     /// <summary>Creates a chat together with its first message. Returns its id.</summary>
     public async Task<Result<int>> StartChatAsync(StartChatInput input)
     {
-        if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
+        if (!(await picker.FindAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -43,7 +43,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (branch.HeadMessage?.Status == MessageStatus.Generating)
             return StillWriting;
 
-        if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
+        if (!(await picker.FindAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
         return Run(await SaveRepliesAsync(branch, NewUserMessage(branch, input.Content), profiles), profiles);
@@ -65,7 +65,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (target is not { Role: MessageRole.User })
             return Error.Invalid("There is no message to reply to yet.");
 
-        if (!(await FindProfilesAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
+        if (!(await picker.FindAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
         return Run(await SaveRepliesAsync(branch, target, profiles), profiles);
@@ -83,7 +83,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (await db.Branches.FindAsync([branchId], ct) is not { } branch)
             return BranchNotFound;
 
-        if (!(await FindProfilesAsync(profileId is { } id ? [id] : [])).IsSuccess(out var profiles, out var error))
+        if (!(await picker.FindAsync(profileId is { } id ? [id] : [])).IsSuccess(out var profiles, out var error))
             return error;
 
         var conversation = await conversations.ReadAsync(branch.ChatId, branch.HeadMessageId, ct);
@@ -102,21 +102,6 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
             ? await db.Messages.SingleOrDefaultAsync(m =>
                 m.Id == id && m.ChatId == reply.ChatId && m.ParentId == reply.ParentId && m.Role == MessageRole.Assistant)
             : null;
-
-    /// <summary>The profiles in the given order, repeats included, or the default one if none are given.</summary>
-    private async Task<Result<List<ModelProfile>>> FindProfilesAsync(List<int> ids)
-    {
-        if (ids.Count == 0)
-        {
-            if (await db.Settings.Select(s => s.DefaultModelProfileId).SingleAsync() is not { } defaultId)
-                return Error.Invalid("Pick a model, or set a default one in the settings.");
-
-            ids = [defaultId];
-        }
-
-        var found = await db.ModelProfiles.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
-        return ids.All(found.ContainsKey) ? ids.Select(id => found[id]).ToList() : Error.NotFound("Model profile");
-    }
 
     /// <summary>The user's next message in the branch, which it also names if it has no name yet.</summary>
     private static Message NewUserMessage(Branch branch, string content)

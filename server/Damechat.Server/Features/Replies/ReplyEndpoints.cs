@@ -10,6 +10,10 @@ public sealed record SendInput([Required] string Content, List<int> ModelProfile
 /// <param name="ModelProfileIds">See <see cref="SendInput"/>.</param>
 public sealed record ReplyInput(List<int> ModelProfileIds);
 
+/// <param name="Directions">What the user wants from the message. May be empty.</param>
+/// <param name="ModelProfileId">Null for the default profile.</param>
+public sealed record ImpersonationInput(string Directions = "", int? ModelProfileId = null);
+
 public sealed record StartedReplies(List<int> MessageIds);
 
 public static class ReplyEndpoints
@@ -19,6 +23,8 @@ public static class ReplyEndpoints
         var branches = api.MapGroup("/branches/{id:int}");
         branches.MapPost("/messages", (int id, SendInput input, ReplyService service) => service.SendAsync(id, input).ToHttp());
         branches.MapPost("/replies", (int id, ReplyInput input, ReplyService service) => service.ReplyAsync(id, input).ToHttp());
+        branches.MapPost("/impersonation", (int id, ImpersonationInput input, Impersonator impersonator, CancellationToken ct) =>
+            impersonator.StartAsync(id, input, ct).ToHttp(events => TypedResults.ServerSentEvents(events)));
         branches.MapGet("/prompt", (int id, int? modelProfileId, ReplyService service, CancellationToken ct) =>
             service.PreviewPromptAsync(id, modelProfileId, ct).ToHttp());
 

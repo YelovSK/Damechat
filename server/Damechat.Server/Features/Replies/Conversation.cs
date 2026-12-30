@@ -19,7 +19,12 @@ public sealed record Conversation(
 {
     public IReadOnlyList<PromptMessage> PromptHistory => [.. History.Select(message => message.Prompt)];
 
-    public Prompt BuildPrompt(ModelProfile profile) => PromptBuilder.Build(new PromptInput
+    public Prompt BuildPrompt(ModelProfile profile) => PromptBuilder.Build(InputFor(profile));
+
+    public Prompt BuildImpersonationPrompt(ModelProfile profile, string directions)
+        => PromptBuilder.BuildImpersonation(InputFor(profile), directions);
+
+    private PromptInput InputFor(ModelProfile profile) => new()
     {
         Settings = Settings,
         Preset = Preset,
@@ -29,7 +34,7 @@ public sealed record Conversation(
         Summary = Summary,
         History = PromptHistory,
         TokenBudget = profile.PromptTokenBudget,
-    });
+    };
 }
 
 public sealed record ConversationMessage(int Id, PromptMessage Prompt);

@@ -16,7 +16,7 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228135012_MessageTreeIndex";
+    public override string LastMigrationId => "20261230162924_ImpersonationInstructions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -444,6 +444,10 @@ partial class DamechatDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("ImpersonationInstructions")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Instructions")
                     .IsRequired()

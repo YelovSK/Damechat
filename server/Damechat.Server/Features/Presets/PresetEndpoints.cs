@@ -11,6 +11,7 @@ public sealed record PresetInput(
     [Required] string Name,
     string Instructions = "",
     string PostHistoryInstructions = "",
+    string ImpersonationInstructions = "",
     string SummaryInstructions = "");
 
 public sealed record PresetDto(
@@ -18,6 +19,7 @@ public sealed record PresetDto(
     string Name,
     string Instructions,
     string PostHistoryInstructions,
+    string ImpersonationInstructions,
     string SummaryInstructions,
     bool IsDefault);
 
@@ -73,6 +75,7 @@ public static class PresetEndpoints
             p.Name,
             p.Instructions,
             p.PostHistoryInstructions,
+            p.ImpersonationInstructions,
             p.SummaryInstructions,
             db.Settings.Any(s => s.DefaultPresetId == p.Id)));
 }

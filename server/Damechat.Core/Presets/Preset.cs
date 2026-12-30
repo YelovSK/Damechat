@@ -16,6 +16,14 @@ public sealed class Preset
     /// <summary>Sent after the chat history, where models pay the most attention.</summary>
     public string PostHistoryInstructions { get; set; } = "";
 
+    /// <summary>Sent in place of the post-history instructions when the model writes the user's message for them.</summary>
+    public string ImpersonationInstructions { get; set; } =
+        """
+        This time, write as {{user}} instead of {{char}}, even if you were told not to before.
+        Write {{user}}'s next message, in the voice, perspective and length of their earlier ones.
+        Never write {{char}}'s words, thoughts or actions. Reply with the message only.
+        """;
+
     public string SummaryInstructions { get; set; } =
         """
         You keep the memory of a long roleplay between {{char}} and {{user}}.

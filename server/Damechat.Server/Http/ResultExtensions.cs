@@ -20,6 +20,12 @@ public static class ResultExtensions
 
     public static async Task<IResult> ToHttp<T>(this Task<Result<T>> result) where T : notnull => (await result).ToHttp();
 
+    public static async Task<IResult> ToHttp<T>(this Task<Result<T>> result, Func<T, IResult> toHttp) where T : notnull => await result switch
+    {
+        T value => toHttp(value),
+        Error error => error.ToHttp(),
+    };
+
     private static IResult ToHttp(this Error error) => Results.Problem(error.Message, statusCode: error.Kind switch
     {
         ErrorKind.NotFound => StatusCodes.Status404NotFound,

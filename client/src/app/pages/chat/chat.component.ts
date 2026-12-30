@@ -4,6 +4,7 @@ import { ChatActions } from '@app/state/chat-actions';
 import { ChatDrafts } from '@app/state/chat-drafts';
 import { ChatScroll } from '@app/state/chat-scroll';
 import { ChatSession } from '@app/state/chat-session';
+import { Impersonation } from '@app/state/impersonation';
 import { ModelSelection } from '@app/state/model-selection';
 import { Dialogs } from '@app/ui/dialogs';
 import { ChatViewComponent } from './chat-view.component';
@@ -16,6 +17,7 @@ import { ChatDetailsComponent } from './details/chat-details.component';
 })
 export class ChatComponent {
   private readonly dialogs = inject(Dialogs);
+  private readonly impersonation = inject(Impersonation);
   protected readonly actions = inject(ChatActions);
   protected readonly drafts = inject(ChatDrafts);
   protected readonly models = inject(ModelSelection);
@@ -41,6 +43,7 @@ export class ChatComponent {
     const branchId = this.session.branchId()!;
     await this.session.send(content, this.models.pickedIds());
     this.drafts.set(branchId, '');
+    this.impersonation.directions.set('');
   }
 
   protected async deleteMessage(id: number): Promise<void> {

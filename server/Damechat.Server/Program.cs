@@ -55,6 +55,8 @@ services.AddScoped<MessageService>();
 
 services.AddScoped<ReplyService>();
 services.AddScoped<ReplyWriter>();
+services.AddScoped<Impersonator>();
+services.AddScoped<ProfilePicker>();
 services.AddScoped<ConversationReader>();
 services.AddSingleton<ReplyStream>();
 services.AddSingleton<ReplyRunner>();

@@ -20,12 +20,24 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   );
 };
 
+interface Problem {
+  title?: string;
+  detail?: string;
+  errors?: Record<string, string[]>;
+}
+
+/** Requests that expect text get their errors as text too. */
+function readProblem({ error, headers }: HttpErrorResponse): Problem | null {
+  const isUnread = typeof error === 'string' && headers.get('Content-Type')?.includes('json');
+  return isUnread ? JSON.parse(error) : error;
+}
+
 function describe(response: HttpErrorResponse): string {
   if (response.status === 0) {
     return "Can't reach the server.";
   }
 
-  const problem = response.error as { title?: string; detail?: string; errors?: Record<string, string[]> } | null;
+  const problem = readProblem(response);
   const invalidFields = Object.values(problem?.errors ?? {}).flat();
   return invalidFields.length > 0 ? invalidFields.join('\n') : (problem?.detail ?? problem?.title ?? response.message);
 }

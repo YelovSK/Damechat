@@ -96,10 +96,17 @@ export interface ModelProfile extends ModelProfileInput {
   isDefault: boolean;
 }
 
+/** Either the next piece of the message, or why there won't be any more. */
+export interface ImpersonationEvent {
+  text: string;
+  error: string | null;
+}
+
 export interface PresetInput {
   name: string;
   instructions: string;
   postHistoryInstructions: string;
+  impersonationInstructions: string;
   summaryInstructions: string;
 }
 

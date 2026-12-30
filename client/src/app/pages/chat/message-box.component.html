@@ -1,0 +1,71 @@
+<!-- Reserves the same gutter as the messages so that both columns line up. -->
+<form class="overflow-hidden px-2 pt-2 pb-4 scrollbar-gutter-stable max-sm:pb-2 @2xl:px-4" (ngSubmit)="submit()">
+  <!-- Indented by what a message has to the left of its text on wide screens. -->
+  <div class="mx-auto max-w-chat @2xl:pr-3.5 @2xl:pl-18.5">
+    <div class="border border-line-strong bg-surface has-[textarea:focus]:border-accent">
+      @if (impersonation.isDirecting()) {
+        <p class="truncate px-3 pt-2 category">Instructions for {{ persona() ? persona()!.name + "'s" : 'your' }} message</p>
+      } @else if (impersonation.canUndo()) {
+        <p class="flex items-center justify-between px-3 pt-2 text-xs text-dim pointer-coarse:pt-0 pointer-coarse:pr-1">
+          This replaced your draft
+          <button type="button" class="action" (click)="undo()">undo</button>
+        </p>
+      }
+      <div class="max-sm:flex max-sm:items-end">
+        @if (impersonation.isDirecting()) {
+          <textarea
+            #box
+            class="text-box"
+            name="directions"
+            aria-label="Instructions"
+            placeholder="Optional, e.g. 'be rude'"
+            [(ngModel)]="impersonation.directions"
+            (keydown.enter)="onEnter($event)"
+            (keydown.escape)="$event.preventDefault(); setDirecting(false)"
+          ></textarea>
+          <button type="button" class="icon-button" aria-label="Cancel" (click)="setDirecting(false)">
+            <svg class="size-4" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" />
+            </svg>
+          </button>
+        } @else {
+          <textarea
+            #box
+            class="text-box"
+            name="draft"
+            aria-label="Your message"
+            [placeholder]="placeholder()"
+            [readonly]="impersonation.isWriting()"
+            [(ngModel)]="draft"
+            (keydown.enter)="onEnter($event)"
+          ></textarea>
+          @if (isSaved()) {
+            <button type="button" class="icon-button" aria-label="Impersonate" [disabled]="isBusy()" (click)="setDirecting(true)">
+              <svg class="size-4" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true">
+                <path d="M1.5 10.5l.6-2.6 6.2-6.2 2 2-6.2 6.2zM7 3l2 2" />
+              </svg>
+            </button>
+          }
+        }
+        <!-- On phones there is only room for the one button that is of use right now. It covers the border around it. -->
+        <div class="flex items-center gap-2 px-3 pb-2 text-xs max-sm:-m-px max-sm:p-0 pointer-coarse:gap-4">
+          <app-active-models class="mr-auto flex-wrap text-dim max-sm:hidden" />
+          @if (impersonation.isDirecting()) {
+            <button type="button" class="button max-sm:hidden" title="Esc" (click)="setDirecting(false)">Cancel</button>
+            <button type="submit" class="button-primary takes-turns" [disabled]="isBusy()">Write</button>
+          } @else {
+            @if (isSaved()) {
+              <button type="button" class="button max-sm:hidden" title="Let the model write your message" [disabled]="isBusy()" (click)="setDirecting(true)">Impersonate…</button>
+              <button type="button" class="button takes-turns" [class]="hasText() || isBusy() ? 'max-sm:hidden' : ''" [disabled]="isBusy()" (click)="reroll.emit()">Reroll</button>
+            }
+            @if (isBusy()) {
+              <button type="button" class="button takes-turns" title="Esc" (click)="onStop()">Stop</button>
+            } @else {
+              <button type="submit" class="button-primary takes-turns" [class]="isSaved() && !hasText() ? 'max-sm:hidden' : ''" [disabled]="!hasText()">Send</button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

@@ -24,8 +24,8 @@ export class PresetsComponent {
 
   /** Starts from the default preset, since most of its texts tend to stay the same. */
   protected add(): void {
-    const { instructions, postHistoryInstructions, summaryInstructions } = this.library.presets().find((preset) => preset.isDefault)!;
-    this.draft.set({ id: null, name: '', instructions, postHistoryInstructions, summaryInstructions });
+    const { id, isDefault, ...preset } = this.library.presets().find((preset) => preset.isDefault)!;
+    this.draft.set({ ...preset, id: null, name: '' });
   }
 
   protected edit({ isDefault, ...preset }: Preset): void {

@@ -1,7 +1,8 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { ChatApi } from '@app/api/chat.api';
-import type { Branch, BranchHistory, Chat, Message, OpenedChat } from '@app/api/models';
+import type { Branch, BranchHistory, Chat, ImpersonationEvent, Message, OpenedChat } from '@app/api/models';
 import { ReplyStream } from '@app/api/reply-stream';
+import { from, type Observable, switchMap } from 'rxjs';
 import { Alternates } from './alternates';
 import { ChatList } from './chat-list';
 import { EMPTY_HISTORY, idBefore, join } from './history';
@@ -150,6 +151,12 @@ export class ChatSession {
     const started = await this.api.reply(this.branchId()!, modelProfileIds);
     this.stream.follow(started.messageIds);
     await this.reload();
+  }
+
+  /** Has a model write the user's next message. Unsubscribing stops it. */
+  impersonate(directions: string, modelProfileId: number | null): Observable<ImpersonationEvent> {
+    const branchId = this.branchId()!;
+    return from(this.swipesSaved()).pipe(switchMap(() => this.api.impersonate(branchId, directions, modelProfileId)));
   }
 
   async stop(): Promise<void> {

@@ -8,13 +8,31 @@ namespace Damechat.Core.Prompts;
 /// </summary>
 public static class PromptBuilder
 {
-    public static Prompt Build(PromptInput input)
+    public static Prompt Build(PromptInput input) => Build(
+        input,
+        "Post-history instructions",
+        Override(input.Character.PostHistoryInstructions, input.Preset.PostHistoryInstructions));
+
+    /// <summary>
+    /// Asks for the user's next message instead of the character's. Everything before the end stays the same,
+    /// so that providers can reuse what they have cached.
+    /// </summary>
+    /// <param name="directions">What the user wants from the message. May be empty.</param>
+    public static Prompt BuildImpersonation(PromptInput input, string directions)
+    {
+        var instructions = input.Preset.ImpersonationInstructions;
+        if (!string.IsNullOrWhiteSpace(directions))
+            instructions += $"\n\n# Directions for this message\n{directions}";
+
+        return Build(input, "Impersonation instructions", instructions);
+    }
+
+    private static Prompt Build(PromptInput input, string closingName, string closingText)
     {
         var macros = new Macros(input.Character.Name, input.Persona?.Name);
 
         var system = SystemBlocks(input, macros).Where(block => block.Content.Length > 0).ToList();
-        var closing = Block("Post-history instructions", macros.Expand(
-            Override(input.Character.PostHistoryInstructions, input.Preset.PostHistoryInstructions)));
+        var closing = Block(closingName, macros.Expand(closingText));
 
         List<PromptBlock> blocks = closing.Content.Length > 0 ? [.. system, closing] : system;
         var blockTokens = blocks.Sum(block => block.Tokens);

@@ -33,6 +33,10 @@
         <textarea class="input field-sizing-content min-h-20" name="postHistory" [(ngModel)]="draft.postHistoryInstructions"></textarea>
       </label>
       <label class="field">
+        Impersonation instructions (sent after the chat instead, when the model writes your message)
+        <textarea class="input field-sizing-content min-h-20" name="impersonation" [(ngModel)]="draft.impersonationInstructions"></textarea>
+      </label>
+      <label class="field">
         Summary instructions
         <textarea class="input field-sizing-content min-h-20" name="summary" [(ngModel)]="draft.summaryInstructions"></textarea>
       </label>

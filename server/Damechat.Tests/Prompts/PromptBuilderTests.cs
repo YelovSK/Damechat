@@ -50,6 +50,21 @@ public class PromptBuilderTests
     }
 
     [Fact]
+    public void ImpersonatingOnlyChangesWhatComesAfterTheHistory()
+    {
+        var input = Input with
+        {
+            Preset = new Preset { Name = "Test", PostHistoryInstructions = "Stay in character.", ImpersonationInstructions = "Write as {{user}}." },
+        };
+
+        var prompt = PromptBuilder.BuildImpersonation(input, "Be rude to {{char}}.");
+
+        Assert.Equal(PromptBuilder.Build(input).Messages.SkipLast(1), prompt.Messages.SkipLast(1));
+        Assert.Equal("Write as Tom.\n\n# Directions for this message\nBe rude to Mira.", prompt.Messages[^1].Content);
+        Assert.Equal("Write as Tom.", PromptBuilder.BuildImpersonation(input, "").Messages[^1].Content);
+    }
+
+    [Fact]
     public void IncludesSummaryAndMentionedLore()
     {
         var prompt = PromptBuilder.Build(Input with

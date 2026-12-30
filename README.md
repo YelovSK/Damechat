@@ -8,6 +8,7 @@ A small self-hosted chat app for role play with language models. One user, any O
 
 - Chats are trees. Rerolls and branches share their history, and every branch knows where it split off.
 - Several models can answer the same message at once, as alternates to swipe through.
+- A model can also write your side: it puts a message into the box, following your instructions if you give any.
 - The server writes the replies, so closing the browser doesn't interrupt them.
 - Old messages are summarized automatically. Summaries can be edited, and only apply to branches that contain what they cover.
 - The exact prompt can be inspected at any time.
@@ -91,6 +92,8 @@ A `Message` points to its parent. A `Branch` is a named pointer to its latest me
 2. `ReplyRunner` runs a `ReplyWriter` in the background. `ConversationReader` loads the path, `PromptBuilder` turns it into a prompt, and the text is streamed into a `LiveReply`.
 3. Clients follow any number of live replies through `GET /api/replies/stream?id=1&id=2`. Every connection starts with the text so far, so reconnecting needs no bookkeeping.
 4. The finished message is saved, then `SummaryWorker` checks whether the history has outgrown its summary.
+
+When a model writes the user's message instead, `Impersonator` streams it straight back in the response. Nothing is saved, and it stops when the client disconnects.
 
 To add something to the prompt, add a block to `PromptBuilder.SystemBlocks`.
 

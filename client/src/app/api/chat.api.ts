@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import type { Observable } from 'rxjs';
 import { Http } from './http';
-import type { BranchHistory, Chat, ChatListItem, Message, NewChat, OpenedChat, Prompt, StartChatInput, StartedReplies } from './models';
+import type { BranchHistory, Chat, ChatListItem, ImpersonationEvent, Message, NewChat, OpenedChat, Prompt, StartChatInput, StartedReplies } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ChatApi {
@@ -69,6 +70,11 @@ export class ChatApi {
 
   reply(branchId: number, modelProfileIds: number[]): Promise<StartedReplies> {
     return this.http.post(`/branches/${branchId}/replies`, { modelProfileIds });
+  }
+
+  /** Writes the user's next message without saving it. */
+  impersonate(branchId: number, directions: string, modelProfileId: number | null): Observable<ImpersonationEvent> {
+    return this.http.stream(`/branches/${branchId}/impersonation`, { directions, modelProfileId });
   }
 
   stop(messageId: number): Promise<void> {
