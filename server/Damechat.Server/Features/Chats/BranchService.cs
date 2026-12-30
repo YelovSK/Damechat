@@ -131,8 +131,10 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
         await using var transaction = await db.Database.BeginTransactionAsync();
         if (branch.HeadMessageId is { } ownHead && doomed.Contains(ownHead))
         {
-            var alternates = tree.AlternatesOf(messageId).Where(alternate => alternate != messageId).ToList();
-            branch.HeadMessageId = alternates.Count > 0 ? alternates[^1] : tree.ParentOf(messageId);
+            var alternates = tree.AlternatesOf(messageId);
+            var index = alternates.IndexOf(messageId);
+            alternates.RemoveAt(index);
+            branch.HeadMessageId = alternates.Count > 0 ? alternates[Math.Min(index, alternates.Count - 1)] : tree.ParentOf(messageId);
             await db.SaveChangesAsync();
         }
 

@@ -44,8 +44,16 @@ export class ChatComponent {
   }
 
   protected async deleteMessage(id: number): Promise<void> {
-    if (await this.dialogs.confirm('Delete this message and everything after it?', 'Delete')) {
+    if (await this.dialogs.confirm(this.describeDeletion(id), 'Delete')) {
       await this.session.deleteMessage(id);
     }
+  }
+
+  private describeDeletion(id: number): string {
+    const head = this.session.head()!;
+    if (id !== head.id) {
+      return 'Delete this message and everything after it?';
+    }
+    return head.alternates.length > 1 ? 'Delete this alternate? The others stay.' : 'Delete this message?';
   }
 }

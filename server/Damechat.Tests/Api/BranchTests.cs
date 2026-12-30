@@ -184,6 +184,22 @@ public class BranchTests : ApiTest
         Assert.Equal("Hi.", Assert.Single(await GetMessagesAsync(main)).Content);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    public async Task DeletingAnAlternateShowsTheOneNextToIt(int deleted, int shown)
+    {
+        var chat = await CreateChatAsync("Hi.");
+        var main = chat.Branches[0].Id;
+        var replies = await SendMessageAsync(main, "One", _profile, _profile, _profile);
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"/branches/{main}/head", new { messageId = replies[deleted] });
+
+        await AssertStatusAsync(HttpStatusCode.NoContent, HttpMethod.Delete, $"/branches/{main}/messages/{replies[deleted]}");
+
+        Assert.Equal(replies[shown], (await GetMessagesAsync(main))[^1].Id);
+    }
+
     [Fact]
     public async Task EditingChangesTheMessageInPlace()
     {
