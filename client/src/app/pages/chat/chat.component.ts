@@ -1,6 +1,7 @@
-import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { DetailsDirective } from '@app/frame/details.directive';
 import { ChatActions } from '@app/state/chat-actions';
+import { ChatDrafts } from '@app/state/chat-drafts';
 import { ChatScroll } from '@app/state/chat-scroll';
 import { ChatSession } from '@app/state/chat-session';
 import { ModelSelection } from '@app/state/model-selection';
@@ -16,6 +17,7 @@ import { ChatDetailsComponent } from './details/chat-details.component';
 export class ChatComponent {
   private readonly dialogs = inject(Dialogs);
   protected readonly actions = inject(ChatActions);
+  protected readonly drafts = inject(ChatDrafts);
   protected readonly models = inject(ModelSelection);
   protected readonly scroll = inject(ChatScroll);
   protected readonly session = inject(ChatSession);
@@ -23,7 +25,6 @@ export class ChatComponent {
   readonly chatId = input.required<string>();
   readonly branchId = input<string>();
 
-  protected readonly draft = signal('');
   protected readonly summarizedIds = computed(() => new Set(this.session.history().summaries.map((summary) => summary.messageId)));
 
   constructor() {
@@ -37,8 +38,9 @@ export class ChatComponent {
   }
 
   protected async send(content: string): Promise<void> {
+    const branchId = this.session.branchId()!;
     await this.session.send(content, this.models.pickedIds());
-    this.draft.set('');
+    this.drafts.set(branchId, '');
   }
 
   protected async deleteMessage(id: number): Promise<void> {
