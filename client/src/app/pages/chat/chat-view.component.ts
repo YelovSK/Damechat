@@ -72,6 +72,9 @@ export class ChatViewComponent implements OnInit {
   private readonly changes = inject(ChangeDetectorRef);
   protected readonly list = new InViewFirst(this.messages, () => this.changes.detectChanges());
 
+  /** On-screen keyboards have no Shift+Enter, so there Enter makes the new line. */
+  protected readonly entersNewLines = matchMedia('(pointer: coarse)').matches;
+
   protected isAtEnd = true;
   private lastTop = 0;
 
@@ -177,7 +180,7 @@ export class ChatViewComponent implements OnInit {
   }
 
   protected onEnter(event: Event): void {
-    if (!(event as KeyboardEvent).shiftKey) {
+    if (!this.entersNewLines && !(event as KeyboardEvent).shiftKey) {
       event.preventDefault();
       this.submit();
     }
