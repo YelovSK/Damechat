@@ -1,11 +1,11 @@
 @if (login.isMissing()) {
   <app-login />
 } @else {
-  <header class="flex items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden pointer-coarse:py-1">
-    <button type="button" class="action" (click)="layout.openDrawer('sidebar')">menu</button>
+  <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden pointer-coarse:py-1">
+    <button type="button" class="action justify-self-start" (click)="layout.openDrawer('sidebar')">menu</button>
     <span class="font-bold text-bright">dame<span class="text-accent">chat</span></span>
     @if (layout.details()) {
-      <button type="button" class="action ml-auto" (click)="layout.openDrawer('details')">details</button>
+      <button type="button" class="action justify-self-end" (click)="layout.openDrawer('details')">details</button>
     }
   </header>
 
