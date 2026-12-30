@@ -56,10 +56,10 @@ interface ChatWithBranches {
       <ul>
         @for (branch of branches; track branch.id) {
           <li [class.child]="branch.parentBranchId">
-            <div class="group/branch py-1 pointer-coarse:py-1.5">
+            <div class="group/branch relative py-1 pointer-coarse:py-1.5">
               <div class="flex items-baseline gap-2">
                 <a
-                  class="min-w-0 truncate font-bold hover:underline"
+                  class="stretched-link min-w-0 truncate font-bold hover:underline"
                   [class]="branch.id === current() ? 'text-accent' : 'text-bright'"
                   [routerLink]="['/chats', chat().id, branch.id]"
                   [appPreloadChat]="chat().id"
@@ -86,7 +86,7 @@ interface ChatWithBranches {
                 <span class="hidden shrink-0 text-dim @lg:inline" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">· {{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>
                 <button
                   type="button"
-                  class="-my-1.5 -mr-2 shrink-0 px-2 py-1.5 text-dim opacity-0 hover:text-bright group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 aria-expanded:opacity-100 @lg:pointer-fine:hidden pointer-coarse:opacity-100"
+                  class="relative -my-1.5 -mr-2 shrink-0 px-2 py-1.5 text-dim pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-4 pointer-coarse:py-3 opacity-0 hover:text-bright group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 aria-expanded:opacity-100 @lg:pointer-fine:hidden pointer-coarse:opacity-100"
                   [attr.aria-label]="'Options for ' + (branch.name ?? 'New branch')"
                   [cdkMenuTriggerFor]="menu"
                 >⋯</button>

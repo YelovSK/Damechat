@@ -9,13 +9,13 @@
           <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
             <app-avatar class="h-15 w-10 text-lg" [width]="40" [height]="60" [name]="character.name" [url]="character.thumbnailUrl" />
           </a>
-          <h2 class="min-w-0 truncate"><a class="hover:underline" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
+          <h2 class="min-w-0"><a class="block truncate hover:underline pointer-coarse:py-3" [routerLink]="['/characters', character.id]">{{ character.name }}</a></h2>
           <a class="action ml-auto shrink-0 text-xs pointer-coarse:-mr-2" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
         </div>
         <ul class="px-3 pb-1.5">
           @for (chat of chats; track chat.id) {
-            <li class="group/chat grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-x-2 border-t border-line py-1 pointer-coarse:py-2">
-              <a class="link col-span-3 truncate sm:col-span-1" [routerLink]="['/chats', chat.id]" [appPreloadChat]="chat.id" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
+            <li class="group/chat relative grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-baseline gap-x-2 border-t border-line py-1 pointer-coarse:py-2">
+              <a class="link stretched-link col-span-3 truncate sm:col-span-1" [routerLink]="['/chats', chat.id]" [appPreloadChat]="chat.id" [title]="chat.title ?? ''">{{ chat.title ?? 'New chat' }}</a>
               <!-- Without the space for them, the sidebar still has them. -->
               <span class="hidden gap-2 text-xs opacity-0 group-focus-within/chat:opacity-100 group-hover/chat:opacity-100 sm:flex pointer-coarse:hidden">
                 <button type="button" class="action" (click)="actions.rename(chat)">rename</button>
@@ -23,7 +23,7 @@
               </span>
               <span class="col-start-4 text-right text-xs text-dim" [title]="chat.updatedAt | date: 'yyyy-MM-dd HH:mm'">{{ chat.updatedAt | date: 'yyyy-MM-dd' }}</span>
               @if (chat.branches.length > 1) {
-                <app-chat-branches class="col-span-full" [chat]="chat" />
+                <app-chat-branches class="relative col-span-full pointer-coarse:mt-3" [chat]="chat" />
               } @else {
                 @let branch = chat.branches[0];
                 <span class="col-start-4 row-start-2 text-right text-xs text-dim sm:col-start-3 sm:row-start-1">

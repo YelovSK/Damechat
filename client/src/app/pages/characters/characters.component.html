@@ -8,21 +8,21 @@
 
   <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(22rem,100%),1fr))] gap-2">
     @for (character of found(); track character.id) {
-      <li class="flex border border-line bg-surface hover:border-line-strong">
+      <li class="relative flex border border-line bg-surface hover:border-line-strong">
         <a class="shrink-0" [routerLink]="['/characters', character.id]" tabindex="-1" aria-hidden="true">
           <app-avatar class="h-28 w-20 text-3xl" [width]="80" [height]="112" [name]="character.name" [url]="character.thumbnailUrl" />
         </a>
         <div class="flex min-w-0 flex-1 flex-col px-3 py-2">
-          <a class="link truncate font-bold" [routerLink]="['/characters', character.id]">{{ character.name }}</a>
+          <a class="link stretched-link truncate font-bold" [routerLink]="['/characters', character.id]">{{ character.name }}</a>
           <p class="line-clamp-2 text-xs wrap-anywhere text-dim">{{ character.description }}</p>
           <div class="mt-auto flex items-baseline gap-3 text-xs">
             @if (chatsOf().get(character.id); as chats) {
-              <a class="text-text hover:text-bright hover:underline" routerLink="/chats" [queryParams]="{ q: character.name }">
+              <a class="relative text-text hover:text-bright hover:underline pointer-coarse:-mx-3 pointer-coarse:-my-3 pointer-coarse:p-3" routerLink="/chats" [queryParams]="{ q: character.name }">
                 {{ chats.length }} {{ chats.length === 1 ? 'chat' : 'chats' }}
               </a>
               <span class="text-dim">{{ chats[0].updatedAt | date: 'yyyy-MM-dd' }}</span>
             }
-            <a class="action ml-auto" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
+            <a class="action relative ml-auto pointer-coarse:-my-3 pointer-coarse:-mr-2" [routerLink]="['/characters', character.id, 'chat']">start chat</a>
           </div>
         </div>
       </li>

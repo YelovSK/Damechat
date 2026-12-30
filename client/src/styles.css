@@ -111,6 +111,16 @@
   @apply text-accent hover:underline;
 }
 
+/* On touch screens, tapping anywhere in the closest positioned element follows the link. */
+@utility stretched-link {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      @apply absolute inset-0;
+    }
+  }
+}
+
 /* A quiet button that is just a word in brackets. The brackets are kept out of its accessible name. */
 @utility action {
   @apply text-accent hover:text-bright disabled:text-line-strong pointer-coarse:px-2 pointer-coarse:py-2;
