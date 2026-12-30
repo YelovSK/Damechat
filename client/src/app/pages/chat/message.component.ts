@@ -45,6 +45,7 @@ export class MessageComponent {
   private readonly peeked = signal<Message | null>(null);
   readonly shown = computed(() => (this.canSwipe() ? null : this.peeked()) ?? this.message());
   readonly isPeeking = computed(() => this.shown() !== this.message());
+  protected readonly activeAlternateIndex = computed(() => this.message().alternates.indexOf(this.message().id));
   protected readonly alternateIndex = computed(() => this.message().alternates.indexOf(this.shown().id));
   protected readonly color = computed(() => {
     const generation = this.shown().generation;
@@ -72,6 +73,10 @@ export class MessageComponent {
   private async peek(id: number): Promise<void> {
     const alternates = await this.alternates.get(this.message());
     this.peeked.set(alternates.find((message) => message.id === id && id !== this.message().id) ?? null);
+  }
+
+  protected stopPeeking(): void {
+    this.peeked.set(null);
   }
 
   protected save(content: string): void {

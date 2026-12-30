@@ -79,6 +79,7 @@ export class ChatViewComponent {
     afterRenderEffect(() => {
       this.messages();
       this.stayAtEnd();
+      this.isAtEnd = this.reachesEnd();
     });
 
     // The message box takes space from the messages as it grows. When only the messages grow, something was unfolded, and the view stays put.
@@ -120,10 +121,12 @@ export class ChatViewComponent {
     }
   }
 
+  /** Another alternate is read from its start, so the view doesn't move to its end. */
   protected onSwipe(id: number): void {
-    if (!this.isSaved()) {
-      this.scroller().nativeElement.scrollTop = 0;
-    }
+    const scroller = this.scroller().nativeElement;
+    const latest = scroller.querySelector('app-message:last-of-type')!;
+    scroller.scrollTop += Math.min(latest.getBoundingClientRect().top - scroller.getBoundingClientRect().top, 0);
+    this.isAtEnd = false;
     this.swipe.emit(id);
   }
 

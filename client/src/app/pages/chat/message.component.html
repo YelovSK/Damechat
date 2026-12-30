@@ -11,8 +11,8 @@
     [url]="author().thumbnailUrl"
   />
 
-  <header class="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-3 bg-inherit text-xs text-dim pointer-fine:flex-nowrap">
-    <strong class="max-w-1/2 shrink-0 truncate text-sm pointer-coarse:max-w-2/3 text-bright">
+  <header class="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-3 bg-inherit text-xs text-dim @md:pointer-fine:flex-nowrap">
+    <strong class="max-w-1/2 shrink-0 truncate text-sm text-bright pointer-coarse:max-w-2/3">
       @if (authorLink(); as link) {
         <a class="hover:underline" [routerLink]="link">{{ author().name }}</a>
       } @else {
@@ -21,15 +21,15 @@
     </strong>
     <span>#{{ position() }}</span>
     @if (shown().generation; as generation) {
-      <app-reply-stats class="min-w-0 pointer-coarse:order-last pointer-coarse:w-full" [generation]="generation" [color]="color()" />
+      <app-reply-stats class="min-w-0 @max-md:order-last @max-md:w-full pointer-coarse:order-last pointer-coarse:w-full" [generation]="generation" [color]="color()" />
     }
 
-    <span class="relative ml-auto flex shrink-0 bg-inherit pointer-coarse:hidden">
+    <span class="relative ml-auto flex shrink-0 items-baseline gap-1 bg-inherit">
       <!-- Without alternates there is no other text to give the buttons the height of a line. -->
       &ZeroWidthSpace;
       @if (canChange() && shown().status !== 'generating') {
         <!-- They only show on hover, so they lie over the row instead of taking up space in it. -->
-        <span class="absolute right-full flex gap-2 bg-inherit px-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+        <span class="absolute right-full flex gap-2 bg-inherit px-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:hidden">
           @if (!isPeeking()) {
             <button type="button" class="action" (click)="isEditing.set(true)">edit</button>
           }
@@ -40,17 +40,22 @@
         </span>
       }
       <ng-container [ngTemplateOutlet]="versions" />
+      @if (canChange() && shown().status !== 'generating') {
+        <!-- Reaches into the space around it, so that a finger can hit it without the row getting taller. -->
+        <button #menuButton type="button" class="relative -my-2 -mr-3 px-3 py-2 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
+      }
     </span>
-
-    @if (canChange() && shown().status !== 'generating') {
-      <!-- Reaches into the space around it, so that a finger can hit it without the row getting taller. -->
-      <button #menuButton type="button" class="relative -my-2 -mr-3 ml-auto px-3 py-2 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
-    }
   </header>
 
   <div class="col-span-2 min-w-0 @2xl:col-span-1 @2xl:col-start-2">
     @if (isPeeking()) {
-      <p class="mb-1 text-xs text-dim">Only a look. The chat goes on from {{ message().alternates.indexOf(message().id) + 1 }}/{{ message().alternates.length }}, branch to go on from this one.</p>
+      <p class="mb-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-line-strong bg-surface px-2.5 py-1 text-xs text-text">
+        <span>Only a look. The chat goes on from {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}.</span>
+        <button type="button" class="action pointer-coarse:-my-1" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
+        @if (canChange()) {
+          <button type="button" class="action pointer-coarse:-my-1" (click)="branch.emit(shown().id)">branch here</button>
+        }
+      </p>
     }
     @if (shown().reasoning || shown().generation?.hasReasoning) {
       <app-reasoning class="mb-1" [messageId]="shown().id" [known]="shown().reasoning" />
@@ -84,18 +89,15 @@
         }
       }
     }
-
-    <!-- Within reach of the thumb, also after a long message. -->
-    <div class="-mb-2 flex justify-end text-xs text-dim pointer-fine:hidden"><ng-container [ngTemplateOutlet]="versions" /></div>
   </div>
 </article>
 
 <ng-template #versions>
   @if (message().alternates.length > 1 && !isEditing()) {
     <span class="flex items-baseline gap-1">
-      <button type="button" class="action" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
-      <span title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
-      <button type="button" class="action" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+      <button type="button" class="action pointer-coarse:-my-2" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+      <span [class.text-bright]="isPeeking()" title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
+      <button type="button" class="action pointer-coarse:-my-2" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
     </span>
   }
 </ng-template>
