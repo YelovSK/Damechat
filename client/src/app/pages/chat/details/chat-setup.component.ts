@@ -8,7 +8,7 @@ import { ModelPickerComponent } from './model-picker.component';
 @Component({
   selector: 'app-chat-setup',
   imports: [FormsModule, ModelPickerComponent, PanelComponent],
-  host: { class: 'grid gap-3' },
+  host: { class: 'grid grid-cols-1 gap-3' },
   template: `
     <app-panel heading="Reply with"><app-model-picker /></app-panel>
     <app-panel heading="You play as">

@@ -9,7 +9,7 @@ import { PanelComponent } from '@app/ui/panel.component';
   imports: [PanelComponent, RouterLink],
   template: `
     @if (character(); as character) {
-      <div class="grid gap-3">
+      <div class="grid grid-cols-1 gap-3">
         @if (character.avatarUrl; as url) {
           <img class="max-h-56 w-auto max-w-full border border-line" [src]="url" alt="" />
         }

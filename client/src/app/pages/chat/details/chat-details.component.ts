@@ -17,7 +17,7 @@ import { SummariesComponent } from './summaries.component';
   template: `
     <app-tabs class="flex-1">
       <ng-template appTab="Chat">
-        <div class="grid gap-3">
+        <div class="grid grid-cols-1 gap-3">
           <div class="flex items-baseline gap-2">
             <h2 class="min-w-0 flex-1 wrap-anywhere">{{ chat().title ?? 'New chat' }}</h2>
             <button type="button" class="action" (click)="actions.rename(chat())">rename</button>

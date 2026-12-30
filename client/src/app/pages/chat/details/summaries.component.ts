@@ -9,7 +9,7 @@ import { Toasts } from '@app/ui/toasts';
   selector: 'app-summaries',
   imports: [PanelComponent],
   template: `
-    <div class="grid gap-3">
+    <div class="grid grid-cols-1 gap-3">
       @for (summary of summaries(); track summary.id) {
         <app-panel [heading]="$first ? 'In use' : 'Replaced'" [note]="'up to #' + summary.position" [open]="$first">
           <textarea #text class="input field-sizing-content min-h-32" aria-label="Summary" [value]="summary.content"></textarea>
