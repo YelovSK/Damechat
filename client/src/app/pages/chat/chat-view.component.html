@@ -25,6 +25,9 @@
     }
   </div>
 </div>
+<div class="relative">
+  <app-jump-buttons class="absolute right-5 bottom-2" (toStart)="jumpToStart()" (toEnd)="jumpToEnd()" />
+</div>
 <app-message-menu #menu />
 
 <!-- Reserves the same gutter as the messages so that both columns line up. -->

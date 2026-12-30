@@ -2,6 +2,7 @@ import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, compu
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import { ModelSelection } from '@app/state/model-selection';
+import { JumpButtonsComponent } from './jump-buttons.component';
 import { MessageMenuComponent } from './message-menu.component';
 import { MessageComponent } from './message.component';
 import { TailFirst } from './tail-first';
@@ -12,7 +13,7 @@ const HAS_OWN_KEYS = 'input, textarea, select, [role=tab], [role=menu], [role=di
 /** Messages with a box to write the next one, and the keyboard shortcuts for both. */
 @Component({
   selector: 'app-chat-view',
-  imports: [FormsModule, MessageComponent, MessageMenuComponent],
+  imports: [FormsModule, JumpButtonsComponent, MessageComponent, MessageMenuComponent],
   host: {
     class: '@container flex h-full flex-col',
     '(document:keydown)': 'onKey($event)',
@@ -36,6 +37,7 @@ export class ChatViewComponent {
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly spacer = viewChild.required<ElementRef<HTMLElement>>('spacer');
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
+  private readonly jumpButtons = viewChild.required(JumpButtonsComponent);
   private readonly messageComponents = viewChildren(MessageComponent);
 
   readonly messages = input.required<Message[]>();
@@ -105,6 +107,19 @@ export class ChatViewComponent {
     const { scrollTop } = this.scroller().nativeElement;
     this.isAtEnd = this.reachesEnd() || (this.isAtEnd && scrollTop >= this.lastTop);
     this.lastTop = scrollTop;
+    if (!this.isAtEnd) {
+      this.jumpButtons().show();
+    }
+  }
+
+  protected jumpToStart(): void {
+    this.tail.finish();
+    this.scroller().nativeElement.scrollTop = 0;
+  }
+
+  protected jumpToEnd(): void {
+    const scroller = this.scroller().nativeElement;
+    scroller.scrollTop = scroller.scrollHeight;
   }
 
   private reachesEnd(): boolean {
