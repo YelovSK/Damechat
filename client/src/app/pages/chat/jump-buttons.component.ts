@@ -6,12 +6,12 @@ const SHOWN_MS = 2_500;
 @Component({
   selector: 'app-jump-buttons',
   host: {
-    class: 'flex gap-1.5 transition-opacity',
+    class: 'flex gap-1.5 transition-opacity pointer-coarse:gap-4',
     '[class]': "isShown() ? 'pointer-events-auto' : 'pointer-events-none opacity-0 has-focus-visible:opacity-100 hover:pointer-events-auto hover:opacity-100'",
   },
   template: `
-    <button type="button" class="button" aria-label="Scroll to start" title="Scroll to start" (click)="toStart.emit()">↑</button>
-    <button type="button" class="button" aria-label="Scroll to end" title="Scroll to end" (click)="toEnd.emit()">↓</button>
+    <button type="button" class="button pointer-coarse:px-4" aria-label="Scroll to start" title="Scroll to start" (click)="toStart.emit()">↑</button>
+    <button type="button" class="button pointer-coarse:px-4" aria-label="Scroll to end" title="Scroll to end" (click)="toEnd.emit()">↓</button>
   `,
 })
 export class JumpButtonsComponent {

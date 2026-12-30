@@ -7,7 +7,7 @@ import { ChatApi } from '@app/api/chat.api';
   host: { class: 'block text-xs text-dim' },
   template: `
     <details [open]="isOpen() && !loaded.isLoading()">
-      <summary class="hover:text-bright pointer-coarse:-my-1 pointer-coarse:py-2" (click)="toggle($event)">reasoning</summary>
+      <summary class="hover:text-bright pointer-coarse:-my-2 pointer-coarse:py-3" (click)="toggle($event)">reasoning</summary>
       <div class="mt-1 border-l border-line pl-3 wrap-anywhere whitespace-pre-wrap">
         @if (known(); as text) {{{ text }}} @else if (loaded.hasValue()) {{{ loaded.value() }}} @else if (loaded.error()) {<span class="text-error">Couldn't load it.</span>}
       </div>

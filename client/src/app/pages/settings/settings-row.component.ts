@@ -36,7 +36,7 @@ export class RowActionDirective {
       @if (actions().length > 1) {
         <button
           type="button"
-          class="-mr-3 shrink-0 px-3 py-2 text-dim hover:text-bright @xl:hidden"
+          class="-mr-3 shrink-0 px-3 py-2 text-dim hover:text-bright @xl:hidden pointer-coarse:py-3 pointer-coarse:pl-5"
           [attr.aria-label]="'Options for ' + name()"
           [cdkMenuTriggerFor]="menu"
         >⋯</button>

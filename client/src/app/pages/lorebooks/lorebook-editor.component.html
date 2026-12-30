@@ -5,7 +5,7 @@
         Name
         <input class="input" name="name" required [(ngModel)]="lorebook.name" />
       </label>
-      <button type="button" class="action py-1 pointer-coarse:-mr-2" (click)="delete(lorebook)">delete</button>
+      <button type="button" class="action py-1 pointer-coarse:-mr-2 pointer-coarse:py-3" (click)="delete(lorebook)">delete</button>
     </div>
 
     @for (entry of lorebook.entries; track entry) {

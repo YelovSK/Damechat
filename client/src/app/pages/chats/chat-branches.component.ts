@@ -86,7 +86,7 @@ interface ChatWithBranches {
                 <span class="hidden shrink-0 text-dim @lg:inline" [title]="branch.updatedAt | date: 'yyyy-MM-dd HH:mm'">· {{ branch.updatedAt | date: 'yyyy-MM-dd' }}</span>
                 <button
                   type="button"
-                  class="relative -my-1.5 -mr-2 shrink-0 px-2 py-1.5 text-dim pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:px-4 pointer-coarse:py-3 opacity-0 hover:text-bright group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 aria-expanded:opacity-100 @lg:pointer-fine:hidden pointer-coarse:opacity-100"
+                  class="relative -my-1.5 -mr-2 shrink-0 px-2 py-1.5 text-dim pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:py-3 pointer-coarse:pr-3 pointer-coarse:pl-5 opacity-0 hover:text-bright group-focus-within/branch:opacity-100 group-hover/branch:opacity-100 aria-expanded:opacity-100 @lg:pointer-fine:hidden pointer-coarse:opacity-100"
                   [attr.aria-label]="'Options for ' + (branch.name ?? 'New branch')"
                   [cdkMenuTriggerFor]="menu"
                 >⋯</button>

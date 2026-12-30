@@ -42,7 +42,7 @@
       <ng-container [ngTemplateOutlet]="versions" />
       @if (canChange() && shown().status !== 'generating') {
         <!-- Reaches into the space around it, so that a finger can hit it without the row getting taller. -->
-        <button #menuButton type="button" class="relative -my-2 -mr-3 px-3 py-2 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
+        <button #menuButton type="button" class="relative -my-3 -mr-3 py-3 pr-3 pl-5 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
       }
     </span>
   </header>
@@ -51,9 +51,9 @@
     @if (isPeeking()) {
       <p class="mb-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-line-strong bg-surface px-2.5 py-1 text-xs text-text">
         <span>Only a look. The chat goes on from {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}.</span>
-        <button type="button" class="action pointer-coarse:-my-1" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
+        <button type="button" class="action pointer-coarse:-my-2" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
         @if (canChange()) {
-          <button type="button" class="action pointer-coarse:-my-1" (click)="branch.emit(shown().id)">branch here</button>
+          <button type="button" class="action pointer-coarse:-my-2" (click)="branch.emit(shown().id)">branch here</button>
         }
       </p>
     }
@@ -95,9 +95,9 @@
 <ng-template #versions>
   @if (message().alternates.length > 1 && !isEditing()) {
     <span class="flex items-baseline gap-1">
-      <button type="button" class="action pointer-coarse:-my-2" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+      <button type="button" class="action pointer-coarse:-my-3 pointer-coarse:px-3" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
       <span [class.text-bright]="isPeeking()" title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
-      <button type="button" class="action pointer-coarse:-my-2" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+      <button type="button" class="action pointer-coarse:-my-3 pointer-coarse:px-3" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
     </span>
   }
 </ng-template>

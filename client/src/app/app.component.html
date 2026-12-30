@@ -1,7 +1,7 @@
 @if (login.isMissing()) {
   <app-login />
 } @else {
-  <header class="flex items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden">
+  <header class="flex items-center gap-4 border-b border-line bg-surface px-3 py-2 lg:hidden pointer-coarse:py-1">
     <button type="button" class="action" (click)="layout.openDrawer('sidebar')">menu</button>
     <span class="font-bold text-bright">dame<span class="text-accent">chat</span></span>
     @if (layout.details()) {

@@ -25,7 +25,7 @@ let nextId = 0;
         <button
           type="button"
           role="tab"
-          class="-mb-px border-b-2 px-3 py-2 hover:text-bright"
+          class="-mb-px border-b-2 px-3 py-2 hover:text-bright pointer-coarse:py-3"
           [class]="$index === selected() ? 'border-accent text-bright' : 'border-transparent text-dim'"
           [id]="id + $index"
           [attr.aria-selected]="$index === selected()"

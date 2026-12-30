@@ -123,7 +123,7 @@
 
 /* A quiet button that is just a word in brackets. The brackets are kept out of its accessible name. */
 @utility action {
-  @apply text-accent hover:text-bright disabled:text-line-strong pointer-coarse:px-2 pointer-coarse:py-2;
+  @apply text-accent hover:text-bright disabled:text-line-strong pointer-coarse:px-2 pointer-coarse:py-3;
 
   &::before {
     content: '[' / '';
@@ -135,11 +135,11 @@
 }
 
 @utility button {
-  @apply border border-line-strong bg-raised px-3 py-1 text-bright pointer-coarse:py-2 hover:border-accent disabled:border-line disabled:text-line-strong;
+  @apply border border-line-strong bg-raised px-3 py-1 text-bright pointer-coarse:py-3 hover:border-accent disabled:border-line disabled:text-line-strong;
 }
 
 @utility button-primary {
-  @apply border border-accent bg-accent-muted px-3 py-1 text-bright pointer-coarse:py-2 hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
+  @apply border border-accent bg-accent-muted px-3 py-1 text-bright pointer-coarse:py-3 hover:bg-accent hover:text-background disabled:border-line disabled:bg-raised disabled:text-line-strong;
 }
 
 @utility tag {
@@ -152,11 +152,11 @@
 
 /* Bigger on touch screens, because iOS zooms the page into any input with small text. */
 @utility input {
-  @apply w-full min-w-0 border border-line bg-background px-2 py-1 text-text pointer-coarse:text-base placeholder:text-dim hover:border-line-strong focus:border-accent focus:outline-none;
+  @apply w-full min-w-0 border border-line bg-background px-2 py-1 text-text pointer-coarse:py-2 pointer-coarse:text-base placeholder:text-dim hover:border-line-strong focus:border-accent focus:outline-none;
 }
 
 @utility check {
-  @apply flex items-center gap-2 text-text pointer-coarse:py-2;
+  @apply flex items-center gap-2 text-text pointer-coarse:py-3;
 }
 
 @utility category {
@@ -168,5 +168,5 @@
 }
 
 @utility menu-item {
-  @apply px-3 py-1 text-left text-text outline-none pointer-coarse:py-2.5 hover:bg-accent-muted hover:text-bright focus-visible:bg-accent-muted focus-visible:text-bright;
+  @apply px-3 py-1 text-left text-text outline-none pointer-coarse:py-3 hover:bg-accent-muted hover:text-bright focus-visible:bg-accent-muted focus-visible:text-bright;
 }

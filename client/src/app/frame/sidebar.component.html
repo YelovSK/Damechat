@@ -5,7 +5,7 @@
   </div>
   <nav class="mt-1 flex max-w-xs flex-wrap justify-between gap-x-2 text-xs">
     @for (page of pages; track page.path) {
-      <a class="text-dim hover:text-bright pointer-coarse:py-2" [routerLink]="page.path" routerLinkActive="text-accent!" [routerLinkActiveOptions]="isOnPage" ariaCurrentWhenActive="page">{{ page.label }}</a>
+      <a class="text-dim hover:text-bright pointer-coarse:-mx-2 pointer-coarse:px-2 pointer-coarse:py-3" [routerLink]="page.path" routerLinkActive="text-accent!" [routerLinkActiveOptions]="isOnPage" ariaCurrentWhenActive="page">{{ page.label }}</a>
     }
   </nav>
 </div>
@@ -13,11 +13,11 @@
 <nav class="min-h-0 flex-1 overflow-auto px-3 py-2" aria-label="Chats">
   @for (chats of list.byCharacter(); track chats[0].character.id) {
     <div class="mt-2 mb-1 flex items-baseline gap-2">
-      <h2 class="category min-w-0 flex-1 truncate font-normal">
-        <a class="hover:text-bright" [routerLink]="['/characters', chats[0].character.id]">{{ chats[0].character.name }}</a>
+      <h2 class="category min-w-0 flex-1 font-normal">
+        <a class="block truncate hover:text-bright pointer-coarse:py-3" [routerLink]="['/characters', chats[0].character.id]">{{ chats[0].character.name }}</a>
       </h2>
       <a
-        class="text-dim hover:text-bright pointer-coarse:px-3 pointer-coarse:py-2"
+        class="text-dim hover:text-bright pointer-coarse:py-3 pointer-coarse:pr-3 pointer-coarse:pl-5"
         title="New chat"
         [attr.aria-label]="'New chat with ' + chats[0].character.name"
         [routerLink]="['/characters', chats[0].character.id, 'chat']"
@@ -29,7 +29,7 @@
         <li>
           <div class="group flex items-baseline gap-2">
             <a
-              class="min-w-0 flex-1 truncate hover:text-bright pointer-coarse:py-2"
+              class="min-w-0 flex-1 truncate hover:text-bright pointer-coarse:py-3"
               [routerLink]="['/chats', chat.id]"
               [appPreloadChat]="chat.id"
               routerLinkActive="text-accent"
@@ -50,7 +50,7 @@
             }
             <button
               type="button"
-              class="text-dim opacity-0 hover:text-bright group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:opacity-100"
+              class="text-dim opacity-0 hover:text-bright group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:py-3 pointer-coarse:pr-3 pointer-coarse:pl-5 pointer-coarse:opacity-100"
               [attr.aria-label]="'Options for ' + (chat.title ?? 'New chat')"
               [cdkMenuTriggerFor]="menu"
             >⋯</button>

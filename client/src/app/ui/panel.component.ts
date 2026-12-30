@@ -5,7 +5,7 @@ import { Component, computed, input } from '@angular/core';
   host: { class: 'block' },
   template: `
     <details class="group border border-line bg-surface" [open]="isOpen()" (toggle)="remember(details.open)" #details>
-      <summary class="flex items-baseline gap-2 bg-raised px-2 py-1 text-bright pointer-coarse:py-2 group-open:border-b group-open:border-line">
+      <summary class="flex items-baseline gap-2 bg-raised px-2 py-1 text-bright pointer-coarse:py-3 group-open:border-b group-open:border-line">
         <span class="text-dim group-open:rotate-90" aria-hidden="true">▸</span>
         <span>{{ heading() }}</span>
         <span class="ml-auto text-xs text-dim">{{ note() }}</span>
