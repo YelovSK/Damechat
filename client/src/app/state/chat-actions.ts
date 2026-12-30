@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ChatApi } from '@app/api/chat.api';
-import type { StartChatInput } from '@app/api/models';
+import type { ChatListItem, StartChatInput } from '@app/api/models';
 import { Dialogs } from '@app/ui/dialogs';
 import { ChatList } from './chat-list';
 import { ChatSession } from './chat-session';
@@ -45,8 +45,9 @@ export class ChatActions {
     }
   }
 
-  async delete(chat: ChatRef): Promise<void> {
-    if (await this.dialogs.confirm(`Delete "${chat.title ?? 'New chat'}" with all its branches?`, 'Delete')) {
+  async delete(chat: ChatListItem): Promise<void> {
+    const branches = chat.branches.length > 1 ? ' with all its branches' : '';
+    if (await this.dialogs.confirm(`Delete "${chat.title ?? 'New chat'}"${branches}?`, 'Delete')) {
       if (this.session.chat()?.id === chat.id) {
         await this.router.navigate(['/chats']);
       }

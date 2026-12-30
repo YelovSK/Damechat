@@ -24,7 +24,7 @@ export class CharactersComponent {
   private readonly api = inject(LibraryApi);
   private readonly chats = inject(ChatList);
 
-  private readonly characters = signal<CharacterListItem[]>([]);
+  protected readonly characters = signal<CharacterListItem[] | null>(null);
 
   protected readonly query = signal('');
 
@@ -35,7 +35,7 @@ export class CharactersComponent {
   protected readonly found = computed(() => {
     const ranks = new Map([...this.chatsOf().keys()].map((id, rank) => [id, rank]));
     const rankOf = (character: CharacterListItem) => ranks.get(character.id) ?? ranks.size;
-    return this.characters()
+    return (this.characters() ?? [])
       .filter((character) => matches(this.query(), [character.name, character.description]))
       .sort((a, b) => rankOf(a) - rankOf(b));
   });

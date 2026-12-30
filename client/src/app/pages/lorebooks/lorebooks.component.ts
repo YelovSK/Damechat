@@ -11,13 +11,15 @@ import { Dialogs } from '@app/ui/dialogs';
     <div class="page">
       <div><button type="button" class="button-primary" (click)="create()">New lorebook</button></div>
       <ul class="border-t border-line">
-        @for (lorebook of lorebooks(); track lorebook.id) {
+        @for (lorebook of lorebooks() ?? []; track lorebook.id) {
           <li class="flex items-baseline gap-3 border-b border-line py-1.5">
             <a class="link min-w-0 flex-1 truncate" [routerLink]="['/lorebooks', lorebook.id]">{{ lorebook.name }}</a>
             <span class="text-xs text-dim">{{ lorebook.entryCount }} entries</span>
           </li>
         } @empty {
-          <li class="py-1.5 text-dim">No lorebooks yet.</li>
+          @if (lorebooks() !== null) {
+            <li class="py-1.5 text-dim">No lorebooks yet.</li>
+          }
         }
       </ul>
     </div>
@@ -27,7 +29,7 @@ export class LorebooksComponent {
   private readonly api = inject(LibraryApi);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
-  protected readonly lorebooks = signal<LorebookListItem[]>([]);
+  protected readonly lorebooks = signal<LorebookListItem[] | null>(null);
 
   constructor() {
     void this.api.lorebooks.list().then((lorebooks) => this.lorebooks.set(lorebooks));

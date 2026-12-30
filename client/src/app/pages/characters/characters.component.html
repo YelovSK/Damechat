@@ -27,7 +27,9 @@
         </div>
       </li>
     } @empty {
-      <li class="text-dim">{{ query() ? 'Nothing found.' : 'No characters yet.' }}</li>
+      @if (characters() !== null) {
+        <li class="text-dim">{{ query() ? 'Nothing found.' : 'No characters yet.' }}</li>
+      }
     }
   </ul>
 </div>
