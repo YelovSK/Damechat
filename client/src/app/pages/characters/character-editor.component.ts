@@ -1,8 +1,9 @@
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '@app/api/library.api';
 import type { Character, LorebookListItem } from '@app/api/models';
+import { ChatList } from '@app/state/chat-list';
 import { Dialogs } from '@app/ui/dialogs';
 import { Edited } from '@app/ui/edited';
 import { FileButtonComponent } from '@app/ui/file-button.component';
@@ -18,12 +19,15 @@ type TextField = 'description' | 'personality' | 'scenario' | 'exampleDialogue' 
 })
 export class CharacterEditorComponent {
   private readonly api = inject(LibraryApi);
+  private readonly chats = inject(ChatList);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);
 
   readonly id = input.required<string>();
   readonly edited = new Edited<Character>();
+  /** A character can only be deleted once it has none. */
+  protected readonly chatCount = computed(() => this.chats.chats().filter((chat) => chat.character.id === Number(this.id())).length);
   protected readonly lorebooks = signal<LorebookListItem[]>([]);
 
   protected readonly textFields: { key: TextField; label: string; note?: string }[] = [

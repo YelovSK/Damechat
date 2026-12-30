@@ -16,7 +16,14 @@
           [label]="character.avatarUrl ? 'change avatar' : 'add avatar'"
           (picked)="setAvatar(character, $event[0])"
         />
-        <button type="button" class="action pointer-coarse:-ml-2" (click)="delete(character)">delete</button>
+        @if (chatCount(); as count) {
+          <p class="text-xs text-dim">
+            To delete, first delete its
+            <a class="link" routerLink="/chats" [queryParams]="{ q: character.name }">{{ count }} {{ count === 1 ? 'chat' : 'chats' }}</a>.
+          </p>
+        } @else {
+          <button type="button" class="action pointer-coarse:-ml-2" (click)="delete(character)">delete</button>
+        }
       </div>
     </div>
 
