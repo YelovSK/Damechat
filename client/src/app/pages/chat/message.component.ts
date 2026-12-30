@@ -1,5 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, type ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, type ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Message, Participant } from '@app/api/models';
 import { Alternates } from '@app/state/alternates';
@@ -11,7 +10,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
 
 @Component({
   selector: 'app-message',
-  imports: [AvatarComponent, NgTemplateOutlet, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
+  imports: [AvatarComponent, ProseComponent, ReasoningComponent, ReplyStatsComponent, RouterLink],
   host: { class: 'block' },
   templateUrl: './message.component.html',
 })
@@ -28,6 +27,8 @@ export class MessageComponent {
   readonly canSwipe = input.required<boolean>();
   readonly canChange = input.required<boolean>();
 
+  /** Another alternate is about to be shown, to switch to it or only to look at it. */
+  readonly flip = output<void>();
   /** Emits the id of the alternate to switch to. */
   readonly swipe = output<number>();
   /** Emits the new text. */
@@ -39,10 +40,19 @@ export class MessageComponent {
   readonly openMenu = output<HTMLElement>();
 
   private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
-  readonly isEditing = signal(false);
+  // The message is also replaced when only its text or status changed, and that must not reset anything.
+  private readonly id = computed(() => this.message().id);
+  readonly isEditing = linkedSignal({ source: this.id, computation: () => false });
+
+  protected readonly canSwitch = computed(() => this.message().alternates.length > 1 && !this.isEditing());
+  /** Whether the arrows for touch screens are open. They close when editing starts, or when this stops being the latest message. */
+  protected readonly isSwitching = linkedSignal({
+    source: computed(() => (this.canSwitch() ? this.canSwipe() : null)),
+    computation: () => false,
+  });
 
   /** The alternate the user is only looking at. */
-  private readonly peeked = signal<Message | null>(null);
+  private readonly peeked = linkedSignal<number, Message | null>({ source: this.id, computation: () => null });
   readonly shown = computed(() => (this.canSwipe() ? null : this.peeked()) ?? this.message());
   readonly isPeeking = computed(() => this.shown() !== this.message());
   protected readonly activeAlternateIndex = computed(() => this.message().alternates.indexOf(this.message().id));
@@ -76,6 +86,7 @@ export class MessageComponent {
       return;
     }
 
+    this.flip.emit();
     if (this.canSwipe()) {
       this.swipe.emit(id);
     } else {
@@ -90,6 +101,7 @@ export class MessageComponent {
 
   protected stopPeeking(): void {
     this.peeked.set(null);
+    this.isSwitching.set(false);
   }
 
   protected save(content: string): void {

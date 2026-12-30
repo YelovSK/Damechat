@@ -1,7 +1,8 @@
 <div #scroller class="min-h-0 flex-1 overflow-auto px-2 scrollbar-gutter-stable @2xl:px-4" (scroll)="onScroll()" (scrollend)="leftAt.emit(isAtEnd ? null : list.findPlace(scroller))">
   <div #content class="mx-auto w-full max-w-chat">
     <div #spacerAbove></div>
-    @for (message of list.shown(); track message.id) {
+    <!-- Alternates share the first one's id, so that swiping changes a message instead of recreating it. -->
+    @for (message of list.shown(); track message.alternates[0]) {
       @let index = list.above().length + $index;
       @let skippedHeight = list.skippedHeight(message, index);
       <app-message
@@ -14,7 +15,8 @@
         [position]="index + 1"
         [canSwipe]="index === messages().length - 1"
         [canChange]="isSaved()"
-        (swipe)="onSwipe($event)"
+        (flip)="onFlip($index)"
+        (swipe)="swipe.emit($event)"
         (edit)="edit.emit({ id: message.id, content: $event })"
         (branch)="branch.emit($event)"
         (delete)="delete.emit(message.id)"

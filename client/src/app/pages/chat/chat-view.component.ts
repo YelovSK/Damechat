@@ -1,4 +1,4 @@
-import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, type ElementRef, inject, input, model, type OnInit, output, viewChild, viewChildren } from '@angular/core';
+import { afterNextRender, afterRenderEffect, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, inject, input, model, type OnInit, output, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { Message, Participant } from '@app/api/models';
 import type { Place } from '@app/state/chat-scroll';
@@ -41,6 +41,7 @@ export class ChatViewComponent implements OnInit {
   private readonly draftBox = viewChild<ElementRef<HTMLTextAreaElement>>('draftBox');
   private readonly jumpButtons = viewChild.required(JumpButtonsComponent);
   private readonly messageComponents = viewChildren(MessageComponent);
+  private readonly messageElements = viewChildren<MessageComponent, ElementRef<HTMLElement>>(MessageComponent, { read: ElementRef });
 
   readonly messages = input.required<Message[]>();
   readonly character = input.required<Participant>();
@@ -140,6 +141,7 @@ export class ChatViewComponent implements OnInit {
 
   protected jumpToEnd(): void {
     this.list.finish();
+    this.content().nativeElement.style.minHeight = '';
     const scroller = this.scroller().nativeElement;
     scroller.scrollTop = scroller.scrollHeight;
     this.isAtEnd = true;
@@ -160,12 +162,14 @@ export class ChatViewComponent implements OnInit {
   }
 
   /** Another alternate is read from its start, so the view doesn't move to its end. */
-  protected onSwipe(id: number): void {
+  protected onFlip(index: number): void {
     const scroller = this.scroller().nativeElement;
-    const latest = scroller.querySelector('app-message:last-of-type')!;
-    scroller.scrollTop += Math.min(latest.getBoundingClientRect().top - scroller.getBoundingClientRect().top, 0);
+    const message = this.messageElements()[index].nativeElement;
+    scroller.scrollTop += Math.min(message.getBoundingClientRect().top - scroller.getBoundingClientRect().top, 0);
     this.isAtEnd = false;
-    this.swipe.emit(id);
+
+    // A shorter alternate at the end of the chat would otherwise move the buttons away from under the finger.
+    this.content().nativeElement.style.minHeight = `${scroller.scrollTop + scroller.clientHeight}px`;
   }
 
   protected submit(): void {

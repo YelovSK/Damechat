@@ -1,30 +1,45 @@
 <article
-  class="group grid grid-cols-[auto_1fr] gap-x-3 border-b border-l-2 border-b-line px-3 py-2.5"
+  class="group grid grid-cols-1 border-b border-l-2 border-b-line px-3 py-3 @2xl:grid-cols-[auto_fit-content(50%)_minmax(0,1fr)_auto] @2xl:items-baseline @2xl:gap-x-3 @2xl:py-2.5"
   [class]="message().role === 'user' ? 'border-l-accent bg-own' : 'border-l-transparent bg-background'"
 >
-  <!-- Next to narrow messages it is half as big, which browsers shrink well. -->
-  <app-avatar
-    class="size-6 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
-    [width]="48"
-    [height]="48"
-    [name]="author().name"
-    [url]="author().thumbnailUrl"
-  />
+  <!-- Stays in view next to long messages, so that its buttons are always in reach. On wide screens its parts are laid out by the grid. -->
+  <header class="sticky top-0 -mx-3 -mt-3 flex h-11 items-center gap-x-2.5 bg-inherit px-3 pt-3 pb-2 @2xl:contents">
+    <!-- Next to narrow messages it is half as big, which browsers shrink well. -->
+    <app-avatar
+      class="size-6 shrink-0 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
+      [class]="isSwitching() ? '@max-2xl:hidden' : ''"
+      [width]="48"
+      [height]="48"
+      [name]="author().name"
+      [url]="author().thumbnailUrl"
+    />
 
-  <header class="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-3 bg-inherit text-xs text-dim @md:pointer-fine:flex-nowrap">
-    <strong class="max-w-1/2 shrink-0 truncate text-sm text-bright pointer-coarse:max-w-2/3">
-      @if (authorLink(); as link) {
-        <a class="hover:underline" [routerLink]="link">{{ author().name }}</a>
-      } @else {
-        {{ author().name }}
-      }
-    </strong>
-    <span>#{{ position() }}</span>
-    @if (shown().generation; as generation) {
-      <app-reply-stats class="min-w-0 @max-md:order-last @max-md:w-full pointer-coarse:order-last pointer-coarse:w-full" [generation]="generation" [color]="color()" />
+    @if (isSwitching()) {
+      <div class="-my-3.5 -ml-3 flex min-w-0 flex-1 items-center text-xs">
+        <button type="button" class="w-12 shrink-0 py-3.5 text-base leading-none text-accent active:bg-raised disabled:text-line-strong" aria-label="Previous alternate" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+        <span class="min-w-0 flex-1 truncate text-center @2xl:hidden">
+          @if (shown().generation; as generation) {
+            <span class="mr-1.5 inline-block size-2" [style.background]="color()"></span>{{ generation.profileName }}
+          } @else {
+            {{ author().name }}
+          }
+        </span>
+        <button type="button" class="w-12 shrink-0 py-3.5 text-base leading-none text-accent active:bg-raised disabled:text-line-strong" aria-label="Next alternate" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+      </div>
+    } @else {
+      <div class="flex min-w-0 items-baseline gap-x-2 text-xs text-dim">
+        <strong class="min-w-0 truncate text-sm text-bright">
+          @if (authorLink(); as link) {
+            <a class="hover:underline" [routerLink]="link">{{ author().name }}</a>
+          } @else {
+            {{ author().name }}
+          }
+        </strong>
+        <span class="shrink-0 pointer-coarse:hidden">#{{ position() }}</span>
+      </div>
     }
 
-    <span class="relative ml-auto flex shrink-0 items-baseline gap-1 bg-inherit">
+    <div class="relative ml-auto flex shrink-0 items-baseline gap-1 bg-inherit text-xs text-dim @2xl:col-start-4">
       <!-- Without alternates there is no other text to give the buttons the height of a line. -->
       &ZeroWidthSpace;
       @if (canChange() && shown().status !== 'generating') {
@@ -39,32 +54,53 @@
           }
         </span>
       }
-      <ng-container [ngTemplateOutlet]="versions" />
-      @if (canChange() && shown().status !== 'generating') {
+      @if (canSwitch()) {
+        <span class="flex items-baseline gap-1 pointer-coarse:hidden">
+          <button type="button" class="action" [class]="canSwipe() ? '' : 'not-hover:not-disabled:text-dim'" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
+          <span [class.text-bright]="isPeeking()" title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
+          <button type="button" class="action" [class]="canSwipe() ? '' : 'not-hover:not-disabled:text-dim'" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
+        </span>
         <!-- Reaches into the space around it, so that a finger can hit it without the row getting taller. -->
-        <button #menuButton type="button" class="relative -my-3 -mr-3 py-3 pr-3 pl-5 pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
+        <button
+          type="button"
+          class="relative -my-3 px-2 py-3 pointer-fine:hidden"
+          [attr.aria-expanded]="isSwitching()"
+          [attr.aria-label]="'Alternate ' + (alternateIndex() + 1) + ' of ' + message().alternates.length"
+          (click)="isSwitching.set(!isSwitching())"
+        >
+          <span
+            class="border px-1.5 py-0.5"
+            [class]="
+              isSwitching()
+                ? 'border-accent bg-accent-muted text-bright'
+                : canSwipe() || isPeeking()
+                  ? 'border-line-strong text-accent'
+                  : 'border-line text-dim'
+            "
+          >{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
+        </button>
       }
-    </span>
+      @if (canChange() && shown().status !== 'generating') {
+        <button #menuButton type="button" class="relative -my-3 -mr-3 py-3 pr-3 pl-5 text-dim hover:text-bright pointer-fine:hidden" [attr.aria-label]="'Options for message ' + position()" aria-haspopup="menu" (click)="openMenu.emit(menuButton)">⋯</button>
+      }
+    </div>
   </header>
 
-  <div class="col-span-2 min-w-0 @2xl:col-span-1 @2xl:col-start-2">
+  <div class="min-w-0 @2xl:col-span-3 @2xl:col-start-2 @2xl:row-start-2 @2xl:mt-1">
     @if (isPeeking()) {
-      <p class="mb-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-line-strong bg-surface px-2.5 py-1 text-xs text-text">
-        <span>Only a look. The chat goes on from {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}.</span>
-        <button type="button" class="action pointer-coarse:-my-2 pointer-coarse:-ml-2" (click)="stopPeeking()">back to {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}</button>
-        @if (canChange()) {
-          <button type="button" class="action pointer-coarse:-my-2 pointer-coarse:-ml-2" (click)="branch.emit(shown().id)">branch here</button>
-        }
+      <p class="-mx-3 mb-2 flex items-baseline justify-between gap-x-2 border-y border-line bg-surface px-3 py-1.5 text-xs text-dim @2xl:mx-0 @2xl:border-x">
+        <span>Only a look. The chat uses {{ activeAlternateIndex() + 1 }}/{{ message().alternates.length }}.</span>
+        <button type="button" class="action pointer-coarse:-my-3 pointer-coarse:-mr-2" (click)="stopPeeking()">back</button>
       </p>
     }
     @if (shown().reasoning || shown().generation?.hasReasoning) {
-      <app-reasoning class="mb-1" [messageId]="shown().id" [known]="shown().reasoning" />
+      <app-reasoning class="mb-1.5" [messageId]="shown().id" [known]="shown().reasoning" />
     }
 
     @if (isEditing()) {
       <textarea
         #editor
-        class="input field-sizing-content min-h-32 scroll-mt-3 scroll-mb-16 font-prose text-prose"
+        class="input field-sizing-content min-h-32 scroll-mt-12 scroll-mb-16 font-prose text-prose"
         aria-label="Message text"
         [value]="shown().content"
         (keydown.control.enter)="save(editor.value)"
@@ -90,14 +126,9 @@
       }
     }
   </div>
-</article>
 
-<ng-template #versions>
-  @if (message().alternates.length > 1 && !isEditing()) {
-    <span class="flex items-baseline gap-1">
-      <button type="button" class="action pointer-coarse:-my-3 pointer-coarse:px-3" aria-label="Previous alternate" [title]="canSwipe() ? '←' : ''" [disabled]="alternateIndex() === 0" (click)="swipeBy(-1)">‹</button>
-      <span [class.text-bright]="isPeeking()" title="Alternates">{{ alternateIndex() + 1 }}/{{ message().alternates.length }}</span>
-      <button type="button" class="action pointer-coarse:-my-3 pointer-coarse:px-3" aria-label="Next alternate" [title]="canSwipe() ? '→' : ''" [disabled]="alternateIndex() === message().alternates.length - 1" (click)="swipeBy(1)">›</button>
-    </span>
+  <!-- Under the text, or next to the name where there is room. -->
+  @if (shown().generation; as generation) {
+    <app-reply-stats class="min-w-0 justify-self-start pt-2 text-xs text-dim @2xl:col-span-1 @2xl:col-start-3 @2xl:row-start-1 @2xl:pt-0" [generation]="generation" [color]="color()" />
   }
-</ng-template>
+</article>
