@@ -2,7 +2,7 @@
 <form class="overflow-hidden px-2 pt-2 pb-4 scrollbar-gutter-stable max-sm:pb-2 @2xl:px-4" (ngSubmit)="submit()">
   <!-- Indented by what a message has to the left of its text on wide screens. -->
   <div class="mx-auto max-w-chat @2xl:pr-3.5 @2xl:pl-18.5">
-    <div class="border border-line-strong bg-surface has-[textarea:focus]:border-accent">
+    <div class="border border-line-strong bg-surface has-[textarea:focus]:outline has-[textarea:focus]:-outline-offset-1 has-[textarea:focus]:outline-accent">
       @if (impersonation.isDirecting()) {
         <p class="truncate px-3 pt-2 category">Instructions for {{ persona() ? persona()!.name + "'s" : 'your' }} message</p>
       } @else if (impersonation.canUndo()) {
