@@ -3,11 +3,20 @@
   <PropertyGroup>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <PublishAot>true</PublishAot>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Raised for every query that uses an anonymous type, even just for a join. They are only translated to SQL, never
+         compiled. In code that does need reflection, the analyzers still report the same warnings. -->
+    <IlcArg Include="--nowarn:IL2026" />
+    <IlcArg Include="--nowarn:IL3050" />
+  </ItemGroup>
 
   <PropertyGroup>
     <!-- Not Alpine: the image codecs need glibc. -->
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/runtime-deps:11.0-resolute-chiseled</ContainerBaseImage>
     <ContainerRepository>yelovsk/damechat</ContainerRepository>
     <!-- Mounted data folders usually belong to root. -->
     <ContainerUser>root</ContainerUser>

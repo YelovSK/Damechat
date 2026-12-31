@@ -7,11 +7,14 @@ using Damechat.Core.Personas;
 using Damechat.Core.Presets;
 using Damechat.Core.Settings;
 using Damechat.Core.Usage;
+using Microsoft.Extensions.Validation;
 using SQLite.Framework;
 using SQLite.Framework.Enums;
 
 namespace Damechat.Server.Data;
 
+// Endpoints take it as a parameter, which validation would otherwise mistake for input.
+[SkipValidation]
 public sealed class DamechatDatabase(SQLiteOptions options) : SQLiteDatabase(options)
 {
     public SQLiteTable<Character> Characters => Table<Character>();

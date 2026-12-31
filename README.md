@@ -26,7 +26,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Every push to `main` that passes the tests publishes a new image. To build it yourself instead, install what [development](#development) needs, start Docker, and run:
+Every push to `main` that passes the tests publishes a new image. To build it yourself instead, you need Linux, because the server is compiled to native code. Install what [development](#development) needs along with `clang`, start Docker, and run:
 
 ```
 cd client && pnpm install && pnpm build
