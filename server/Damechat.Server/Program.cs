@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Damechat.Core.Chats;
+using Damechat.Core.Prompts;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Characters;
@@ -37,7 +39,10 @@ services.AddExceptionHandler<ForeignKeyExceptionHandler>();
 services.AddValidation();
 services.ConfigureHttpJsonOptions(options =>
 {
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+    options.SerializerOptions.TypeInfoResolverChain.Add(ApiJson.Default);
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<MessageRole>(JsonNamingPolicy.CamelCase));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<MessageStatus>(JsonNamingPolicy.CamelCase));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<PromptRole>(JsonNamingPolicy.CamelCase));
     options.SerializerOptions.RespectNullableAnnotations = true;
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
 });

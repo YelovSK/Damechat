@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Characters;
@@ -15,8 +16,9 @@ namespace Damechat.Tests.Api;
 /// <summary>Runs the real server on its own database, with only the model faked.</summary>
 public abstract class ApiTest : IAsyncLifetime
 {
-    protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
@@ -55,7 +57,7 @@ public abstract class ApiTest : IAsyncLifetime
     }
 
     protected Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null)
-        => Http.SendAsync(new HttpRequestMessage(method, $"/api{path}") { Content = body is null ? null : JsonContent.Create(body) });
+        => Http.SendAsync(new HttpRequestMessage(method, $"/api{path}") { Content = body is null ? null : JsonContent.Create(body, options: Json) });
 
     protected async Task AssertStatusAsync(HttpStatusCode expected, HttpMethod method, string path, object? body = null)
     {

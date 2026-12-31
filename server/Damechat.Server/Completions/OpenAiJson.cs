@@ -1,16 +1,14 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Damechat.Server.Completions;
 
-internal static class OpenAiJson
-{
-    public static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        NumberHandling = JsonNumberHandling.AllowReadingFromString,
-    };
-}
+[JsonSourceGenerationOptions(
+    GenerationMode = JsonSourceGenerationMode.Metadata,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+    NumberHandling = JsonNumberHandling.AllowReadingFromString)]
+[JsonSerializable(typeof(StreamChunk))]
+[JsonSerializable(typeof(ModelList))]
+internal sealed partial class OpenAiJson : JsonSerializerContext;
 
 internal sealed record StreamChunk(List<StreamChoice>? Choices, StreamUsage? Usage, StreamError? Error, string? Provider);
 

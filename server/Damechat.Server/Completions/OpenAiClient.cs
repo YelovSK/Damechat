@@ -46,7 +46,7 @@ public sealed class OpenAiClient(HttpClient http) : ICompletionClient
         {
             using var request = Request(HttpMethod.Get, connection, "models");
             using var response = await SendAsync(request, ct);
-            var body = await TranslateErrorsAsync(() => response.Content.ReadFromJsonAsync<ModelList>(OpenAiJson.Options, ct), ct);
+            var body = await TranslateErrorsAsync(() => response.Content.ReadFromJsonAsync(OpenAiJson.Default.ModelList, ct), ct);
             return (body?.Data ?? [])
                 .Select(model => new ModelInfo(model.Id, model.Name, model.ContextLength))
                 .OrderBy(model => model.Id, StringComparer.Ordinal)
@@ -124,7 +124,7 @@ public sealed class OpenAiClient(HttpClient http) : ICompletionClient
         if (data.SequenceEqual("[DONE]"u8))
             return null;
 
-        var chunk = JsonSerializer.Deserialize<StreamChunk>(data, OpenAiJson.Options);
+        var chunk = JsonSerializer.Deserialize(data, OpenAiJson.Default.StreamChunk);
         if (chunk?.Error is { } error)
             throw new CompletionException(error.Message ?? "The provider reported an error without saying which.");
 
@@ -149,7 +149,7 @@ public sealed class OpenAiClient(HttpClient http) : ICompletionClient
         const int maxLength = 500;
         try
         {
-            if (JsonSerializer.Deserialize<StreamChunk>(body, OpenAiJson.Options)?.Error?.Message is { } message)
+            if (JsonSerializer.Deserialize(body, OpenAiJson.Default.StreamChunk)?.Error?.Message is { } message)
                 return message;
         }
         catch (JsonException)

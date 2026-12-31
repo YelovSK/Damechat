@@ -40,7 +40,7 @@ public static class ModelProfileEndpoints
         {
             var defaultId = await GetDefaultIdAsync(db);
             var all = await db.ModelProfiles.OrderBy(p => p.Name).ToListAsync(ct);
-            return all.Select(profile => ToDto(profile, defaultId));
+            return all.ConvertAll(profile => ToDto(profile, defaultId));
         });
 
         profiles.MapPost("/", async (ModelProfileInput input, DamechatDatabase db) =>

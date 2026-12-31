@@ -12,7 +12,7 @@ public sealed class LoginTests : IDisposable
     {
         await using var server = Start("secret");
         using var http = server.CreateClient();
-        Assert.True((await http.GetFromJsonAsync<LoginDto>("/api/login"))!.IsRequired);
+        Assert.True((await http.GetFromJsonAsync<LoginDto>("/api/login", ApiTest.Json))!.IsRequired);
         foreach (var path in new[] { "chats", "settings", "characters/1/avatar", "replies/stream?id=1", "nonsense" })
             Assert.Equal(HttpStatusCode.Unauthorized, await GetStatusAsync(http, path));
 
@@ -32,7 +32,7 @@ public sealed class LoginTests : IDisposable
         await using var server = Start(null);
         using var http = server.CreateClient();
 
-        Assert.False((await http.GetFromJsonAsync<LoginDto>("/api/login"))!.IsRequired);
+        Assert.False((await http.GetFromJsonAsync<LoginDto>("/api/login", ApiTest.Json))!.IsRequired);
         Assert.Equal(HttpStatusCode.OK, await GetStatusAsync(http, "chats"));
     }
 
@@ -53,7 +53,7 @@ public sealed class LoginTests : IDisposable
         string cookie;
         await using (var server = Start("secret"))
         {
-            using var response = await server.CreateClient().PostAsJsonAsync("/api/login", new LoginInput("secret"));
+            using var response = await server.CreateClient().PostAsJsonAsync("/api/login", new LoginInput("secret"), ApiTest.Json);
             cookie = response.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
         }
 
@@ -102,7 +102,7 @@ public sealed class LoginTests : IDisposable
 
     private static async Task<HttpStatusCode> LogInAsync(HttpClient http, string password)
     {
-        using var response = await http.PostAsJsonAsync("/api/login", new LoginInput(password));
+        using var response = await http.PostAsJsonAsync("/api/login", new LoginInput(password), ApiTest.Json);
         return response.StatusCode;
     }
 }
