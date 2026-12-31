@@ -3,11 +3,12 @@ using Damechat.Core.Connections;
 using Damechat.Core.Prompts;
 using Damechat.Core.Usage;
 using Damechat.Server.Data;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Completions;
 
 /// <summary>The way to ask a model for anything, because it keeps track of what that costs.</summary>
-public sealed class MeteredCompletions(ICompletionClient client, IServiceScopeFactory scopes)
+public sealed class MeteredCompletions(ICompletionClient client, DamechatDatabase db)
 {
     /// <inheritdoc cref="ICompletionClient.StreamAsync"/>
     public async IAsyncEnumerable<CompletionChunk> StreamAsync(
@@ -31,20 +32,13 @@ public sealed class MeteredCompletions(ICompletionClient client, IServiceScopeFa
         }
     }
 
-    private async Task RecordAsync(string model, CompletionUsage usage)
+    private Task RecordAsync(string model, CompletionUsage usage) => db.UsageRecords.AddAsync(new UsageRecord
     {
-        // Its own context, because the caller's may hold changes that aren't ready to be saved.
-        await using var scope = scopes.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
-        db.UsageRecords.Add(new UsageRecord
-        {
-            Model = model,
-            PromptTokens = usage.PromptTokens,
-            CachedTokens = usage.CachedTokens,
-            CompletionTokens = usage.CompletionTokens,
-            ReasoningTokens = usage.ReasoningTokens,
-            Cost = usage.Cost,
-        });
-        await db.SaveChangesAsync();
-    }
+        Model = model,
+        PromptTokens = usage.PromptTokens,
+        CachedTokens = usage.CachedTokens,
+        CompletionTokens = usage.CompletionTokens,
+        ReasoningTokens = usage.ReasoningTokens,
+        Cost = usage.Cost,
+    });
 }

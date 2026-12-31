@@ -4,7 +4,7 @@ using Damechat.Core.Connections;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Connections;
 
@@ -36,69 +36,77 @@ public static class ModelProfileEndpoints
     {
         var profiles = api.MapGroup("/model-profiles");
 
-        profiles.MapGet("/", async (DamechatDbContext db, CancellationToken ct) =>
+        profiles.MapGet("/", async (DamechatDatabase db, CancellationToken ct) =>
         {
             var defaultId = await GetDefaultIdAsync(db);
-            var all = await db.ModelProfiles.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
+            var all = await db.ModelProfiles.OrderBy(p => p.Name).ToListAsync(ct);
             return all.Select(profile => ToDto(profile, defaultId));
         });
 
-        profiles.MapPost("/", async (ModelProfileInput input, DamechatDbContext db) =>
+        profiles.MapPost("/", async (ModelProfileInput input, DamechatDatabase db) =>
         {
-            var isFirst = !await db.ModelProfiles.AnyAsync();
-            var profile = new ModelProfile { Name = input.Name, Model = input.Model };
-            db.ModelProfiles.Add(profile);
-            var result = await SaveAsync(db, profile, input);
-            if (isFirst && result.IsSuccess(out var created, out _))
-            {
-                await MakeDefaultAsync(db, created.Id);
-                result = created with { IsDefault = true };
-            }
+            if (!ToProfile(input).IsSuccess(out var profile, out var error))
+                return error.ToHttp();
 
-            return result.ToHttp();
+            await using var transaction = await db.BeginTransactionAsync();
+            var isFirst = !await db.ModelProfiles.AnyAsync();
+            await db.ModelProfiles.AddAsync(profile);
+            if (isFirst)
+                await MakeDefaultAsync(db, profile.Id);
+
+            await transaction.CommitAsync();
+            return Results.Ok(ToDto(profile, await GetDefaultIdAsync(db)));
         });
 
-        profiles.MapPut("/{id:int}", async (int id, ModelProfileInput input, DamechatDbContext db) =>
-            await db.ModelProfiles.FindAsync(id) is { } profile
-                ? (await SaveAsync(db, profile, input)).ToHttp()
-                : NotFound.ToHttp());
+        profiles.MapPut("/{id:int}", async (int id, ModelProfileInput input, DamechatDatabase db) =>
+        {
+            if (!ToProfile(input, id).IsSuccess(out var profile, out var error))
+                return error.ToHttp();
 
-        profiles.MapPut("/{id:int}/default", async (int id, DamechatDbContext db) =>
+            return await db.ModelProfiles.UpdateAsync(profile) > 0
+                ? Results.Ok(ToDto(profile, await GetDefaultIdAsync(db)))
+                : NotFound.ToHttp();
+        });
+
+        profiles.MapPut("/{id:int}/default", async (int id, DamechatDatabase db) =>
         {
             await MakeDefaultAsync(db, id);
             return Results.NoContent();
         });
 
-        profiles.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
+        profiles.MapDelete("/{id:int}", async (int id, DamechatDatabase db) =>
             await db.ModelProfiles.Where(p => p.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
     }
 
     private static Result NotFound => Error.NotFound("Model profile");
 
-    private static async Task<Result<ModelProfileDto>> SaveAsync(DamechatDbContext db, ModelProfile profile, ModelProfileInput input)
+    private static Result<ModelProfile> ToProfile(ModelProfileInput input, int id = 0)
     {
         if (input.ExtraBody is { ValueKind: not JsonValueKind.Object })
             return Error.Invalid("The extra body has to be a JSON object.");
 
-        profile.Name = input.Name;
-        profile.ConnectionId = input.ConnectionId;
-        profile.Model = input.Model;
-        profile.ContextTokens = input.ContextTokens;
-        profile.MaxOutputTokens = input.MaxOutputTokens;
-        profile.Temperature = input.Temperature;
-        profile.TopP = input.TopP;
-        profile.ExtraBody = input.ExtraBody?.GetRawText();
-        if (profile.PromptTokenBudget <= 0)
-            return Error.Invalid("The reply would take up the whole context. Raise the context size or lower the output limit.");
+        var profile = new ModelProfile
+        {
+            Id = id,
+            Name = input.Name,
+            ConnectionId = input.ConnectionId,
+            Model = input.Model,
+            ContextTokens = input.ContextTokens,
+            MaxOutputTokens = input.MaxOutputTokens,
+            Temperature = input.Temperature,
+            TopP = input.TopP,
+            ExtraBody = input.ExtraBody?.GetRawText(),
+        };
 
-        await db.SaveChangesAsync();
-        return ToDto(profile, await GetDefaultIdAsync(db));
+        return profile.PromptTokenBudget > 0
+            ? profile
+            : Error.Invalid("The reply would take up the whole context. Raise the context size or lower the output limit.");
     }
 
-    private static Task MakeDefaultAsync(DamechatDbContext db, int id)
-        => db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultModelProfileId, id));
+    private static Task MakeDefaultAsync(DamechatDatabase db, int id)
+        => db.Settings.ExecuteUpdateAsync(set => set.Set(s => s.DefaultModelProfileId, id));
 
-    private static Task<int?> GetDefaultIdAsync(DamechatDbContext db)
+    private static Task<int?> GetDefaultIdAsync(DamechatDatabase db)
         => db.Settings.Select(s => s.DefaultModelProfileId).SingleAsync();
 
     private static ModelProfileDto ToDto(ModelProfile profile, int? defaultId) => new(

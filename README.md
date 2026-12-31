@@ -54,12 +54,7 @@ The client runs on port 4200 and forwards `/api` to the server. Run the tests wi
 
 `node dev/seed.mjs` fills the running server with made-up characters and chats.
 
-After changing an entity, add a migration from `server/` (the server applies it on start):
-
-```
-dotnet tool restore
-dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
-```
+After changing an entity, add a version with the schema change to `Migrations` in `server/Damechat.Server/Data/DatabaseSetup.cs`. The server applies it on start.
 
 ## Architecture
 
@@ -67,7 +62,7 @@ dotnet ef migrations add <Name> --project Damechat.Server -o Data/Migrations
 - `server/Damechat.Server`: everything that touches the outside.
   - `Features/`: one folder per feature, with its endpoints, DTOs and services. Plain create/read/update/delete talks to the database right in the endpoints; anything with rules has a service.
   - `Completions/`: the client for OpenAI-compatible APIs, behind `ICompletionClient`. Prompts go through `MeteredCompletions`, which logs what they cost.
-  - `Data/`: EF Core context and migrations.
+  - `Data/`: the database, how entities map to it, and migrations.
 - `server/Damechat.Tests`: unit tests for Core, and API tests that run the real server with only the model faked.
 - `client/src/app`:
   - `api/`: talks to the server.

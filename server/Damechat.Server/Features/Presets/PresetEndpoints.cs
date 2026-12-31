@@ -3,7 +3,7 @@ using Damechat.Core.Presets;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Presets;
 
@@ -29,28 +29,28 @@ public static class PresetEndpoints
     {
         var presets = api.MapGroup("/presets");
 
-        presets.MapGet("/", (DamechatDbContext db, CancellationToken ct) =>
+        presets.MapGet("/", (DamechatDatabase db, CancellationToken ct) =>
             ToDtos(db, db.Presets.OrderBy(p => p.Name)).ToListAsync(ct));
 
-        presets.MapPost("/", (PresetInput input, DamechatDbContext db) =>
+        presets.MapPost("/", async (PresetInput input, DamechatDatabase db) =>
         {
-            var preset = new Preset { Name = input.Name };
-            db.Presets.Add(preset);
-            return SaveAsync(db, preset, input);
+            var preset = ToPreset(input);
+            await db.Presets.AddAsync(preset);
+            return await GetAsync(db, preset.Id);
         });
 
-        presets.MapPut("/{id:int}", async (int id, PresetInput input, DamechatDbContext db) =>
-            await db.Presets.FindAsync(id) is { } preset
-                ? Results.Ok(await SaveAsync(db, preset, input))
+        presets.MapPut("/{id:int}", async (int id, PresetInput input, DamechatDatabase db) =>
+            await db.Presets.UpdateAsync(ToPreset(input, id)) > 0
+                ? Results.Ok(await GetAsync(db, id))
                 : NotFound.ToHttp());
 
-        presets.MapPut("/{id:int}/default", async (int id, DamechatDbContext db) =>
+        presets.MapPut("/{id:int}/default", async (int id, DamechatDatabase db) =>
         {
-            await db.Settings.ExecuteUpdateAsync(set => set.SetProperty(s => s.DefaultPresetId, id));
+            await db.Settings.ExecuteUpdateAsync(set => set.Set(s => s.DefaultPresetId, id));
             return Results.NoContent();
         });
 
-        presets.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
+        presets.MapDelete("/{id:int}", async (int id, DamechatDatabase db) =>
         {
             if (await db.Settings.AnyAsync(s => s.DefaultPresetId == id))
                 return IsDefault.ToHttp();
@@ -62,14 +62,20 @@ public static class PresetEndpoints
     private static Result NotFound => Error.NotFound("Preset");
     private static Result IsDefault => Error.Conflict("This is the default preset. Make another one the default first.");
 
-    private static async Task<PresetDto> SaveAsync(DamechatDbContext db, Preset preset, PresetInput input)
+    private static Preset ToPreset(PresetInput input, int id = 0) => new()
     {
-        db.Entry(preset).CurrentValues.SetValues(input);
-        await db.SaveChangesAsync();
-        return await ToDtos(db, db.Presets.Where(p => p.Id == preset.Id)).SingleAsync();
-    }
+        Id = id,
+        Name = input.Name,
+        Instructions = input.Instructions,
+        PostHistoryInstructions = input.PostHistoryInstructions,
+        ImpersonationInstructions = input.ImpersonationInstructions,
+        SummaryInstructions = input.SummaryInstructions,
+    };
 
-    private static IQueryable<PresetDto> ToDtos(DamechatDbContext db, IQueryable<Preset> presets)
+    private static Task<PresetDto> GetAsync(DamechatDatabase db, int id)
+        => ToDtos(db, db.Presets.Where(p => p.Id == id)).SingleAsync();
+
+    private static IQueryable<PresetDto> ToDtos(DamechatDatabase db, IQueryable<Preset> presets)
         => presets.Select(p => new PresetDto(
             p.Id,
             p.Name,

@@ -4,11 +4,11 @@ using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Chats;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Replies;
 
-public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, ConversationReader conversations, ProfilePicker picker, ChatService chats)
+public sealed class ReplyService(DamechatDatabase db, ReplyRunner runner, ConversationReader conversations, ProfilePicker picker, ChatService chats)
 {
     /// <summary>Creates a chat together with its first message. Returns its id.</summary>
     public async Task<Result<int>> StartChatAsync(StartChatInput input)
@@ -16,11 +16,11 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
         if (!(await picker.FindAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        await using var transaction = await db.BeginTransactionAsync();
         if (!(await chats.CreateAsync(input.CharacterId, input.Greeting, input.PersonaId, input.PresetId)).IsSuccess(out var branch, out error))
             return error;
 
-        var replies = await SaveRepliesAsync(branch, NewUserMessage(branch, input.Content), profiles);
+        var replies = await SaveMessageAsync(branch, await FindHeadAsync(branch), input.Content, profiles);
         await transaction.CommitAsync();
         Run(replies, profiles);
         return branch.ChatId;
@@ -29,38 +29,39 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
     /// <summary>Adds the user's message to the branch and starts one reply per profile.</summary>
     public async Task<Result<StartedReplies>> SendAsync(int branchId, SendInput input)
     {
-        if (await FindBranchAsync(branchId) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == branchId) is not { } branch)
             return BranchNotFound;
 
-        if (input.After is { } after && after != branch.HeadMessageId)
+        var head = await FindHeadAsync(branch);
+        if (input.After is { } after && after != head?.Id)
         {
-            if (await FindAlternateAsync(branch.HeadMessage, after) is not { } alternate)
+            head = await FindAlternateAsync(head, after);
+            if (head is null)
                 return Error.Conflict("The chat has changed in the meantime. Reload the page and try again.");
-
-            branch.HeadMessage = alternate;
         }
 
-        if (branch.HeadMessage?.Status == MessageStatus.Generating)
+        if (head?.Status == MessageStatus.Generating)
             return StillWriting;
 
         if (!(await picker.FindAsync(input.ModelProfileIds)).IsSuccess(out var profiles, out var error))
             return error;
 
-        return Run(await SaveRepliesAsync(branch, NewUserMessage(branch, input.Content), profiles), profiles);
+        return Run(await SaveMessageAsync(branch, head, input.Content, profiles), profiles);
     }
 
     /// <summary>Starts one more reply per profile to the user's latest message.</summary>
     public async Task<Result<StartedReplies>> ReplyAsync(int branchId, ReplyInput input)
     {
-        if (await FindBranchAsync(branchId) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == branchId) is not { } branch)
             return BranchNotFound;
 
-        if (branch.HeadMessage?.Status == MessageStatus.Generating)
+        var head = await FindHeadAsync(branch);
+        if (head?.Status == MessageStatus.Generating)
             return StillWriting;
 
-        var target = branch.HeadMessage is { Role: MessageRole.Assistant, ParentId: { } parentId }
-            ? await db.Messages.FindAsync(parentId)
-            : branch.HeadMessage;
+        var target = head is { Role: MessageRole.Assistant, ParentId: { } parentId }
+            ? await db.Messages.SingleAsync(m => m.Id == parentId)
+            : head;
 
         if (target is not { Role: MessageRole.User })
             return Error.Invalid("There is no message to reply to yet.");
@@ -80,7 +81,7 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
     /// <summary>What the model would be sent if it replied to the branch as it is now.</summary>
     public async Task<Result<Prompt>> PreviewPromptAsync(int branchId, int? profileId, CancellationToken ct)
     {
-        if (await db.Branches.FindAsync([branchId], ct) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == branchId, ct) is not { } branch)
             return BranchNotFound;
 
         if (!(await picker.FindAsync(profileId is { } id ? [id] : [])).IsSuccess(out var profiles, out var error))
@@ -94,8 +95,8 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
 
     private static Error StillWriting => Error.Conflict("The latest reply is still being written.");
 
-    private Task<Branch?> FindBranchAsync(int id)
-        => db.Branches.Include(b => b.Chat).Include(b => b.HeadMessage).SingleOrDefaultAsync(b => b.Id == id);
+    private async Task<Message?> FindHeadAsync(Branch branch)
+        => branch.HeadMessageId is { } id ? await db.Messages.SingleAsync(m => m.Id == id) : null;
 
     private async Task<Message?> FindAlternateAsync(Message? reply, int id)
         => reply is { Role: MessageRole.Assistant }
@@ -103,32 +104,38 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
                 m.Id == id && m.ChatId == reply.ChatId && m.ParentId == reply.ParentId && m.Role == MessageRole.Assistant)
             : null;
 
-    /// <summary>The user's next message in the branch, which it also names if it has no name yet.</summary>
-    private static Message NewUserMessage(Branch branch, string content)
+    /// <summary>Saves the user's next message with one empty reply per profile. Also names the chat and the branch if they have no name yet.</summary>
+    private async Task<List<Message>> SaveMessageAsync(Branch branch, Message? head, string content, List<ModelProfile> profiles)
     {
         var message = new Message
         {
             ChatId = branch.ChatId,
-            Parent = branch.HeadMessage,
-            Position = (branch.HeadMessage?.Position ?? 0) + 1,
+            ParentId = head?.Id,
+            Position = (head?.Position ?? 0) + 1,
             Role = MessageRole.User,
             Content = content.Trim(),
         };
 
+        await using var transaction = await db.BeginTransactionAsync();
+        await db.Messages.AddAsync(message);
+
         var title = ChatTitle.FromMessage(message.Content);
-        branch.Name ??= title;
-        branch.Chat!.Title ??= title;
-        return message;
+        await db.Branches.Where(b => b.Id == branch.Id && b.Name == null).ExecuteUpdateAsync(set => set.Set(b => b.Name, title));
+        await db.Chats.Where(c => c.Id == branch.ChatId && c.Title == null).ExecuteUpdateAsync(set => set.Set(c => c.Title, title));
+
+        var replies = await SaveRepliesAsync(branch, message, profiles);
+        await transaction.CommitAsync();
+        return replies;
     }
 
-    /// <summary>Saves one empty reply per profile.</summary>
+    /// <summary>Saves one empty reply per profile and moves the branch to the first.</summary>
     private async Task<List<Message>> SaveRepliesAsync(Branch branch, Message target, List<ModelProfile> profiles)
     {
         var replies = profiles
             .Select(profile => new Message
             {
                 ChatId = branch.ChatId,
-                Parent = target,
+                ParentId = target.Id,
                 Position = target.Position + 1,
                 Role = MessageRole.Assistant,
                 Status = MessageStatus.Generating,
@@ -136,10 +143,14 @@ public sealed class ReplyService(DamechatDbContext db, ReplyRunner runner, Conve
             })
             .ToList();
 
-        db.Messages.AddRange(replies);
-        branch.HeadMessage = replies[0];
-        branch.UpdatedAt = branch.Chat!.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
+        await using var transaction = await db.BeginTransactionAsync();
+        await db.Messages.AddRangeAsync(replies);
+
+        var now = DateTime.UtcNow;
+        var head = replies[0].Id;
+        await db.Branches.Where(b => b.Id == branch.Id).ExecuteUpdateAsync(set => set.Set(b => b.HeadMessageId, head).Set(b => b.UpdatedAt, now));
+        await db.Chats.Where(c => c.Id == branch.ChatId).ExecuteUpdateAsync(set => set.Set(c => c.UpdatedAt, now));
+        await transaction.CommitAsync();
         return replies;
     }
 

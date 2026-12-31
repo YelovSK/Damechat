@@ -1,8 +1,7 @@
 using System.Net;
 using Damechat.Core.Usage;
-using Damechat.Server.Data;
 using Damechat.Server.Features.Usage;
-using Microsoft.Extensions.DependencyInjection;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Tests.Api;
 
@@ -37,9 +36,6 @@ public class UsageTests : ApiTest
 
     private async Task AddAsync(DateTime at)
     {
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
-        db.UsageRecords.Add(new UsageRecord { CreatedAt = at, Model = "a", PromptTokens = 1, CompletionTokens = 1 });
-        await db.SaveChangesAsync();
+        await Database.UsageRecords.AddAsync(new UsageRecord { CreatedAt = at, Model = "a", PromptTokens = 1, CompletionTokens = 1 });
     }
 }

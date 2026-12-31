@@ -5,7 +5,7 @@ using Damechat.Core.Prompts;
 using Damechat.Core.Results;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Replies;
 
@@ -13,21 +13,21 @@ namespace Damechat.Server.Features.Replies;
 public sealed record ImpersonationEvent(string Text = "", string? Error = null);
 
 /// <summary>Writes the user's next message for them. Nothing is saved, so it only runs while someone is listening.</summary>
-public sealed class Impersonator(DamechatDbContext db, ConversationReader conversations, ProfilePicker picker, MeteredCompletions completions)
+public sealed class Impersonator(DamechatDatabase db, ConversationReader conversations, ProfilePicker picker, MeteredCompletions completions)
 {
     public async Task<Result<IAsyncEnumerable<ImpersonationEvent>>> StartAsync(int branchId, ImpersonationInput input, CancellationToken ct)
     {
-        if (await db.Branches.Include(b => b.HeadMessage).SingleOrDefaultAsync(b => b.Id == branchId, ct) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == branchId, ct) is not { } branch)
             return Error.NotFound("Branch");
 
-        if (branch.HeadMessage?.Status == MessageStatus.Generating)
+        if (branch.HeadMessageId is { } head && await db.Messages.AnyAsync(m => m.Id == head && m.Status == MessageStatus.Generating, ct))
             return Error.Conflict("The latest reply is still being written.");
 
         if (!(await picker.FindAsync(input.ModelProfileId is { } id ? [id] : [])).IsSuccess(out var profiles, out var error))
             return error;
 
         var profile = profiles[0];
-        await db.Entry(profile).Reference(p => p.Connection).LoadAsync(ct);
+        profile.Connection = await db.Connections.SingleAsync(c => c.Id == profile.ConnectionId, ct);
         var conversation = await conversations.ReadAsync(branch.ChatId, branch.HeadMessageId, ct);
         return new(WriteAsync(profile, conversation.BuildImpersonationPrompt(profile, input.Directions), ct));
     }

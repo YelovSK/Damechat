@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <PackageReference Include="SQLite.Framework.Bundled" Version="7.3.0" />
+    <PackageReference Include="SQLite.Framework.SourceGenerator" Version="7.3.0" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

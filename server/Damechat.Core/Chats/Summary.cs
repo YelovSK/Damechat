@@ -8,7 +8,6 @@ public sealed class Summary
 {
     public int Id { get; init; }
     public int MessageId { get; init; }
-    public Message? Message { get; init; }
     public required string Content { get; set; }
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 }

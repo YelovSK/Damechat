@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Damechat.Core.Chats;
 
 /// <summary>
@@ -7,19 +9,22 @@ namespace Damechat.Core.Chats;
 public sealed class Branch
 {
     public int Id { get; init; }
-    public int ChatId { get; init; }
-    public Chat? Chat { get; init; }
+    public int ChatId { get; set; }
 
     /// <summary>Null until the user names the branch or sends the first message in it.</summary>
     public string? Name { get; set; }
 
     /// <summary>Null while the branch has no messages.</summary>
     public int? HeadMessageId { get; set; }
-    public Message? HeadMessage { get; set; }
+
+    [NotMapped]
+    public Message? HeadMessage { get; init; }
 
     /// <summary>The branch this one was split off, or null for the original one.</summary>
     public int? ParentBranchId { get; set; }
-    public Branch? ParentBranch { get; set; }
+
+    [NotMapped]
+    public Branch? ParentBranch { get; init; }
 
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

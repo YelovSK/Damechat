@@ -1,10 +1,8 @@
 using System.Net;
 using Damechat.Core.Chats;
-using Damechat.Server.Data;
 using Damechat.Server.Features.Chats;
 using Damechat.Server.Features.Replies;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Tests.Api;
 
@@ -218,15 +216,18 @@ public class BranchTests : ApiTest
         const int length = 3_000;
         var chat = await CreateChatAsync();
         var main = chat.Branches[0].Id;
-        using (var scope = Services.CreateScope())
+        await using (var transaction = await Database.BeginTransactionAsync())
         {
-            var db = scope.ServiceProvider.GetRequiredService<DamechatDbContext>();
-            Message? last = null;
+            int? last = null;
             for (var i = 0; i < length; i++)
-                db.Messages.Add(last = new Message { ChatId = chat.Id, Role = MessageRole.User, Content = $"{i}", Parent = last, Position = i + 1 });
+            {
+                var message = new Message { ChatId = chat.Id, Role = MessageRole.User, Content = $"{i}", ParentId = last, Position = i + 1 };
+                await Database.Messages.AddAsync(message);
+                last = message.Id;
+            }
 
-            (await db.Branches.SingleAsync()).HeadMessage = last;
-            await db.SaveChangesAsync();
+            await Database.Branches.ExecuteUpdateAsync(set => set.Set(b => b.HeadMessageId, last));
+            await transaction.CommitAsync();
         }
 
         Assert.Equal(Enumerable.Range(0, length).Select(i => $"{i}"), (await GetMessagesAsync(main)).Select(m => m.Content));
@@ -234,9 +235,5 @@ public class BranchTests : ApiTest
         Assert.Equal(0, await CountMessagesAsync());
     }
 
-    private async Task<int> CountMessagesAsync()
-    {
-        using var scope = Services.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<DamechatDbContext>().Messages.CountAsync();
-    }
+    private Task<int> CountMessagesAsync() => Database.Messages.CountAsync();
 }

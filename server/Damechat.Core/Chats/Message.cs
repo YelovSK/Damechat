@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Damechat.Core.Chats;
 
 public enum MessageRole
@@ -18,9 +20,10 @@ public enum MessageStatus
 public sealed class Message
 {
     public int Id { get; init; }
-    public int ChatId { get; init; }
-    public Chat? Chat { get; init; }
-    public int? ParentId { get; init; }
+    public int ChatId { get; set; }
+    public int? ParentId { get; set; }
+
+    [NotMapped]
     public Message? Parent { get; init; }
 
     /// <summary>Counts from 1 at the start of the chat, so it is also the length of the path that ends here.</summary>

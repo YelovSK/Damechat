@@ -2,27 +2,30 @@ using Damechat.Core.Chats;
 using Damechat.Core.Prompts;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Chats;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Replies;
 
-public sealed class ConversationReader(DamechatDbContext db)
+public sealed class ConversationReader(DamechatDatabase db)
 {
     /// <summary>The conversation up to and including <paramref name="messageId"/>, or an empty one for null.</summary>
     public async Task<Conversation> ReadAsync(int chatId, int? messageId, CancellationToken ct)
     {
-        var settings = await db.Settings.AsNoTracking().Include(s => s.DefaultPreset).SingleAsync(ct);
-        var chat = await db.Chats
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Include(c => c.Persona)
-            .Include(c => c.Preset)
-            .Include(c => c.Character!.Lorebooks).ThenInclude(b => b.Entries)
-            .SingleAsync(c => c.Id == chatId, ct);
+        var settings = await db.Settings.SingleAsync(ct);
+        var chat = await db.Chats.SingleAsync(c => c.Id == chatId, ct);
+        var presetId = chat.PresetId ?? settings.DefaultPresetId;
+        var preset = await db.Presets.SingleAsync(p => p.Id == presetId, ct);
+        var character = await db.Characters.SingleAsync(c => c.Id == chat.CharacterId, ct);
+        var persona = chat.PersonaId is { } personaId ? await db.Personas.SingleAsync(p => p.Id == personaId, ct) : null;
+        var lore = await (
+            from link in db.CharacterLorebooks
+            where link.CharacterId == chat.CharacterId
+            join entry in db.LoreEntries on link.LorebookId equals entry.LorebookId
+            orderby entry.LorebookId, entry.Id
+            select entry).ToListAsync(ct);
 
         var path = (await db.LoadTreeAsync(chatId, ct)).PathTo(messageId);
         var summary = await db.Summaries
-            .AsNoTracking()
             .OnMessages(path)
             .OrderByDescending(s => s.MessageId)
             .FirstOrDefaultAsync(ct);
@@ -32,14 +35,11 @@ public sealed class ConversationReader(DamechatDbContext db)
             .WithIds(unsummarized)
             .Where(m => m.Content != "")
             .OrderBy(m => m.Id)
-            .Select(m => new { m.Id, m.Role, m.Content })
+            .Select(m => new ConversationMessage(
+                m.Id,
+                new PromptMessage(m.Role == MessageRole.User ? PromptRole.User : PromptRole.Assistant, m.Content)))
             .ToListAsync(ct);
 
-        return new Conversation(settings, chat.Preset ?? settings.DefaultPreset!, chat.Character!, chat.Persona, summary?.Content,
-        [
-            .. messages.Select(m => new ConversationMessage(
-                m.Id,
-                new PromptMessage(m.Role == MessageRole.User ? PromptRole.User : PromptRole.Assistant, m.Content))),
-        ]);
+        return new Conversation(settings, preset, character, persona, lore, summary?.Content, messages);
     }
 }

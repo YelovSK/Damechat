@@ -1,5 +1,6 @@
 using Damechat.Server.Data;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Usage;
 
@@ -19,20 +20,24 @@ public static class UsageEndpoints
     public static void MapUsage(this IEndpointRouteBuilder api)
     {
         // Only the browser knows when the user's days begin, so it sends its offset from UTC in minutes.
-        api.MapGet("/usage", (int utcOffset, DateOnly? from, DamechatDbContext db, CancellationToken ct) =>
-            db.UsageRecords
-                .Select(u => new { Date = DateOnly.FromDateTime(u.CreatedAt.AddMinutes(utcOffset)), Usage = u })
-                .Where(u => from == null || u.Date >= from)
-                .GroupBy(u => new { u.Date, u.Usage.Model })
+        api.MapGet("/usage", (int utcOffset, DateOnly? from, DamechatDatabase db, CancellationToken ct) =>
+        {
+            var start = from?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddMinutes(-utcOffset);
+            var offset = $"{utcOffset} minutes";
+            // Both dates are text to SQLite, which is why the casts through object are fine.
+            return db.UsageRecords
+                .Where(u => start == null || u.CreatedAt >= start)
+                .GroupBy(u => new { Date = SQLiteDateFunctions.Date((string)(object)u.CreatedAt, offset), u.Model })
                 .Select(day => new DailyUsage(
-                    day.Key.Date,
+                    (DateOnly)(object)day.Key.Date,
                     day.Key.Model,
                     day.Count(),
-                    day.Sum(u => (long)u.Usage.PromptTokens),
-                    day.Sum(u => (long)(u.Usage.CachedTokens ?? 0)),
-                    day.Sum(u => (long)u.Usage.CompletionTokens),
-                    day.Sum(u => (long)(u.Usage.ReasoningTokens ?? 0)),
-                    day.Sum(u => u.Usage.Cost ?? 0)))
-                .ToListAsync(ct));
+                    day.Sum(u => (long)u.PromptTokens),
+                    day.Sum(u => (long)(u.CachedTokens ?? 0)),
+                    day.Sum(u => (long)u.CompletionTokens),
+                    day.Sum(u => (long)(u.ReasoningTokens ?? 0)),
+                    day.Sum(u => u.Cost ?? 0)))
+                .ToListAsync(ct);
+        });
     }
 }

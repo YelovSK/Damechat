@@ -2,13 +2,12 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Damechat.Server.Completions;
+using Damechat.Server.Data;
 using Damechat.Server.Features.Characters;
 using Damechat.Server.Features.Chats;
 using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Replies;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Damechat.Tests.Api;
@@ -22,31 +21,25 @@ public abstract class ApiTest : IAsyncLifetime
     };
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"damechat-{Guid.NewGuid():N}");
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly TestServer _server;
 
     protected ApiTest()
     {
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host
-            .UseSetting("DatabasePath", DatabasePath)
-            .ConfigureTestServices(services => services.AddSingleton<ICompletionClient>(Model)));
-        Http = _factory.CreateClient();
+        _server = new TestServer(_folder, host => host.ConfigureTestServices(services => services.AddSingleton<ICompletionClient>(Model)));
+        Http = _server.CreateClient();
     }
 
     protected FakeCompletionClient Model { get; } = new();
     protected HttpClient Http { get; }
-    protected IServiceProvider Services => _factory.Services;
+    protected IServiceProvider Services => _server.Services;
+    protected DamechatDatabase Database => Services.GetRequiredService<DamechatDatabase>();
     protected string[] AvatarFiles => Directory.GetFiles(Path.Combine(_folder, "avatars"));
-
-    private string DatabasePath => Path.Combine(_folder, "damechat.db");
 
     public virtual Task InitializeAsync() => Task.CompletedTask;
 
     public async Task DisposeAsync()
     {
-        await _factory.DisposeAsync();
-        using (var connection = new SqliteConnection($"Data Source={DatabasePath}"))
-            SqliteConnection.ClearPool(connection);
-
+        await _server.DisposeAsync();
         Directory.Delete(_folder, recursive: true);
     }
 

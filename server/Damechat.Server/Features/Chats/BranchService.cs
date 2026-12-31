@@ -2,11 +2,11 @@ using Damechat.Core.Chats;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Features.Replies;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Chats;
 
-public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
+public sealed class BranchService(DamechatDatabase db, ReplyRunner replies)
 {
     /// <summary>
     /// Leaves out what the path to <paramref name="after"/> has in common with the branch. Leaves out nothing if that
@@ -14,7 +14,7 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
     /// </summary>
     public async Task<Result<BranchHistory>> GetHistoryAsync(int id, int? after, CancellationToken ct)
     {
-        if (await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id, ct) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == id, ct) is not { } branch)
             return NotFound;
 
         var tree = await db.LoadTreeAsync(branch.ChatId, ct);
@@ -24,7 +24,7 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
 
         // Children are always created after their parent, so along a path id order is path order.
         var newIds = path.Where(messageId => shared is null || messageId > shared).ToList();
-        var messages = await db.Messages.AsNoTracking().WithIds(newIds).OrderBy(m => m.Id).ToListAsync(ct);
+        var messages = await db.Messages.WithIds(newIds).OrderBy(m => m.Id).ToListAsync(ct);
         var summaries = await db.Summaries
             .OnMessages(path)
             .OrderBy(s => s.MessageId)
@@ -50,20 +50,19 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
             Name = string.IsNullOrWhiteSpace(input.Name) ? null : input.Name,
         };
 
-        db.Branches.Add(branch);
-        await db.SaveChangesAsync();
+        await db.Branches.AddAsync(branch);
         return branch.Id;
     }
 
     public async Task<Result> RenameAsync(int id, string name)
-        => await db.Branches.Where(b => b.Id == id).ExecuteUpdateAsync(set => set.SetProperty(b => b.Name, name)) > 0
+        => await db.Branches.Where(b => b.Id == id).ExecuteUpdateAsync(set => set.Set(b => b.Name, name)) > 0
             ? new Ok()
             : NotFound;
 
     /// <summary>Switches the latest reply to one of its alternates.</summary>
     public async Task<Result> SwipeAsync(int id, int messageId)
     {
-        if (await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
             return NotFound;
 
         var tree = await db.LoadTreeAsync(branch.ChatId);
@@ -77,14 +76,14 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
         // Clients don't wait for this before they send the next message. If that got here first, there is nothing left to switch.
         await db.Branches
             .Where(b => b.Id == id && alternates.Contains(b.HeadMessageId!.Value))
-            .ExecuteUpdateAsync(set => set.SetProperty(b => b.HeadMessageId, messageId));
+            .ExecuteUpdateAsync(set => set.Set(b => b.HeadMessageId, messageId));
         return new Ok();
     }
 
     /// <summary>Deletes the branch and the messages that only it was using. Its own branches move up to its parent.</summary>
     public async Task<Result> DeleteAsync(int id)
     {
-        if (await db.Branches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
             return NotFound;
 
         var remainingHeads = await db.Branches
@@ -98,10 +97,10 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
         var unused = (await db.LoadTreeAsync(branch.ChatId)).Unreachable(remainingHeads);
         await replies.StopAsync(unused);
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        await using var transaction = await db.BeginTransactionAsync();
         await db.Branches
             .Where(b => b.ParentBranchId == id)
-            .ExecuteUpdateAsync(set => set.SetProperty(b => b.ParentBranchId, branch.ParentBranchId));
+            .ExecuteUpdateAsync(set => set.Set(b => b.ParentBranchId, branch.ParentBranchId));
         await db.Branches.Where(b => b.Id == id).ExecuteDeleteAsync();
         await db.Messages.WithIds(unused).ExecuteDeleteAsync();
         await transaction.CommitAsync();
@@ -114,7 +113,7 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
     /// </summary>
     public async Task<Result> DeleteMessageAsync(int id, int messageId)
     {
-        if (await db.Branches.FindAsync(id) is not { } branch)
+        if (await db.Branches.SingleOrDefaultAsync(b => b.Id == id) is not { } branch)
             return NotFound;
 
         var tree = await db.LoadTreeAsync(branch.ChatId);
@@ -128,14 +127,14 @@ public sealed class BranchService(DamechatDbContext db, ReplyRunner replies)
 
         await replies.StopAsync(doomed);
 
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        await using var transaction = await db.BeginTransactionAsync();
         if (branch.HeadMessageId is { } ownHead && doomed.Contains(ownHead))
         {
             var alternates = tree.AlternatesOf(messageId);
             var index = alternates.IndexOf(messageId);
             alternates.RemoveAt(index);
-            branch.HeadMessageId = alternates.Count > 0 ? alternates[Math.Min(index, alternates.Count - 1)] : tree.ParentOf(messageId);
-            await db.SaveChangesAsync();
+            var newHead = alternates.Count > 0 ? alternates[Math.Min(index, alternates.Count - 1)] : tree.ParentOf(messageId);
+            await db.Branches.Where(b => b.Id == id).ExecuteUpdateAsync(set => set.Set(b => b.HeadMessageId, newHead));
         }
 
         await db.Messages.WithIds(doomed).ExecuteDeleteAsync();

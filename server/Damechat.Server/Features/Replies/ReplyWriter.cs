@@ -2,14 +2,15 @@ using System.Diagnostics;
 using Damechat.Core.Chats;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
+using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Summaries;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Replies;
 
 /// <summary>Writes one reply from start to finish and saves how it went.</summary>
 public sealed class ReplyWriter(
-    DamechatDbContext db,
+    DamechatDatabase db,
     ConversationReader conversations,
     MeteredCompletions completions,
     SummaryQueue summaries,
@@ -43,7 +44,7 @@ public sealed class ReplyWriter(
         var text = reply.Text;
         message.Content = text.Content.Trim();
         generation.Reasoning = text.Reasoning.Length > 0 ? text.Reasoning.Trim() : null;
-        await db.SaveChangesAsync();
+        await db.Messages.UpdateAsync(message);
 
         if (message.Status == MessageStatus.Complete)
             summaries.Enqueue(new SummaryRequest(message.ChatId, message.Id, reply.ProfileId));
@@ -51,7 +52,7 @@ public sealed class ReplyWriter(
 
     private async Task StreamAsync(LiveReply reply, Message message)
     {
-        var profile = await db.ModelProfiles.AsNoTracking().Include(p => p.Connection).SingleAsync(p => p.Id == reply.ProfileId, reply.Stopping);
+        var profile = await db.LoadProfileAsync(reply.ProfileId, reply.Stopping);
         var conversation = await conversations.ReadAsync(message.ChatId, message.ParentId, reply.Stopping);
 
         var prompt = conversation.BuildPrompt(profile);

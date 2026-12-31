@@ -10,7 +10,7 @@ public abstract class Avatar
 
 public sealed class CharacterAvatar : Avatar
 {
-    public int CharacterId { get; init; }
+    public int CharacterId { get; set; }
 }
 
 public sealed class PersonaAvatar : Avatar

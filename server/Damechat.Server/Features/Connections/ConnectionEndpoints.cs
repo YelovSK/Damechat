@@ -4,7 +4,7 @@ using Damechat.Core.Results;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Connections;
 
@@ -19,37 +19,36 @@ public static class ConnectionEndpoints
     {
         var connections = api.MapGroup("/connections");
 
-        connections.MapGet("/", (DamechatDbContext db, CancellationToken ct) =>
+        connections.MapGet("/", (DamechatDatabase db, CancellationToken ct) =>
             db.Connections
                 .OrderBy(c => c.Name)
                 .Select(c => new ConnectionDto(c.Id, c.Name, c.BaseUrl, c.ApiKey != ""))
                 .ToListAsync(ct));
 
-        connections.MapPost("/", async (ConnectionInput input, DamechatDbContext db) =>
+        connections.MapPost("/", async (ConnectionInput input, DamechatDatabase db) =>
         {
             var connection = new Connection { Name = input.Name, BaseUrl = input.BaseUrl, ApiKey = input.ApiKey ?? "" };
-            db.Connections.Add(connection);
-            await db.SaveChangesAsync();
+            await db.Connections.AddAsync(connection);
             return ToDto(connection);
         });
 
-        connections.MapPut("/{id:int}", async (int id, ConnectionInput input, DamechatDbContext db) =>
+        connections.MapPut("/{id:int}", async (int id, ConnectionInput input, DamechatDatabase db) =>
         {
-            if (await db.Connections.FindAsync(id) is not { } connection)
+            if (await db.Connections.SingleOrDefaultAsync(c => c.Id == id) is not { } connection)
                 return NotFound.ToHttp();
 
             connection.Name = input.Name;
             connection.BaseUrl = input.BaseUrl;
             connection.ApiKey = input.ApiKey ?? connection.ApiKey;
-            await db.SaveChangesAsync();
+            await db.Connections.UpdateAsync(connection);
             return Results.Ok(ToDto(connection));
         });
 
-        connections.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
+        connections.MapDelete("/{id:int}", async (int id, DamechatDatabase db) =>
             await db.Connections.Where(c => c.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
 
-        connections.MapGet("/{id:int}/models", async (int id, DamechatDbContext db, ICompletionClient client, CancellationToken ct) =>
-            await db.Connections.FindAsync([id], ct) is { } connection
+        connections.MapGet("/{id:int}/models", async (int id, DamechatDatabase db, ICompletionClient client, CancellationToken ct) =>
+            await db.Connections.SingleOrDefaultAsync(c => c.Id == id, ct) is { } connection
                 ? (await client.ListModelsAsync(connection, ct)).ToHttp()
                 : NotFound.ToHttp());
     }

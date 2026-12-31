@@ -1,19 +1,15 @@
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.Data.Sqlite;
+using SQLite.Framework.Enums;
+using SQLite.Framework.Exceptions;
 
 namespace Damechat.Server.Http;
 
 /// <summary>Lets the database be the one place that checks references, instead of querying for each before every write.</summary>
 public sealed class ForeignKeyExceptionHandler : IExceptionHandler
 {
-    private const int ForeignKeyViolation = 787;
-
-    // What a RESTRICT foreign key raises.
-    private const int TriggerViolation = 1811;
-
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
     {
-        if (exception.GetBaseException() is not SqliteException { SqliteExtendedErrorCode: ForeignKeyViolation or TriggerViolation })
+        if (exception.GetBaseException() is not SQLiteException { Result: SQLiteResult.Constraint, Message: "FOREIGN KEY constraint failed" })
             return false;
 
         await Results

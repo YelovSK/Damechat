@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using Damechat.Core.Settings;
 using Damechat.Server.Data;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Settings;
 
@@ -16,19 +15,16 @@ public static class SettingsEndpoints
     {
         var settings = api.MapGroup("/settings");
 
-        settings.MapGet("/", async (DamechatDbContext db, CancellationToken ct) => ToDto(await db.Settings.SingleAsync(ct)));
+        settings.MapGet("/", (DamechatDatabase db, CancellationToken ct) =>
+            db.Settings.Select(s => new SettingsDto(s.LoreScanMessages, s.SummaryThresholdTokens, s.SummaryModelProfileId)).SingleAsync(ct));
 
-        settings.MapPut("/", async (SettingsDto input, DamechatDbContext db) =>
+        settings.MapPut("/", async (SettingsDto input, DamechatDatabase db) =>
         {
-            var current = await db.Settings.SingleAsync();
-            db.Entry(current).CurrentValues.SetValues(input);
-            await db.SaveChangesAsync();
-            return ToDto(current);
+            await db.Settings.ExecuteUpdateAsync(set => set
+                .Set(s => s.LoreScanMessages, input.LoreScanMessages)
+                .Set(s => s.SummaryThresholdTokens, input.SummaryThresholdTokens)
+                .Set(s => s.SummaryModelProfileId, input.SummaryModelProfileId));
+            return input;
         });
     }
-
-    private static SettingsDto ToDto(AppSettings settings) => new(
-        settings.LoreScanMessages,
-        settings.SummaryThresholdTokens,
-        settings.SummaryModelProfileId);
 }

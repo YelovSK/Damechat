@@ -1,11 +1,11 @@
 using Damechat.Core.Connections;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Replies;
 
-public sealed class ProfilePicker(DamechatDbContext db)
+public sealed class ProfilePicker(DamechatDatabase db)
 {
     /// <summary>The profiles in the given order, repeats included, or the default one if none are given.</summary>
     public async Task<Result<List<ModelProfile>>> FindAsync(List<int> ids)

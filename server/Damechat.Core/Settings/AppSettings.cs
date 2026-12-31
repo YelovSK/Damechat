@@ -1,5 +1,3 @@
-using Damechat.Core.Presets;
-
 namespace Damechat.Core.Settings;
 
 /// <summary>A single row, created on first start.</summary>
@@ -17,7 +15,6 @@ public sealed class AppSettings
 
     /// <summary>For chats that haven't picked a preset.</summary>
     public int DefaultPresetId { get; set; }
-    public Preset? DefaultPreset { get; init; }
 
     public int? DefaultModelProfileId { get; set; }
 

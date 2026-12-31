@@ -1,5 +1,6 @@
 using Damechat.Core.Characters;
 using Damechat.Core.Connections;
+using Damechat.Core.Lore;
 using Damechat.Core.Personas;
 using Damechat.Core.Presets;
 using Damechat.Core.Prompts;
@@ -14,6 +15,7 @@ public sealed record Conversation(
     Preset Preset,
     Character Character,
     Persona? Persona,
+    IReadOnlyList<LoreEntry> Lore,
     string? Summary,
     IReadOnlyList<ConversationMessage> History)
 {
@@ -30,7 +32,7 @@ public sealed record Conversation(
         Preset = Preset,
         Character = Character,
         Persona = Persona,
-        Lore = [.. Character.Lorebooks.SelectMany(lorebook => lorebook.Entries)],
+        Lore = Lore,
         Summary = Summary,
         History = PromptHistory,
         TokenBudget = profile.PromptTokenBudget,

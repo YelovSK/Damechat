@@ -3,8 +3,9 @@ using Damechat.Core.Chats;
 using Damechat.Core.Prompts;
 using Damechat.Server.Completions;
 using Damechat.Server.Data;
+using Damechat.Server.Features.Connections;
 using Damechat.Server.Features.Replies;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Summaries;
 
@@ -33,7 +34,7 @@ public sealed class SummaryWorker(SummaryQueue queue, IServiceScopeFactory scope
 
     private static async Task SummarizeAsync(IServiceProvider services, SummaryRequest request, CancellationToken ct)
     {
-        var db = services.GetRequiredService<DamechatDbContext>();
+        var db = services.GetRequiredService<DamechatDatabase>();
         if (!await db.Messages.AnyAsync(m => m.Id == request.MessageId, ct))
             return;
 
@@ -54,7 +55,7 @@ public sealed class SummaryWorker(SummaryQueue queue, IServiceScopeFactory scope
             history.Take(count));
 
         var profileId = conversation.Settings.SummaryModelProfileId ?? request.ProfileId;
-        var profile = await db.ModelProfiles.AsNoTracking().Include(p => p.Connection).SingleAsync(p => p.Id == profileId, ct);
+        var profile = await db.LoadProfileAsync(profileId, ct);
 
         var text = new StringBuilder();
         await foreach (var chunk in services.GetRequiredService<MeteredCompletions>().StreamAsync(profile, prompt, ct))
@@ -64,7 +65,6 @@ public sealed class SummaryWorker(SummaryQueue queue, IServiceScopeFactory scope
         if (content.Length == 0)
             throw new CompletionException("The model returned an empty summary.");
 
-        db.Summaries.Add(new Summary { MessageId = conversation.History[count - 1].Id, Content = content });
-        await db.SaveChangesAsync(ct);
+        await db.Summaries.AddAsync(new Summary { MessageId = conversation.History[count - 1].Id, Content = content }, ct);
     }
 }

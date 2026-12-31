@@ -1,4 +1,4 @@
-using Damechat.Core.Avatars;
+using System.ComponentModel.DataAnnotations.Schema;
 using Damechat.Core.Lore;
 
 namespace Damechat.Core.Characters;
@@ -32,6 +32,6 @@ public sealed class Character
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-    public CharacterAvatar? Avatar { get; set; }
-    public List<Lorebook> Lorebooks { get; set; } = [];
+    [NotMapped]
+    public List<Lorebook> Lorebooks { get; init; } = [];
 }

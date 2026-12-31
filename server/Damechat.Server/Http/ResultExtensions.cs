@@ -26,7 +26,7 @@ public static class ResultExtensions
         Error error => error.ToHttp(),
     };
 
-    private static IResult ToHttp(this Error error) => Results.Problem(error.Message, statusCode: error.Kind switch
+    public static IResult ToHttp(this Error error) => Results.Problem(error.Message, statusCode: error.Kind switch
     {
         ErrorKind.NotFound => StatusCodes.Status404NotFound,
         ErrorKind.Invalid => StatusCodes.Status400BadRequest,

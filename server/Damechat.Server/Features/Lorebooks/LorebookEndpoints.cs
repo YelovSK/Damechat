@@ -3,7 +3,7 @@ using Damechat.Core.Lore;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
 using Damechat.Server.Http;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.Lorebooks;
 
@@ -26,57 +26,51 @@ public static class LorebookEndpoints
     {
         var lorebooks = api.MapGroup("/lorebooks");
 
-        lorebooks.MapGet("/", (DamechatDbContext db, CancellationToken ct) =>
-            db.Lorebooks.OrderBy(b => b.Name).Select(b => new LorebookListItem(b.Id, b.Name, b.Entries.Count)).ToListAsync(ct));
+        lorebooks.MapGet("/", (DamechatDatabase db, CancellationToken ct) =>
+            db.Lorebooks.OrderBy(b => b.Name).Select(b => new LorebookListItem(b.Id, b.Name, db.LoreEntries.Count(e => e.LorebookId == b.Id))).ToListAsync(ct));
 
-        lorebooks.MapGet("/{id:int}", async (int id, DamechatDbContext db) =>
-            await FindAsync(db, id) is { } lorebook ? Results.Ok(ToDto(lorebook)) : NotFound.ToHttp());
+        lorebooks.MapGet("/{id:int}", async (int id, DamechatDatabase db) =>
+            await db.Lorebooks.SingleOrDefaultAsync(b => b.Id == id) is { } lorebook
+                ? Results.Ok(ToDto(lorebook, await db.LoreEntries.Where(e => e.LorebookId == id).OrderBy(e => e.SortOrder).ToListAsync()))
+                : NotFound.ToHttp());
 
-        lorebooks.MapPost("/", async (LorebookInput input, DamechatDbContext db) =>
+        lorebooks.MapPost("/", async (LorebookInput input, DamechatDatabase db) =>
         {
-            var lorebook = new Lorebook { Name = input.Name, Entries = ToEntries(input.Entries) };
-            db.Lorebooks.Add(lorebook);
-            await db.SaveChangesAsync();
-            return ToDto(lorebook);
+            var lorebook = ToLorebook(input);
+            await db.AddLorebookAsync(lorebook);
+            return ToDto(lorebook, lorebook.Entries);
         });
 
-        lorebooks.MapPut("/{id:int}", async (int id, LorebookInput input, DamechatDbContext db) =>
+        lorebooks.MapPut("/{id:int}", async (int id, LorebookInput input, DamechatDatabase db) =>
         {
-            if (await FindAsync(db, id) is not { } lorebook)
-                return NotFound.ToHttp();
-
-            lorebook.Name = input.Name;
-            lorebook.Entries = ToEntries(input.Entries);
-            await db.SaveChangesAsync();
-            return Results.Ok(ToDto(lorebook));
+            var lorebook = ToLorebook(input, id);
+            return await db.ReplaceLorebookAsync(lorebook) ? Results.Ok(ToDto(lorebook, lorebook.Entries)) : NotFound.ToHttp();
         });
 
-        lorebooks.MapDelete("/{id:int}", async (int id, DamechatDbContext db) =>
+        lorebooks.MapDelete("/{id:int}", async (int id, DamechatDatabase db) =>
             await db.Lorebooks.Where(b => b.Id == id).ExecuteDeleteAsync() > 0 ? Results.NoContent() : NotFound.ToHttp());
     }
 
     private static Result NotFound => Error.NotFound("Lorebook");
 
-    private static Task<Lorebook?> FindAsync(DamechatDbContext db, int id)
-        => db.Lorebooks.Include(b => b.Entries).SingleOrDefaultAsync(b => b.Id == id);
+    private static Lorebook ToLorebook(LorebookInput input, int id = 0) => new()
+    {
+        Id = id,
+        Name = input.Name,
+        Entries =
+        [
+            .. input.Entries.Select((entry, index) => new LoreEntry
+            {
+                Title = entry.Title,
+                Content = entry.Content,
+                Keys = entry.Keys,
+                IsConstant = entry.IsConstant,
+                IsEnabled = entry.IsEnabled,
+                SortOrder = index,
+            }),
+        ],
+    };
 
-    private static List<LoreEntry> ToEntries(List<LoreEntryDto> entries) =>
-    [
-        .. entries.Select((entry, index) => new LoreEntry
-        {
-            Title = entry.Title,
-            Content = entry.Content,
-            Keys = entry.Keys,
-            IsConstant = entry.IsConstant,
-            IsEnabled = entry.IsEnabled,
-            SortOrder = index,
-        }),
-    ];
-
-    private static LorebookDto ToDto(Lorebook lorebook) => new(lorebook.Id, lorebook.Name,
-    [
-        .. lorebook.Entries
-            .OrderBy(entry => entry.SortOrder)
-            .Select(entry => new LoreEntryDto(entry.Content, entry.Keys, entry.Title, entry.IsConstant, entry.IsEnabled)),
-    ]);
+    private static LorebookDto ToDto(Lorebook lorebook, List<LoreEntry> entries) => new(lorebook.Id, lorebook.Name,
+        [.. entries.Select(entry => new LoreEntryDto(entry.Content, entry.Keys, entry.Title, entry.IsConstant, entry.IsEnabled))]);
 }

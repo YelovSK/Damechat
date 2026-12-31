@@ -3,7 +3,7 @@ namespace Damechat.Core.Lore;
 public sealed class LoreEntry
 {
     public int Id { get; init; }
-    public int LorebookId { get; init; }
+    public int LorebookId { get; set; }
     public string Title { get; set; } = "";
     public required string Content { get; set; }
 

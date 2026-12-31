@@ -4,8 +4,9 @@ using Damechat.Core.Chats.Import;
 using Damechat.Core.Personas;
 using Damechat.Core.Results;
 using Damechat.Server.Data;
+using Damechat.Server.Features.Characters;
 using Damechat.Server.Http;
-using Microsoft.EntityFrameworkCore;
+using SQLite.Framework.Extensions;
 
 namespace Damechat.Server.Features.SillyTavern;
 
@@ -13,7 +14,7 @@ namespace Damechat.Server.Features.SillyTavern;
 /// <param name="UnreadableChats">Names of files that were skipped.</param>
 public sealed record ImportSummary(bool IsNewCharacter, int Chats, List<string> UnreadableChats);
 
-public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatarFiles)
+public sealed class SillyTavernImporter(DamechatDatabase db, CharacterService characters, AvatarFiles avatarFiles)
 {
     public async Task<Result<ImportSummary>> ImportAsync(IFormFile card, IReadOnlyList<IFormFile> chatFiles, CancellationToken ct)
     {
@@ -25,11 +26,6 @@ public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatar
         var existing = await FindExistingAsync(cardName, imported, ct);
         var character = existing ?? imported;
         character.SillyTavernFile = cardName;
-        if (existing is null)
-        {
-            character.Avatar = avatarFiles.FromCard(cardFile);
-            db.Characters.Add(character);
-        }
 
         var files = new List<SillyTavernChat>();
         var unreadable = new List<string>();
@@ -46,11 +42,17 @@ public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatar
             .Where(chat => !known.Contains(chat.CreatedAt) && chat.Messages.Exists(message => message.Role == MessageRole.User))
             .ToList();
 
-        // New ids follow the order in which things are added, and alternates are ordered by id. Adding the chats alone would
-        // start with the messages that branches lead to.
-        db.Messages.AddRange(chats.SelectMany(chat => chat.Messages));
-        db.Chats.AddRange(chats);
-        await db.SaveChangesAsync(ct);
+        var avatar = existing is null ? avatarFiles.FromCard(cardFile) : null;
+        await using var transaction = await db.BeginTransactionAsync();
+        if (existing is null)
+            await characters.AddAsync(character, avatar);
+        else
+            await db.Characters.UpdateAsync(character, ct);
+
+        foreach (var chat in chats)
+            await SaveAsync(chat, ct);
+
+        await transaction.CommitAsync();
         return new ImportSummary(existing is null, chats.Count, unreadable);
     }
 
@@ -74,6 +76,32 @@ public sealed class SillyTavernImporter(DamechatDbContext db, AvatarFiles avatar
         var names = personas.Select(persona => persona.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         personas.AddRange(files.Select(file => file.UserName).OfType<string>().Where(names.Add).Select(name => new Persona { Name = name }));
         return personas;
+    }
+
+    private async Task SaveAsync(Chat chat, CancellationToken ct)
+    {
+        if (chat.Persona is { Id: 0 } persona)
+            await db.Personas.AddAsync(persona, ct);
+
+        chat.CharacterId = chat.Character!.Id;
+        chat.PersonaId = chat.Persona?.Id;
+        await db.Chats.AddAsync(chat, ct);
+
+        // One by one, because each needs the id of its parent, which always comes before it.
+        foreach (var message in chat.Messages)
+        {
+            message.ChatId = chat.Id;
+            message.ParentId = message.Parent?.Id;
+            await db.Messages.AddAsync(message, ct);
+        }
+
+        foreach (var branch in chat.Branches)
+        {
+            branch.ChatId = chat.Id;
+            branch.HeadMessageId = branch.HeadMessage?.Id;
+            branch.ParentBranchId = branch.ParentBranch?.Id;
+            await db.Branches.AddAsync(branch, ct);
+        }
     }
 
     private static async Task<byte[]> ReadAsync(IFormFile file, CancellationToken ct)

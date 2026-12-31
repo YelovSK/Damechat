@@ -1,8 +1,5 @@
 using System.Net;
 using Damechat.Server.Features.Login;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 
 namespace Damechat.Tests.Api;
 
@@ -87,18 +84,15 @@ public sealed class LoginTests : IDisposable
 
     public void Dispose()
     {
-        SqliteConnection.ClearAllPools();
         if (Directory.Exists(_folder))
             Directory.Delete(_folder, recursive: true);
     }
 
-    private WebApplicationFactory<Program> Start(string? password)
-        => new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
-        {
-            host.UseSetting("DatabasePath", Path.Combine(_folder, "damechat.db"));
-            if (password is not null)
-                host.UseSetting("Password", password);
-        });
+    private TestServer Start(string? password) => new(_folder, host =>
+    {
+        if (password is not null)
+            host.UseSetting("Password", password);
+    });
 
     private static async Task<HttpStatusCode> GetStatusAsync(HttpClient http, string path)
     {
