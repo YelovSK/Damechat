@@ -1,4 +1,4 @@
-import { PercentPipe } from '@angular/common';
+import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { DailyUsage } from '@app/api/models';
@@ -34,7 +34,7 @@ const MAX_AXIS_LABELS = 5;
 
 @Component({
   selector: 'app-stats',
-  imports: [CompactNumberPipe, CostPipe, FormsModule, PercentPipe],
+  imports: [CompactNumberPipe, CostPipe, CurrencyPipe, FormsModule, PercentPipe],
   templateUrl: './stats.component.html',
 })
 export class StatsComponent {

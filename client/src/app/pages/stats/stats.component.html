@@ -109,7 +109,8 @@
               <td class="px-3 py-1">{{ model.promptTokens | compactNumber }}</td>
               <td class="px-3 py-1">{{ model.cachedTokens / (model.promptTokens || 1) | percent }}</td>
               <td class="px-3 py-1">{{ model.completionTokens | compactNumber }}</td>
-              <td class="px-3 py-1 text-bright">{{ model.cost | cost }}</td>
+              <!-- Always the same number of decimals, so that the costs line up. -->
+              <td class="px-3 py-1 text-bright">{{ model.cost | currency: 'USD' : 'symbol' : '1.4-4' }}</td>
             </tr>
           }
         </tbody>
