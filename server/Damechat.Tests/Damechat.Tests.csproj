@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Data\EntityFramework.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Damechat.Core\Damechat.Core.csproj" />
     <ProjectReference Include="..\Damechat.Server\Damechat.Server.csproj" />
   </ItemGroup>
