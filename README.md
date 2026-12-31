@@ -52,7 +52,7 @@ cd client && pnpm install && pnpm start
 
 The client runs on port 4200 and forwards `/api` to the server. Run the tests with `dotnet test` in `server/` and `pnpm test` in `client/`.
 
-`node dev/seed.mjs` fills the running server with made-up characters and chats.
+`node dev/seed.mjs` fills the running server with made-up characters and chats. `node dev/screenshots.mjs` retakes the screenshots above with the same data. It needs Chrome, and starts a server of its own.
 
 After changing an entity, add a version with the schema change to `Migrations` in `server/Damechat.Server/Data/DatabaseSetup.cs`. The server applies it on start.
 
