@@ -8,8 +8,8 @@
     <app-avatar
       class="size-6 shrink-0 text-xs @2xl:sticky @2xl:top-2.5 @2xl:row-span-2 @2xl:size-12 @2xl:self-start @2xl:text-xl"
       [class]="isSwitching() ? '@max-2xl:hidden' : ''"
-      [width]="48"
-      [height]="48"
+      [width]="avatar.width"
+      [height]="message().role === 'user' ? avatar.width : avatar.height"
       [name]="author().name"
       [url]="author().thumbnailUrl"
     />

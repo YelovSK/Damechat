@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import type { Message, Participant } from '@app/api/models';
 import { Alternates } from '@app/state/alternates';
 import { ModelSelection } from '@app/state/model-selection';
-import { AvatarComponent } from '@app/ui/avatar.component';
+import { AvatarComponent, CHARACTER_AVATAR } from '@app/ui/avatar.component';
 import { ProseComponent } from './prose.component';
 import { ReasoningComponent } from './reasoning.component';
 import { ReplyStatsComponent } from './reply-stats.component';
@@ -17,6 +17,7 @@ import { ReplyStatsComponent } from './reply-stats.component';
 export class MessageComponent {
   private readonly alternates = inject(Alternates);
   private readonly models = inject(ModelSelection);
+  protected readonly avatar = CHARACTER_AVATAR;
 
   readonly message = input.required<Message>();
   readonly author = input.required<Pick<Participant, 'name' | 'thumbnailUrl'>>();

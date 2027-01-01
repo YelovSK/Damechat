@@ -4,6 +4,12 @@ const pixelRatio = signal(devicePixelRatio);
 // Zooming counts as resizing the window.
 addEventListener('resize', () => pixelRatio.set(devicePixelRatio));
 
+/**
+ * The size of a character's image in the list of chats, in CSS pixels. Messages crop the same image, so that it's
+ * already loaded when a chat is opened from there.
+ */
+export const CHARACTER_AVATAR = { width: 48, height: 72 };
+
 /** An image, or the first letter of the name without one. How big it is shown is up to the outside. */
 @Component({
   selector: 'app-avatar',

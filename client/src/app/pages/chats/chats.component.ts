@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ChatActions } from '@app/state/chat-actions';
 import { ChatList } from '@app/state/chat-list';
 import { PreloadChatDirective } from '@app/state/preload-chat.directive';
-import { AvatarComponent } from '@app/ui/avatar.component';
+import { AvatarComponent, CHARACTER_AVATAR } from '@app/ui/avatar.component';
 import { matches } from '@app/ui/matches';
 import { ChatBranchesComponent } from './chat-branches.component';
 
@@ -17,6 +17,7 @@ export class ChatsComponent {
   private readonly router = inject(Router);
   protected readonly actions = inject(ChatActions);
   protected readonly list = inject(ChatList);
+  protected readonly avatar = CHARACTER_AVATAR;
 
   /** A search to start with, from the address. */
   readonly q = input<string>();
