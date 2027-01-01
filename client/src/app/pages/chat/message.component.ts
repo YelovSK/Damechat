@@ -1,9 +1,10 @@
-import { Component, computed, effect, type ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, linkedSignal, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Message, Participant } from '@app/api/models';
 import { Alternates } from '@app/state/alternates';
 import { ModelSelection } from '@app/state/model-selection';
 import { AvatarComponent, CHARACTER_AVATAR } from '@app/ui/avatar.component';
+import { listenForSwipes } from '@app/ui/swipes';
 import { ProseComponent } from './prose.component';
 import { ReasoningComponent } from './reasoning.component';
 import { ReplyStatsComponent } from './reply-stats.component';
@@ -64,6 +65,13 @@ export class MessageComponent {
   });
 
   constructor() {
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    listenForSwipes(
+      element,
+      (touch) => this.canSwitch() && this.canSwipe() && isInMiddleHalf(touch, element),
+      (direction) => this.swipeBy(direction === 'left' ? 1 : -1),
+    );
+
     effect((onCleanup) => {
       const editor = this.editor()?.nativeElement;
       if (!editor) {
@@ -109,4 +117,10 @@ export class MessageComponent {
     this.edit.emit(content);
     this.isEditing.set(false);
   }
+}
+
+/** The sides are left to the drawers. */
+function isInMiddleHalf(touch: Touch, element: HTMLElement): boolean {
+  const { left, width } = element.getBoundingClientRect();
+  return Math.abs(touch.clientX - left - width / 2) < width / 4;
 }

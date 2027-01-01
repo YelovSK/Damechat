@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal, type TemplateRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import type { SwipeDirection } from '@app/ui/swipes';
 import { filter } from 'rxjs';
 
 type Drawer = 'sidebar' | 'details';
@@ -39,7 +40,7 @@ export class Layout {
   }
 
   /** Pulls in the drawer from the side the swipe came from, unless there is one to push back out. */
-  swipe(direction: 'left' | 'right'): void {
+  swipe(direction: SwipeDirection): void {
     const [pushed, pulled]: Drawer[] = direction === 'left' ? ['sidebar', 'details'] : ['details', 'sidebar'];
     if (this.drawer() === pushed) {
       this.closeDrawer();
