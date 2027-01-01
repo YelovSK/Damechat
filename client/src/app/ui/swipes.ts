@@ -29,19 +29,17 @@ export function listenForSwipes(
   element.addEventListener(
     'touchend',
     (event) => {
-      const from = start;
-      start = null;
-      if (from === null) {
+      if (start === null) {
         return;
       }
 
       event.stopPropagation();
-      if (event.timeStamp - from.time > MAX_DURATION) {
+      if (event.timeStamp - start.time > MAX_DURATION) {
         return;
       }
 
-      const x = event.changedTouches[0].clientX - from.x;
-      const y = event.changedTouches[0].clientY - from.y;
+      const x = event.changedTouches[0].clientX - start.x;
+      const y = event.changedTouches[0].clientY - start.y;
       if (Math.abs(x) > MIN_DISTANCE && Math.abs(x) > 2 * Math.abs(y)) {
         onSwipe(x < 0 ? 'left' : 'right');
       }
