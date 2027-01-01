@@ -23,6 +23,7 @@ import { PromptSettingsComponent } from './prompt-settings.component';
       @if (canLogOut()) {
         <button type="button" class="button justify-self-start" (click)="logOut()">Log out</button>
       }
+      <a class="action justify-self-start" href="https://github.com/YelovSK/Damechat" target="_blank" rel="noreferrer">github</a>
     </div>
   `,
 })
